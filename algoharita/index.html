@@ -1,0 +1,3373 @@
+<!doctype html>
+<html lang="tr" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-GFtxyP/WzeIsQiLv5Ou5WEL7vNhd2I1TvtTOrGq7Y80=' 'sha256-GQvGXlk529K1zKP9sw/yssN6/40AJbKXtRufB9PICY0='; style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Sözde koddan algoritma akış şeması ve zihin haritası oluşturucu. Adım adım çalıştırma, Python/JavaScript kod üretimi, SVG/PNG/OPML/FreeMind dışa aktarma, link ile paylaşım.">
+<title>AlgoHarita — Algoritma &amp; Zihin Haritası</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="14" fill="%232563eb"/%3E%3Cpath d="M20 15h24M32 15v10m0 0l12 8-12 8-12-8zm0 16v8" fill="none" stroke="%23fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/%3E%3Ccircle cx="32" cy="49" r="4" fill="%23fff"/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script type="importmap">{
+ "imports": {
+  "mind-elixir": "https://cdn.jsdelivr.net/npm/mind-elixir@6.0.3/dist/MindElixir.js",
+  "me-export": "https://cdn.jsdelivr.net/npm/@mind-elixir/export-mindmap@0.1.11/dist/index.js"
+ },
+ "integrity": {
+  "https://cdn.jsdelivr.net/npm/mind-elixir@6.0.3/dist/MindElixir.js": "sha384-Iz4dh4l8tVxmIhh9gBAHRI5SFxP0YlA8vbroS/xCNWRoCFkBa53wp3JqTSKDnv1k",
+  "https://cdn.jsdelivr.net/npm/@mind-elixir/export-mindmap@0.1.11/dist/index.js": "sha384-QomqaaHYvrr0XCrGIr6KkNnaIa94uI/n/BsNQI1fjWT2wHjt4GL42MObtkB69dT7"
+ }
+}</script>
+<style>:root {
+  --bg: #f6f7f9; --panel: #ffffff; --panel2: #f1f3f6; --fg: #0f172a; --muted: #5b6474; --line: #dfe3ea;
+  --accent: #2563eb; --accent-fg: #ffffff; --accent-soft: #e0e9ff; --danger: #c0262d; --warn: #b45309; --ok: #15803d;
+  --hl: #ef4444; --code-bg: #fbfcfd; --shadow: 0 8px 30px rgb(15 23 42 / .12);
+  --split: 40%; --radius: 12px; --tb-h: 56px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #0b1220; --panel: #111a2b; --panel2: #18233a; --fg: #e6ebf5; --muted: #9aa6bd; --line: #26334d;
+  --accent: #6b9bff; --accent-fg: #0b1220; --accent-soft: #1d2c4d; --danger: #ff7a7f; --warn: #fbbf24; --ok: #4ade80;
+  --hl: #ff6b6b; --code-bg: #0e1626; --shadow: 0 8px 30px rgb(0 0 0 / .45);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    --bg: #0b1220; --panel: #111a2b; --panel2: #18233a; --fg: #e6ebf5; --muted: #9aa6bd; --line: #26334d;
+    --accent: #6b9bff; --accent-fg: #0b1220; --accent-soft: #1d2c4d; --danger: #ff7a7f; --warn: #fbbf24; --ok: #4ade80;
+    --hl: #ff6b6b; --code-bg: #0e1626; --shadow: 0 8px 30px rgb(0 0 0 / .45);
+    color-scheme: dark;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; font: 15px/1.45 var(--font); background: var(--bg); color: var(--fg); min-width: 320px; overflow: auto; -webkit-text-size-adjust: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+svg { flex: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 50; background: var(--accent); color: var(--accent-fg); padding: 10px 14px; border-radius: 8px; }
+.skip:focus { top: 8px; }
+
+.app { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100vh; height: 100dvh; min-height: 460px; }
+
+/* Üst çubuk */
+.topbar { display: flex; align-items: center; gap: 8px; padding: 6px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left)); padding-top: max(6px, env(safe-area-inset-top)); background: var(--panel); border-bottom: 1px solid var(--line); min-width: 0; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+.shrt { display: none; }
+.seg { display: inline-flex; background: var(--panel2); border-radius: 999px; padding: 3px; margin-inline: auto; flex: none; }
+.seg button { border: 0; background: transparent; padding: 0 14px; min-height: 40px; border-radius: 999px; cursor: pointer; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.seg button[aria-selected="true"] { background: var(--panel); color: var(--fg); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.actions { display: flex; gap: 2px; }
+button.icon { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; color: var(--fg); padding: 0; }
+button.icon svg { width: 22px; height: 22px; }
+button.icon:hover { background: var(--panel2); }
+button.icon.sm { min-width: 44px; min-height: 44px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 600; white-space: nowrap; }
+.btn svg { width: 18px; height: 18px; }
+.btn:hover { background: var(--panel2); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger { color: var(--danger); }
+.btn.sm { min-height: 44px; padding: 0 10px; font-size: 14px; }
+.grow { flex: 1; }
+
+/* Çalışma alanı */
+.work { display: grid; grid-template-columns: minmax(260px, var(--split)) 10px minmax(0, 1fr); min-height: 0; }
+.pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.editor { background: var(--panel); border-right: 1px solid var(--line); }
+.splitter { cursor: col-resize; background: var(--bg); position: relative; touch-action: none; }
+.splitter::after { content: ""; position: absolute; inset: 40% 3px; border-radius: 4px; background: var(--line); }
+.splitter:hover::after, .splitter:focus-visible::after { background: var(--accent); }
+
+.tabs { display: flex; gap: 2px; padding: 6px 8px 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: thin; }
+.tabs button { border: 0; background: transparent; min-height: 44px; padding: 0 12px; border-bottom: 3px solid transparent; cursor: pointer; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.banner { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; background: color-mix(in srgb, var(--warn) 14%, var(--panel)); font-size: 13.5px; }
+
+.edwrap { position: relative; flex: 1; min-height: 0; display: flex; background: var(--code-bg); }
+.gutter { flex: none; width: 46px; padding: 10px 6px 10px 0; text-align: right; font: 13px/21px var(--mono); color: var(--muted); user-select: none; overflow: hidden; background: var(--panel2); border-right: 1px solid var(--line); }
+.gutter div { height: 21px; position: relative; padding-left: 14px; }
+.gutter .err { color: var(--danger); font-weight: 700; background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.gutter .warn::before { content: ""; position: absolute; left: 5px; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+.gutter .cur { color: var(--accent-fg); background: var(--accent); font-weight: 700; }
+.src { flex: 1; min-width: 0; margin: 0; border: 0; resize: none; padding: 10px 12px; font: 14px/21px var(--mono); background: transparent; color: var(--fg); tab-size: 2; overflow: auto; white-space: pre; outline: none; }
+.src:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.code { user-select: text; }
+.edfoot { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--line); min-height: 56px; flex-wrap: wrap; }
+.status { font-size: 13.5px; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.status.err { color: var(--danger); font-weight: 600; }
+.status.ok { color: var(--ok); }
+
+/* Önizleme */
+.view { background: var(--bg); position: relative; }
+.stage { position: relative; flex: 1; min-height: 0; }
+.flow { position: absolute; inset: 0; overflow: auto; touch-action: none; cursor: grab; scrollbar-gutter: stable; outline-offset: -3px; }
+.flow.drag { cursor: grabbing; }
+.flowInner { display: grid; place-items: center; min-width: 100%; min-height: 100%; width: max-content; padding: 32px; }
+.flowInner svg { display: block; max-width: none !important; }
+.flowInner :is(g.node, g.rough-node) { cursor: pointer; }
+.flowInner :is(g.node, g.rough-node).hl :is(rect, polygon, path, circle, ellipse) { stroke: var(--hl) !important; stroke-width: 4px !important; }
+.flowInner :is(g.node, g.rough-node).hl { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--hl) 70%, transparent)); }
+.flowInner :is(g.node, g.rough-node).errnode :is(rect, polygon, path) { stroke: var(--danger) !important; stroke-width: 4px !important; stroke-dasharray: 6 3; }
+.mind { position: absolute; inset: 0; }
+.mindEl { width: 100%; height: 100%; }
+.mind .map-container { outline: none; }
+.zoom { position: absolute; right: 10px; top: 10px; display: flex; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); z-index: 3; }
+.zval { min-width: 64px; min-height: 44px; border: 0; background: transparent; cursor: pointer; font: 600 13px var(--mono); }
+.overlay { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; background: color-mix(in srgb, var(--bg) 80%, transparent); z-index: 4; text-align: center; padding: 20px; }
+.overlay.msg { background: transparent; pointer-events: none; color: var(--muted); }
+.overlay.msg .btn { pointer-events: auto; }
+.spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.toolbar { display: flex; align-items: center; gap: 4px; padding: 6px 8px; background: var(--panel); border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: thin; min-height: var(--tb-h); }
+.tgroup { display: flex; gap: 4px; }
+.tool { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; font-weight: 600; white-space: nowrap; color: var(--fg); }
+.tool svg { width: 20px; height: 20px; }
+.tool:hover:not(:disabled) { background: var(--panel2); }
+.tool:disabled { opacity: .45; cursor: not-allowed; }
+.tool.on { background: var(--accent-soft); color: var(--accent); }
+#btnRun { color: var(--ok); }
+
+/* Çalıştırma paneli */
+.runner { display: flex; flex-direction: column; border-top: 1px solid var(--line); background: var(--panel); height: min(42%, 320px); min-height: 170px; }
+.runHead { display: flex; align-items: center; gap: 8px; padding: 2px 4px 2px 12px; border-bottom: 1px solid var(--line); }
+.runHead strong { font-size: 14px; }
+.speed { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); }
+.speed select { min-height: 40px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); padding: 0 8px; }
+.runBody { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.console { overflow: auto; padding: 8px 12px; font: 13.5px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; border-right: 1px solid var(--line); }
+.console .in { color: var(--accent); }
+.console .err { color: var(--danger); font-weight: 600; }
+.console .sys { color: var(--muted); font-style: italic; }
+.varsWrap { overflow: auto; }
+.vars { width: 100%; border-collapse: collapse; font: 13px/1.4 var(--mono); }
+.vars th { position: sticky; top: 0; background: var(--panel2); text-align: left; padding: 6px 8px; font: 600 12px var(--font); color: var(--muted); }
+.vars td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.vars tr.chg td { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.vars td.sc { color: var(--muted); font-size: 11px; }
+.inputRow, .askRow { display: flex; align-items: center; gap: 8px; padding: 8px; border-top: 1px solid var(--line); background: var(--accent-soft); flex-wrap: wrap; }
+.inputRow label { font-weight: 700; font-family: var(--mono); }
+.inputRow input { flex: 1; min-width: 120px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); padding: 0 12px; background: var(--panel); }
+.askRow span { flex: 1; min-width: 140px; font-weight: 600; }
+
+/* Diyalog */
+dialog { border: 0; padding: 0; border-radius: 16px; background: var(--panel); color: var(--fg); box-shadow: var(--shadow); width: min(640px, calc(100vw - 24px)); max-height: min(86vh, 860px); }
+dialog[open] { display: flex; flex-direction: column; }
+dialog::backdrop { background: rgb(2 6 23 / .45); }
+.dlgHead { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 18px; border-bottom: 1px solid var(--line); }
+.dlgHead h2 { margin: 0; font-size: 17px; flex: 1; }
+.dlgBody { overflow: auto; padding: 14px 18px 18px; }
+.dlgBody h3 { font-size: 14px; margin: 16px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.dlgBody h3:first-child { margin-top: 0; }
+.list { display: grid; gap: 8px; }
+.list.two { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; min-height: 52px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); cursor: pointer; }
+.item:hover { border-color: var(--accent); }
+.item b { font-size: 14.5px; }
+.item small { color: var(--muted); font-size: 12.5px; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0; }
+.field { display: grid; gap: 6px; margin: 10px 0; }
+.field > span { font-weight: 600; font-size: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.chips input { width: 18px; height: 18px; accent-color: var(--accent); }
+.chips label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.note { color: var(--muted); font-size: 13px; margin: 4px 0; }
+.dlgBody textarea { width: 100%; min-height: 140px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 13.5px/1.5 var(--mono); background: var(--code-bg); }
+.dlgBody input[type="text"], .dlgBody input[type="url"] { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: var(--code-bg); font-family: var(--mono); font-size: 13px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatch { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--line); cursor: pointer; }
+table.ref { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.ref th, table.ref td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.ref code, .dlgBody code { font-family: var(--mono); font-size: 12.5px; background: var(--panel2); padding: 1px 5px; border-radius: 5px; }
+.drop { border: 2px dashed var(--line); border-radius: 12px; padding: 16px; text-align: center; }
+.drop.over { border-color: var(--accent); background: var(--accent-soft); }
+
+/* Bildirim */
+.toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 8px 8px 8px 16px; border-radius: 12px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px; z-index: 60; max-width: calc(100vw - 24px); font-size: 14px; }
+.toast .btn { background: transparent; color: var(--bg); border-color: color-mix(in srgb, var(--bg) 40%, transparent); }
+.toast.err { background: var(--danger); color: #fff; }
+
+#printArea { display: none; }
+
+.narrow-only { display: none !important; }
+@media (max-width: 899px) {
+  .wide-only { display: none !important; }
+  .narrow-only { display: inline-flex !important; }
+  .brand-t { display: none; }
+  .seg { margin-inline: 4px auto; }
+  .seg button { padding: 0 12px; }
+  .work { grid-template-columns: minmax(0, 1fr); }
+  .splitter { display: none; }
+  .work[data-pane="view"] .editor { display: none; }
+  .work[data-pane="edit"] .view { display: none; }
+  .editor { border-right: 0; }
+  .toolbar { padding-bottom: max(6px, env(safe-area-inset-bottom)); justify-content: flex-start; }
+  .tool { padding: 0 10px; }
+  .edfoot { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  .runBody { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); }
+  .console { border-right: 0; border-bottom: 1px solid var(--line); }
+  .runner { height: 45%; }
+  dialog { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 18px 18px 0 0; max-height: 88dvh; padding-bottom: env(safe-area-inset-bottom); }
+  .zoom { top: 8px; right: 8px; }
+}
+@media (max-width: 420px) {
+  .lng { display: none; }
+  .shrt { display: inline; }
+  .topbar { gap: 4px; }
+  .tool span { display: none; }
+  .tool { padding: 0 8px; }
+  #btnShowEdit span { display: none; }
+}
+@media (min-width: 900px) {
+  .toolbar { order: -1; border-top: 0; border-bottom: 1px solid var(--line); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media print {
+  @page { margin: 12mm; }
+  body { background: #fff; overflow: visible; }
+  .app, dialog, .toast, .skip { display: none !important; }
+  #printArea { display: block !important; }
+  #printArea svg { width: 100% !important; height: auto !important; max-height: 95vh; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+    <symbol id="i-step" viewBox="0 0 24 24"><path d="M6 5v14l9-7zM17 5h2v14h-2z" fill="currentColor"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></g></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4l4 4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></g></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></g></symbol>
+    <symbol id="i-tpl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></g></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24"><path d="M4 14v5h16v-5M12 3v11m0 0l-4-4m4 4l4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M4 14v5h16v-5M12 14V3m0 0L8 7m4-4l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-child" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="8" height="6" rx="1.5"/><path d="M7 10v5h5"/><path d="M17 12v6M14 15h6"/></g></symbol>
+    <symbol id="i-sibling" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="10" height="6" rx="1.5"/><path d="M8 13v8M4 17h8"/><path d="M18 14v6M15 17h6"/></g></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M5 10h10M5 14h14M5 18h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-diagram" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="3" width="8" height="5" rx="2.5"/><path d="M12 8v3"/><path d="M12 11l5 3-5 3-5-3z"/><path d="M12 17v2"/><rect x="8" y="19" width="8" height="3" rx="1"/></g></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3m3-3l3 3M12 21l-3-3m3 3l3-3M3 12l3-3m-3 3l3 3M21 12l-3-3m3 3l-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-dir" viewBox="0 0 24 24"><path d="M4 12h16M4 12l4-4M4 12l4 4M20 12l-4-4M20 12l-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></g></symbol>
+  </defs>
+</svg>
+<a class="skip" href="#view">Önizlemeye geç</a>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M10 8h12M16 8v5m0 0l6 4-6 4-6-4zm0 8v3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand-t" aria-hidden="true">AlgoHarita</span><h1 class="sr-only">AlgoHarita — Algoritma ve zihin haritası oluşturucu</h1>
+    </div>
+    <div class="seg" role="tablist" aria-label="Mod">
+      <button role="tab" id="tabAlgo" aria-selected="true" aria-controls="work">Algoritma</button>
+      <button role="tab" id="tabMind" aria-selected="false" aria-controls="work" tabindex="-1"><span class="lng">Zihin haritası</span><span class="shrt">Harita</span></button>
+    </div>
+    <div class="actions">
+      <button class="icon wide-only" id="btnTemplates" aria-label="Şablonlar" title="Şablonlar"><svg><use href="#i-tpl"/></svg></button>
+      <button class="icon wide-only" id="btnImport" aria-label="İçe aktar" title="İçe aktar"><svg><use href="#i-import"/></svg></button>
+      <button class="icon wide-only" id="btnExport" aria-label="Dışa aktar" title="Dışa aktar (Ctrl+S)"><svg><use href="#i-export"/></svg></button>
+      <button class="icon" id="btnShare" aria-label="Link ile paylaş" title="Link ile paylaş"><svg><use href="#i-share"/></svg></button>
+      <button class="icon wide-only" id="btnSettings" aria-label="Ayarlar" title="Ayarlar"><svg><use href="#i-gear"/></svg></button>
+      <button class="icon wide-only" id="btnHelp" aria-label="Yardım ve sözdizimi" title="Yardım (F1)"><svg><use href="#i-help"/></svg></button>
+      <button class="icon narrow-only" id="btnMenu" aria-label="Menü" title="Menü"><svg><use href="#i-menu"/></svg></button>
+    </div>
+  </header>
+
+  <main class="work" id="work" data-mode="algo" data-pane="view">
+    <section class="pane editor" id="editorPane" aria-label="Metin düzenleyici">
+      <div class="tabs" role="tablist" aria-label="Düzenleyici sekmeleri" id="edTabs"></div>
+      <div class="banner" id="manualBanner" hidden>
+        <span>Mermaid kodu elle düzenleniyor; sözde kod bağı koptu, çalıştırma kapalı.</span>
+        <button class="btn sm" id="btnBackToPseudo">Sözde koda dön</button>
+      </div>
+      <div class="edwrap" id="edwrap">
+        <div class="gutter" id="gutter" aria-hidden="true"></div>
+        <textarea id="srcAlgo" class="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Sözde kod" aria-describedby="status"></textarea>
+        <textarea id="srcMmd" class="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Mermaid kodu" hidden></textarea>
+        <textarea id="srcMind" class="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Zihin haritası ana hattı (girintili metin veya Markdown)" hidden></textarea>
+        <pre id="codeView" class="src code" tabindex="0" aria-label="Üretilen kod" hidden></pre>
+      </div>
+      <div class="edfoot">
+        <span id="status" class="status" role="status" aria-live="polite"></span>
+        <span class="grow"></span>
+        <button class="btn sm" id="btnCopyCode" hidden><svg aria-hidden="true"><use href="#i-copy"/></svg>Kopyala</button>
+        <button class="btn sm" id="btnDlCode" hidden><svg aria-hidden="true"><use href="#i-down"/></svg>İndir</button>
+        <button class="btn sm narrow-only" id="btnShowView"><svg aria-hidden="true"><use href="#i-diagram"/></svg><span id="btnShowViewT">Şemayı göster</span></button>
+      </div>
+    </section>
+
+    <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Panel genişliği (ok tuşlarıyla ayarla)" aria-valuemin="20" aria-valuemax="75" aria-valuenow="40"></div>
+
+    <section class="pane view" id="view" aria-label="Önizleme" tabindex="-1">
+      <div class="stage" id="stage">
+        <div class="flow" id="flow" tabindex="0" role="img" aria-label="Akış şeması. Sürükleyerek kaydır, iki parmakla veya Ctrl+tekerlek ile yakınlaştır, + − 0 tuşları."><div class="flowInner" id="flowInner"></div></div>
+        <div class="mind" id="mind" hidden><div class="mindEl" id="mindEl"></div></div>
+        <div class="zoom" id="zoomBox" role="group" aria-label="Yakınlaştırma">
+          <button class="icon sm" id="zOut" aria-label="Uzaklaştır" title="Uzaklaştır (−)"><svg><use href="#i-minus"/></svg></button>
+          <button class="zval" id="zVal" aria-label="100% yakınlaştırma, ekrana sığdır" title="Ekrana sığdır (0)">100%</button>
+          <button class="icon sm" id="zIn" aria-label="Yakınlaştır" title="Yakınlaştır (+)"><svg><use href="#i-plus"/></svg></button>
+        </div>
+        <div class="overlay" id="loading" hidden><div class="spin" aria-hidden="true"></div><span id="loadingT">Yükleniyor…</span></div>
+        <div class="overlay msg" id="viewMsg" hidden></div>
+      </div>
+
+      <section class="runner" id="runner" hidden aria-label="Çalıştırma paneli">
+        <div class="runHead">
+          <strong id="runState">Hazır</strong>
+          <span class="grow"></span>
+          <label class="speed">Hız
+            <select id="speed" aria-label="Çalıştırma hızı">
+              <option value="slow">Yavaş</option><option value="normal" selected>Normal</option><option value="fast">Hızlı</option><option value="instant">Anında</option>
+            </select>
+          </label>
+          <button class="icon sm" id="btnRunClose" aria-label="Çalıştırma panelini kapat" title="Kapat"><svg><use href="#i-close"/></svg></button>
+        </div>
+        <div class="runBody">
+          <div class="console" id="console" role="log" aria-live="polite" aria-label="Program çıktısı" tabindex="0"></div>
+          <div class="varsWrap" tabindex="0" aria-label="Değişkenler"><table class="vars"><thead><tr><th scope="col">Değişken</th><th scope="col">Değer</th></tr></thead><tbody id="vars"></tbody></table></div>
+        </div>
+        <form class="inputRow" id="inputRow" hidden>
+          <label for="inp" id="inpLabel">Değer</label>
+          <input id="inp" autocomplete="off" enterkeyhint="send" inputmode="text">
+          <button class="btn primary" type="submit">Gir</button>
+        </form>
+        <div class="askRow" id="askRow" hidden>
+          <span id="askText"></span>
+          <button class="btn primary" type="button" id="askYes">Evet</button>
+          <button class="btn" type="button" id="askNo">Hayır</button>
+        </div>
+      </section>
+
+      <div class="toolbar" id="toolbar" role="toolbar" aria-label="Araçlar">
+        <button class="tool narrow-only" id="btnShowEdit" aria-label="Metin panelini göster"><svg><use href="#i-text"/></svg><span>Metin</span></button>
+        <div class="tgroup" data-for="algo">
+          <button class="tool" id="btnRun" aria-label="Çalıştır" title="Çalıştır (Ctrl+Enter)"><svg><use href="#i-play"/></svg><span>Çalıştır</span></button>
+          <button class="tool" id="btnStep" aria-label="Bir adım" title="Bir adım (F10)"><svg><use href="#i-step"/></svg><span>Adım</span></button>
+          <button class="tool" id="btnStop" aria-label="Durdur" title="Durdur (Esc)" disabled><svg><use href="#i-stop"/></svg><span>Durdur</span></button>
+          <button class="tool" id="btnDir" aria-label="Dikey yön, değiştir" title="Yön: yukarıdan aşağı / soldan sağa"><svg><use href="#i-dir"/></svg><span id="btnDirT">Yön</span></button>
+          <button class="tool" id="btnFit" aria-label="Sığdır" title="Ekrana sığdır"><svg><use href="#i-fit"/></svg><span>Sığdır</span></button>
+        </div>
+        <div class="tgroup" data-for="mind" hidden>
+          <button class="tool" id="mChild" aria-label="Alt düğüm ekle" title="Alt düğüm (Tab)"><svg><use href="#i-child"/></svg><span>Alt</span></button>
+          <button class="tool" id="mSibling" aria-label="Kardeş düğüm ekle" title="Kardeş düğüm (Enter)"><svg><use href="#i-sibling"/></svg><span>Kardeş</span></button>
+          <button class="tool" id="mEdit" aria-label="Düğüm metnini düzenle" title="Düzenle (F2)"><svg><use href="#i-edit"/></svg><span>Düzenle</span></button>
+          <button class="tool" id="mDelete" aria-label="Düğümü sil" title="Sil (Delete)"><svg><use href="#i-trash"/></svg><span>Sil</span></button>
+          <button class="tool wide-only" id="mUndo" aria-label="Geri al" title="Geri al (Ctrl+Z)"><svg><use href="#i-undo"/></svg><span>Geri</span></button>
+          <button class="tool wide-only" id="mRedo" aria-label="Yinele" title="Yinele (Ctrl+Y)"><svg><use href="#i-redo"/></svg><span>Yinele</span></button>
+          <button class="tool wide-only" id="mMove" aria-label="Taşı: seçili düğümü başka bir düğümün altına taşı" title="Taşı (sürüklemeden)"><svg><use href="#i-move"/></svg><span>Taşı</span></button>
+          <button class="tool" id="mMore" aria-label="Daha fazla işlem" title="Diğer işlemler"><svg><use href="#i-menu"/></svg><span>Daha</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="dlgHead"><h2 id="dlgTitle"></h2><button class="icon" id="dlgClose" aria-label="Kapat"><svg><use href="#i-close"/></svg></button></div>
+  <div class="dlgBody" id="dlgBody"></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastT"></span><button class="btn sm" id="toastBtn" hidden></button></div>
+<div id="printArea" aria-hidden="true"></div>
+<script type="module">
+// ===================== ÇEKİRDEK (DOM'suz, test edilebilir) =====================
+// Türkçe/İngilizce sözde kod → AST → Mermaid akış şeması, yorumlayıcı, kod üretici,
+// zihin haritası biçim dönüştürücüleri.
+
+const trLower = (s) => String(s).toLocaleLowerCase('tr');
+const fold = (s) => String(s)
+  .replace(/i̇/g, 'i')
+  .replace(/[ğĞ]/g, 'g').replace(/[ıİ]/g, 'i').replace(/[şŞ]/g, 's')
+  .replace(/[çÇ]/g, 'c').replace(/[öÖ]/g, 'o').replace(/[üÜ]/g, 'u')
+  .replace(/[âÂ]/g, 'a').replace(/[îÎ]/g, 'i').replace(/[ûÛ]/g, 'u');
+// Anahtar kelime biçimleri: Türkçe kurallı küçük harf + ASCII katlama, ayrıca İngilizce küçük harf.
+const kwForms = (s) => {
+  const a = fold(trLower(s));
+  const b = fold(String(s).toLowerCase());
+  return a === b ? [a] : [a, b];
+};
+const isKw = (tok, set) => tok && tok.type === 'id' && kwForms(tok.text).some((k) => set.has(k));
+const varKey = (name) => fold(trLower(name));
+
+class SozdeKodHatasi extends Error {
+  constructor(msg, line) { super(msg); this.name = 'SozdeKodHatasi'; this.line = line; }
+}
+
+// ---------------- Sözcük çözümleyici ----------------
+const OPS = ['**', '<=', '>=', '<>', '!=', '==', ':=', '<-', '&&', '||', '..', '≤', '≥', '≠', '←', '→',
+  '+', '-', '*', '/', '%', '^', '(', ')', '[', ']', ',', '=', '<', '>', '!', ':', ';', '×', '÷'];
+const QUOTES = { '"': '"', "'": "'", '“': '”', '”': '”', '‘': '’', '’': '’', '„': '“', '«': '»' };
+
+function tokenize(src, line) {
+  const toks = [];
+  let i = 0;
+  const n = src.length;
+  while (i < n) {
+    const c = src[i];
+    if (/\s/.test(c)) { i++; continue; }
+    const start = i;
+    if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(src[i + 1] || '') && src[i - 1] !== '.')) {
+      let j = i;
+      while (j < n && /[0-9]/.test(src[j])) j++;
+      if (src[j] === '.' && src[j + 1] !== '.' && /[0-9]/.test(src[j + 1] || '')) { j++; while (j < n && /[0-9]/.test(src[j])) j++; }
+      toks.push({ type: 'num', value: Number(src.slice(i, j)), text: src.slice(i, j), s: start, e: j });
+      i = j; continue;
+    }
+    if (QUOTES[c]) {
+      const close = QUOTES[c];
+      let j = i + 1;
+      let val = '';
+      while (j < n && src[j] !== close && !(c === '"' && src[j] === '”') && !(close === '”' && src[j] === '"')) {
+        if (src[j] === '\\' && j + 1 < n) { val += src[j + 1]; j += 2; continue; }
+        val += src[j]; j++;
+      }
+      if (j >= n) throw new SozdeKodHatasi('Kapanmamış metin (tırnak eksik)', line);
+      toks.push({ type: 'str', value: val, text: src.slice(i, j + 1), s: start, e: j + 1 });
+      i = j + 1; continue;
+    }
+    if (/[\p{L}_]/u.test(c)) {
+      let j = i + 1;
+      while (j < n && /[\p{L}\p{N}_̇]/u.test(src[j])) j++;
+      toks.push({ type: 'id', text: src.slice(i, j), s: start, e: j });
+      i = j; continue;
+    }
+    const op = OPS.find((o) => src.startsWith(o, i));
+    if (op) { toks.push({ type: 'op', text: op, s: start, e: i + op.length }); i += op.length; continue; }
+    // Bilinmeyen işaret: serbest metin satırlarında kullanılabilir; ifadede hata verir
+    toks.push({ type: 'other', text: c, s: start, e: i + 1 });
+    i++;
+  }
+  return toks;
+}
+
+// ---------------- İfade çözümleyici (Pratt benzeri, eval yok) ----------------
+const K_AND = new Set(['ve', 'and']);
+const K_OR = new Set(['veya', 'or', 'yada']);
+const K_NOT = new Set(['degil', 'not']);
+const K_MOD = new Set(['mod']);
+const K_DIV = new Set(['div']);
+const K_TRUE = new Set(['dogru', 'true', 'evet']);
+const K_FALSE = new Set(['yanlis', 'false', 'hayir']);
+
+function parseExpr(toks, line) {
+  let p = 0;
+  const peek = () => toks[p];
+  const isOp = (t, ...ops) => t && t.type === 'op' && ops.includes(t.text);
+  const expectOp = (o) => {
+    if (!isOp(peek(), o)) throw new SozdeKodHatasi(`"${o}" bekleniyordu`, line);
+    p++;
+  };
+  function orE() {
+    let a = andE();
+    while (peek() && (isOp(peek(), '||') || isKw(peek(), K_OR))) { p++; a = { t: 'bin', op: 'or', a, b: andE() }; }
+    return a;
+  }
+  function andE() {
+    let a = notE();
+    while (peek() && (isOp(peek(), '&&') || isKw(peek(), K_AND))) { p++; a = { t: 'bin', op: 'and', a, b: notE() }; }
+    return a;
+  }
+  function notE() {
+    if (peek() && (isOp(peek(), '!') || isKw(peek(), K_NOT))) { p++; return { t: 'un', op: 'not', a: notE() }; }
+    return cmpE();
+  }
+  const CMP = { '=': '==', '==': '==', '!=': '!=', '<>': '!=', '≠': '!=', '<': '<', '>': '>', '<=': '<=', '≤': '<=', '>=': '>=', '≥': '>=' };
+  function cmpE() {
+    let a = addE();
+    while (peek() && peek().type === 'op' && CMP[peek().text]) { const op = CMP[toks[p++].text]; a = { t: 'bin', op, a, b: addE() }; }
+    return a;
+  }
+  function addE() {
+    let a = mulE();
+    while (isOp(peek(), '+', '-')) { const op = toks[p++].text; a = { t: 'bin', op, a, b: mulE() }; }
+    return a;
+  }
+  function mulE() {
+    let a = unE();
+    for (;;) {
+      const t = peek();
+      if (isOp(t, '*', '/', '%', '×', '÷')) { p++; const op = { '×': '*', '÷': '/' }[t.text] || t.text; a = { t: 'bin', op, a, b: unE() }; } else if (isKw(t, K_MOD)) { p++; a = { t: 'bin', op: '%', a, b: unE() }; } else if (isKw(t, K_DIV)) { p++; a = { t: 'bin', op: 'div', a, b: unE() }; } else break;
+    }
+    return a;
+  }
+  function unE() {
+    if (isOp(peek(), '-')) { p++; return { t: 'un', op: '-', a: unE() }; }
+    if (isOp(peek(), '+')) { p++; return unE(); }
+    return powE();
+  }
+  function powE() {
+    const a = postE();
+    if (isOp(peek(), '^', '**')) { p++; return { t: 'bin', op: '^', a, b: unE() }; }
+    return a;
+  }
+  function postE() {
+    let a = primE();
+    for (;;) {
+      if (isOp(peek(), '[')) { p++; const index = orE(); expectOp(']'); a = { t: 'idx', obj: a, index }; } else break;
+    }
+    return a;
+  }
+  function primE() {
+    const t = peek();
+    if (!t) throw new SozdeKodHatasi('İfade eksik', line);
+    if (t.type === 'num') { p++; return { t: 'num', v: t.value }; }
+    if (t.type === 'str') { p++; return { t: 'str', v: t.value }; }
+    if (isOp(t, '(')) { p++; const e = orE(); expectOp(')'); return e; }
+    if (isOp(t, '[')) {
+      p++; const items = [];
+      if (!isOp(peek(), ']')) { items.push(orE()); while (isOp(peek(), ',')) { p++; items.push(orE()); } }
+      expectOp(']'); return { t: 'arr', items };
+    }
+    if (t.type === 'id') {
+      if (isKw(t, K_TRUE)) { p++; return { t: 'bool', v: true }; }
+      if (isKw(t, K_FALSE)) { p++; return { t: 'bool', v: false }; }
+      p++;
+      if (isOp(peek(), '(')) {
+        p++; const args = [];
+        if (!isOp(peek(), ')')) { args.push(orE()); while (isOp(peek(), ',')) { p++; args.push(orE()); } }
+        expectOp(')');
+        return { t: 'call', name: t.text, args };
+      }
+      return { t: 'var', name: t.text };
+    }
+    throw new SozdeKodHatasi(t.type === 'other' ? `Tanınmayan karakter: "${t.text}"` : `Beklenmeyen "${t.text}"`, line);
+  }
+  const e = orE();
+  if (p < toks.length) throw new SozdeKodHatasi(`Fazladan ifade: "${toks[p].text}"`, line);
+  return e;
+}
+
+function splitTopLevel(toks, sepText) {
+  const parts = [[]];
+  let depth = 0;
+  for (const t of toks) {
+    if (t.type === 'op' && (t.text === '(' || t.text === '[')) depth++;
+    if (t.type === 'op' && (t.text === ')' || t.text === ']')) depth--;
+    if (depth === 0 && t.type === 'op' && t.text === sepText) { parts.push([]); continue; }
+    parts[parts.length - 1].push(t);
+  }
+  return parts;
+}
+
+// ---------------- Komut (satır) çözümleyici ----------------
+const K = {
+  start: new Set(['basla', 'begin', 'start', 'baslangic']),
+  halt: new Set(['bitir', 'dur', 'stop', 'finish', 'halt', 'cik']),
+  end: new Set(['son', 'end', 'endif', 'endwhile', 'endfor', 'next', 'bitti', 'sonla', 'endfunction', 'endrepeat']),
+  read: new Set(['oku', 'gir', 'read', 'input', 'al']),
+  write: new Set(['yaz', 'print', 'write', 'output', 'goster', 'yazdir']),
+  if: new Set(['eger', 'if', 'egerki']),
+  then: new Set(['ise', 'then', 'ysa', 'yse']),
+  else: new Set(['degilse', 'else', 'yoksa', 'aksi']),
+  elseif: new Set(['elseif', 'elif']),
+  while: new Set(['iken', 'while', 'surece', 'oldukca']),
+  loopPrefix: new Set(['dongu', 'loop']),
+  do: new Set(['yap', 'do', 'tekrarla']),
+  for: new Set(['icin', 'for']),
+  to: new Set(['to', 'kadar']),
+  step: new Set(['adim', 'step', 'artis']),
+  repeat: new Set(['tekrarla', 'repeat']),
+  until: new Set(['kadar', 'until']),
+  untilPre: new Set(['olana', 'oluncaya', 'olasiya', 'olncaya']),
+  whilePre: new Set(['oldugu', 'oldukca', 'olduğu']),
+  func: new Set(['fonksiyon', 'islev', 'function', 'procedure', 'alt', 'yordam']),
+  ret: new Set(['dondur', 'return', 'geridondur']),
+  call: new Set(['cagir', 'call']),
+};
+const ASSIGN_OPS = new Set(['=', '←', '<-', ':=']);
+
+let __uid = 0;
+const newId = () => `n${++__uid}`;
+
+function stripLine(raw) {
+  // Yorumlar: // veya # ile başlayan satır; satır sonu // (metin dışı)
+  let s = raw.replace(/\r/g, '');
+  const tr = s.trimStart();
+  if (tr.startsWith('//') || tr.startsWith('#') || tr.startsWith('%%')) return '';
+  let inQ = null;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (inQ) { if (c === QUOTES[inQ] || (inQ === '"' && c === '”')) inQ = null; continue; }
+    if (QUOTES[c] && (i === 0 || /[\s(=,[+\-*/<>]/.test(s[i - 1]))) { inQ = c; continue; }
+    if (c === '/' && s[i + 1] === '/') { s = s.slice(0, i); break; }
+  }
+  // Adım numarası öneki: "1.", "2)", "Adım 3:", "A1."
+  s = s.replace(/^\s*(?:(?:adım|adim|ADIM|Adım|ADİM|step|Step|STEP)\s*)?[A-Za-z]?\d+\s*[.):-]\s+/u, '');
+  s = s.replace(/^\s*[•▪·◦]\s*/u, '');
+  return s.trim();
+}
+
+function tryExpr(toks, line, raw) {
+  if (!toks.length) return { t: 'text', text: raw.trim() };
+  try { return parseExpr(toks, line); } catch (e) {
+    if (e instanceof SozdeKodHatasi) return { t: 'text', text: raw.trim() };
+    throw e;
+  }
+}
+const sliceRaw = (src, toks) => (toks.length ? src.slice(toks[0].s, toks[toks.length - 1].e) : '');
+
+function parseLvalue(toks, line) {
+  const e = parseExpr(toks, line);
+  if (e.t !== 'var' && e.t !== 'idx') throw new SozdeKodHatasi('Atama hedefi bir değişken olmalı', line);
+  return e;
+}
+
+// Tek satırlık (blok açmayan) komutu çözümle. Blok komutları null döner.
+function parseSimple(src, toks, line) {
+  if (!toks.length) return null;
+  const first = toks[0];
+  const last = toks[toks.length - 1];
+  const mk = (o) => Object.assign({ id: newId(), line, raw: src.trim() }, o);
+  if (toks.length === 1 && isKw(first, K.halt)) return mk({ k: 'halt' });
+  if (isKw(first, K.read) && toks.length > 1) {
+    const targets = splitTopLevel(toks.slice(1), ',').map((t) => parseLvalue(t, line));
+    return mk({ k: 'read', targets, label: sliceRaw(src, toks.slice(1)) });
+  }
+  if (isKw(last, K.read) && toks.length > 1) {
+    const body = toks.slice(0, -1);
+    const targets = splitTopLevel(body, ',').map((t) => parseLvalue(t, line));
+    return mk({ k: 'read', targets, label: sliceRaw(src, body) });
+  }
+  if (isKw(first, K.write)) {
+    const body = toks.slice(1);
+    const items = body.length ? splitTopLevel(body, ',').map((t) => parseExpr(t, line)) : [];
+    return mk({ k: 'write', items, label: sliceRaw(src, body) });
+  }
+  if (isKw(last, K.write) && toks.length > 1) {
+    const body = toks.slice(0, -1);
+    const items = splitTopLevel(body, ',').map((t) => parseExpr(t, line));
+    return mk({ k: 'write', items, label: sliceRaw(src, body) });
+  }
+  if (isKw(first, K.ret)) {
+    const body = toks.slice(1);
+    return mk({ k: 'return', expr: body.length ? parseExpr(body, line) : null, label: sliceRaw(src, body) });
+  }
+  if (isKw(first, K.call) && toks.length > 1) {
+    const e = parseExpr(toks.slice(1), line);
+    if (e.t !== 'call' && e.t !== 'var') throw new SozdeKodHatasi('ÇAĞIR sonrası fonksiyon adı bekleniyordu', line);
+    const call = e.t === 'var' ? { t: 'call', name: e.name, args: [] } : e;
+    return mk({ k: 'call', call, label: sliceRaw(src, toks.slice(1)) });
+  }
+  // Atama: lvalue OP ifade
+  let depth = 0;
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (t.type === 'op' && (t.text === '(' || t.text === '[')) depth++;
+    if (t.type === 'op' && (t.text === ')' || t.text === ']')) depth--;
+    if (depth === 0 && t.type === 'op' && ASSIGN_OPS.has(t.text) && i > 0) {
+      const lhs = toks.slice(0, i);
+      if (lhs[0].type !== 'id') break;
+      let target;
+      try { target = parseLvalue(lhs, line); } catch { break; }
+      const rhs = toks.slice(i + 1);
+      if (!rhs.length) throw new SozdeKodHatasi('Atamanın sağ tarafı boş', line);
+      return mk({ k: 'assign', target, expr: parseExpr(rhs, line), label: src.trim() });
+    }
+    if (depth === 0 && t.type === 'op' && t.text === '→' && i > 0) {
+      // "ifade → değişken" biçimi
+      const lhs = toks.slice(i + 1);
+      const target = parseLvalue(lhs, line);
+      return mk({ k: 'assign', target, expr: parseExpr(toks.slice(0, i), line), label: src.trim() });
+    }
+  }
+  // Çıplak çağrı: f(x)
+  if (first.type === 'id' && toks.length >= 3 && toks[1].type === 'op' && toks[1].text === '(' && last.type === 'op' && last.text === ')') {
+    try {
+      const e = parseExpr(toks, line);
+      if (e.t === 'call') return mk({ k: 'call', call: e, label: src.trim() });
+    } catch (e) { if (!(e instanceof SozdeKodHatasi)) throw e; }
+  }
+  return undefined; // serbest metin olabilir
+}
+
+function findKwIndex(toks, set, from = 0) {
+  let depth = 0;
+  for (let i = from; i < toks.length; i++) {
+    const t = toks[i];
+    if (t.type === 'op' && (t.text === '(' || t.text === '[')) depth++;
+    if (t.type === 'op' && (t.text === ')' || t.text === ']')) depth--;
+    if (depth === 0 && isKw(t, set)) return i;
+  }
+  return -1;
+}
+
+/**
+ * Sözde kodu AST'ye çevirir.
+ * @returns {{main: object[], funcs: object[], warnings: {line:number,msg:string}[], lineMap: Map}}
+ */
+function parseProgram(source) {
+  __uid = 0;
+  const lines = String(source).split('\n');
+  const program = { main: [], funcs: [], warnings: [], hasStart: false, hasEnd: false };
+  // yığın elemanı: {type, node, list, line}
+  const root = { type: 'root', list: program.main };
+  const stack = [root];
+  const top = () => stack[stack.length - 1];
+  const cur = () => top().list;
+  let afterEnd = false;
+
+  const addStmt = (st) => {
+    if (afterEnd && stack.length === 1 && st) program.warnings.push({ line: st.line, msg: 'BİTİR sonrası komut' });
+    cur().push(st);
+  };
+
+  const closeBlock = (line, kindHint) => {
+    if (stack.length === 1) {
+      // Kök seviyede SON/END = program sonu
+      program.hasEnd = true; afterEnd = true; return;
+    }
+    // zincirlenmiş değilse-eğer bloklarını birlikte kapat
+    let fr = stack.pop();
+    while (fr.chained && stack.length > 1) fr = stack.pop();
+    if (fr.type === 'repeat') throw new SozdeKodHatasi('TEKRARLA bloğu KADAR/UNTIL ile kapanmalı', line);
+    if (fr.type === 'func') { /* fonksiyon kapandı */ }
+    void kindHint;
+  };
+
+  for (let li = 0; li < lines.length; li++) {
+    const line = li + 1;
+    const src = stripLine(lines[li]);
+    if (!src) continue;
+    const toks = tokenize(src, line);
+    if (!toks.length) continue;
+    const first = toks[0];
+    const last = toks[toks.length - 1];
+    const mk = (o) => Object.assign({ id: newId(), line, raw: src }, o);
+
+    // BAŞLA
+    if (toks.length === 1 && isKw(first, K.start)) { program.hasStart = true; continue; }
+    // SON / END (+ isteğe bağlı tür kelimesi)
+    if (isKw(first, K.end) && (toks.length === 1 || (toks.length === 2 && toks[1].type === 'id'))) { closeBlock(line); continue; }
+    if (toks.length === 2 && toks[1].type === 'id' && isKw(toks[1], K.end) && !isKw(first, K.read) && !isKw(first, K.write)) { closeBlock(line); continue; }
+    // BİTİR / DUR
+    if (toks.length === 1 && isKw(first, K.halt)) {
+      if (stack.length === 1) { program.hasEnd = true; afterEnd = true; continue; }
+      addStmt(mk({ k: 'halt' })); continue;
+    }
+    // FONKSİYON ad(p1, p2)
+    if (isKw(first, K.func) && toks.length >= 2) {
+      let rest = toks.slice(1);
+      if (isKw(first, new Set(['alt'])) && isKw(rest[0], new Set(['program', 'yordam']))) rest = rest.slice(1);
+      if (!rest.length || rest[0].type !== 'id') throw new SozdeKodHatasi('Fonksiyon adı bekleniyordu', line);
+      if (stack.length !== 1) throw new SozdeKodHatasi('Fonksiyon yalnız en dış düzeyde tanımlanabilir', line);
+      const name = rest[0].text;
+      const params = [];
+      if (rest.length > 1) {
+        if (!(rest[1].type === 'op' && rest[1].text === '(') || !(rest[rest.length - 1].type === 'op' && rest[rest.length - 1].text === ')')) throw new SozdeKodHatasi('Parametreler parantez içinde olmalı', line);
+        const inner = rest.slice(2, -1);
+        if (inner.length) {
+          for (const part of splitTopLevel(inner, ',')) {
+            if (part.length !== 1 || part[0].type !== 'id') throw new SozdeKodHatasi('Parametre adı geçersiz', line);
+            params.push(part[0].text);
+          }
+        }
+      }
+      if (program.funcs.some((f) => varKey(f.name) === varKey(name))) throw new SozdeKodHatasi(`"${name}" fonksiyonu iki kez tanımlandı`, line);
+      const fn = { id: newId(), endId: newId(), name, params, body: [], line, raw: src };
+      program.funcs.push(fn);
+      stack.push({ type: 'func', list: fn.body, line, node: fn });
+      continue;
+    }
+    // EĞER koşul İSE [komut]
+    if (isKw(first, K.if)) {
+      const thenIdx = findKwIndex(toks, K.then, 1);
+      const condToks = thenIdx === -1 ? toks.slice(1) : toks.slice(1, thenIdx);
+      if (!condToks.length) throw new SozdeKodHatasi('EĞER sonrası koşul bekleniyordu', line);
+      const cond = tryExpr(condToks, line, sliceRaw(src, condToks));
+      const node = mk({ k: 'if', cond, label: sliceRaw(src, condToks), then: [], else: null });
+      const after = thenIdx === -1 ? [] : toks.slice(thenIdx + 1);
+      if (after.length) {
+        const inlineSrc = src.slice(after[0].s);
+        const st = parseSimple(inlineSrc, tokenize(inlineSrc, line), line);
+        node.then.push(st || mk({ k: 'text', label: inlineSrc.trim() }));
+        node.inline = true;
+        addStmt(node);
+      } else {
+        addStmt(node);
+        stack.push({ type: 'if', list: node.then, node, line });
+      }
+      continue;
+    }
+    // DEĞİLSE [EĞER koşul İSE] [komut]   /  ELSE IF / ELSEIF
+    if (isKw(first, K.else) || isKw(first, K.elseif)) {
+      let rest = toks.slice(1);
+      let isElseIf = isKw(first, K.elseif);
+      if (!isElseIf && rest.length && isKw(rest[0], K.if)) { isElseIf = true; rest = rest.slice(1); }
+      const fr = top();
+      // Satır içi EĞER'e bağlanan DEĞİLSE
+      const prev = cur()[cur().length - 1];
+      const blockOpen = fr.type === 'if' && !fr.node.else;
+      const inlineTarget = prev && prev.k === 'if' && prev.inline && !prev.else && (rest.length > 0 || !blockOpen) ? prev : null;
+      const target = inlineTarget || (fr.type === 'if' && !fr.node.else ? fr.node : null);
+      if (!target) throw new SozdeKodHatasi('DEĞİLSE için eşleşen EĞER yok', line);
+      target.else = [];
+      if (isElseIf) {
+        const thenIdx = findKwIndex(rest, K.then, 0);
+        const condToks = thenIdx === -1 ? rest : rest.slice(0, thenIdx);
+        if (!condToks.length) throw new SozdeKodHatasi('DEĞİLSE EĞER sonrası koşul bekleniyordu', line);
+        const nested = mk({ k: 'if', cond: tryExpr(condToks, line, sliceRaw(src, condToks)), label: sliceRaw(src, condToks), then: [], else: null });
+        target.else.push(nested);
+        const after = thenIdx === -1 ? [] : rest.slice(thenIdx + 1);
+        if (inlineTarget) {
+          if (!after.length) throw new SozdeKodHatasi('Satır içi DEĞİLSE EĞER bir komut içermeli', line);
+          const inlineSrc = src.slice(after[0].s);
+          const st = parseSimple(inlineSrc, tokenize(inlineSrc, line), line);
+          nested.then.push(st || mk({ k: 'text', label: inlineSrc.trim() }));
+          nested.inline = true;
+        } else {
+          if (after.length) {
+            const inlineSrc = src.slice(after[0].s);
+            const st = parseSimple(inlineSrc, tokenize(inlineSrc, line), line);
+            nested.then.push(st || mk({ k: 'text', label: inlineSrc.trim() }));
+          }
+          fr.list = target.else; // eski çerçeve: else listesi
+          stack.push({ type: 'if', list: nested.then, node: nested, line, chained: true });
+        }
+      } else if (inlineTarget) {
+        if (!rest.length) throw new SozdeKodHatasi('Satır içi EĞER\'in DEĞİLSE\'si aynı satırda bir komut içermeli', line);
+        const inlineSrc = src.slice(rest[0].s);
+        const st = parseSimple(inlineSrc, tokenize(inlineSrc, line), line);
+        target.else.push(st || mk({ k: 'text', label: inlineSrc.trim() }));
+      } else {
+        fr.list = target.else;
+        if (rest.length) {
+          const inlineSrc = src.slice(rest[0].s);
+          const st = parseSimple(inlineSrc, tokenize(inlineSrc, line), line);
+          target.else.push(st || mk({ k: 'text', label: inlineSrc.trim() }));
+        }
+      }
+      continue;
+    }
+    // TEKRARLA (… KADAR)
+    if (toks.length === 1 && isKw(first, K.repeat)) {
+      const node = mk({ k: 'repeat', body: [], cond: null, label: '' });
+      addStmt(node);
+      stack.push({ type: 'repeat', list: node.body, node, line });
+      continue;
+    }
+    // KADAR koşul  |  koşul OLANA KADAR  |  UNTIL koşul
+    if ((isKw(first, K.until) && toks.length > 1) || (isKw(last, K.until) && toks.length > 1 && top().type === 'repeat')) {
+      const fr = top();
+      if (fr.type !== 'repeat') throw new SozdeKodHatasi('KADAR/UNTIL için eşleşen TEKRARLA yok', line);
+      let condToks = isKw(first, K.until) ? toks.slice(1) : toks.slice(0, -1);
+      if (condToks.length && isKw(condToks[condToks.length - 1], K.untilPre)) condToks = condToks.slice(0, -1);
+      fr.node.cond = tryExpr(condToks, line, sliceRaw(src, condToks));
+      fr.node.label = sliceRaw(src, condToks);
+      fr.node.condLine = line;
+      stack.pop();
+      continue;
+    }
+    // İÇİN i = a .. b [ADIM k]   /   FOR i = a TO b [STEP k]
+    if (isKw(first, K.for) || (isKw(last, K.for) && toks.length > 3)) {
+      let body = isKw(first, K.for) ? toks.slice(1) : toks.slice(0, -1);
+      if (body.length && isKw(body[body.length - 1], K.do)) body = body.slice(0, -1);
+      if (body.length < 4 || body[0].type !== 'id' || !(body[1].type === 'op' && ASSIGN_OPS.has(body[1].text))) throw new SozdeKodHatasi('İÇİN biçimi: İÇİN i = 1 .. 10 [ADIM 1]', line);
+      const varName = body[0].text;
+      const rest = body.slice(2);
+      let toIdx = rest.findIndex((t) => t.type === 'op' && (t.text === '..' || t.text === '→'));
+      if (toIdx === -1) toIdx = findKwIndex(rest, K.to, 0);
+      if (toIdx <= 0) throw new SozdeKodHatasi('İÇİN aralığı bekleniyordu: başlangıç .. bitiş', line);
+      const stepIdx = findKwIndex(rest, K.step, toIdx + 1);
+      const fromT = rest.slice(0, toIdx);
+      const toT = stepIdx === -1 ? rest.slice(toIdx + 1) : rest.slice(toIdx + 1, stepIdx);
+      const stepT = stepIdx === -1 ? [] : rest.slice(stepIdx + 1);
+      const node = mk({
+        k: 'for', var: varName, from: parseExpr(fromT, line), to: parseExpr(toT, line),
+        step: stepT.length ? parseExpr(stepT, line) : null, body: [],
+        label: `${varName} = ${sliceRaw(src, fromT)} … ${sliceRaw(src, toT)}${stepT.length ? `, adım ${sliceRaw(src, stepT)}` : ''}`,
+      });
+      addStmt(node);
+      stack.push({ type: 'for', list: node.body, node, line });
+      continue;
+    }
+    // İKEN koşul [YAP]  /  koşul İKEN  /  WHILE koşul [DO]  /  DÖNGÜ İKEN koşul
+    {
+      let tt = toks;
+      if (isKw(tt[0], K.loopPrefix) && tt.length > 1) tt = tt.slice(1);
+      let condToks = null;
+      if (isKw(tt[0], K.while) && tt.length > 1) condToks = tt.slice(1);
+      else if (isKw(tt[tt.length - 1], K.while) && tt.length > 1) condToks = tt.slice(0, -1);
+      else if (tt.length > 2 && isKw(tt[tt.length - 1], K.do) && isKw(tt[tt.length - 2], K.while)) condToks = tt.slice(0, -2);
+      if (condToks) {
+        if (condToks.length && isKw(condToks[condToks.length - 1], K.do)) condToks = condToks.slice(0, -1);
+        if (condToks.length && isKw(condToks[condToks.length - 1], K.while)) condToks = condToks.slice(0, -1);
+        if (condToks.length > 1 && isKw(condToks[condToks.length - 1], K.whilePre)) condToks = condToks.slice(0, -1);
+        if (!condToks.length) throw new SozdeKodHatasi('İKEN koşulu boş', line);
+        const node = mk({ k: 'while', cond: tryExpr(condToks, line, sliceRaw(src, condToks)), label: sliceRaw(src, condToks), body: [] });
+        addStmt(node);
+        stack.push({ type: 'while', list: node.body, node, line });
+        continue;
+      }
+    }
+    const st = parseSimple(src, toks, line);
+    if (st) { addStmt(st); continue; }
+    // Serbest metin işlem adımı (çizilir, yorumlayıcı adım olarak geçer)
+    program.warnings.push({ line, msg: 'Serbest metin: çizilir ama çalıştırılırken yalnız adım olarak geçilir' });
+    addStmt(mk({ k: 'text', label: src }));
+  }
+  if (stack.length > 1) {
+    const fr = top();
+    const names = { if: 'EĞER', while: 'İKEN', for: 'İÇİN', repeat: 'TEKRARLA', func: 'FONKSİYON' };
+    throw new SozdeKodHatasi(`${names[fr.type] || 'Blok'} bloğu kapatılmadı (SON eksik)`, fr.line);
+  }
+  // Fonksiyon çağrılarını doğrula (bilinmeyen adlar: yerleşik değilse uyar)
+  return program;
+}
+
+// ---------------- Mermaid akış şeması üretici ----------------
+// Mermaid 12.3.0 (htmlLabels:false) yalnız #lt; #gt; #amp; adlı kodlarını çözer; #quot; ve sayısal kodlar
+// metne ham basılır (ölçüldü). Bu yüzden " ve ` tipografik eşdeğerlerine çevrilir, "#ad;" kalıbı kırılır.
+const mmEsc = (s) => {
+  let open = true;
+  const t = String(s)
+    .replace(/\n/g, ' ')
+    .replace(/\\"/g, "'")
+    .replace(/"/g, () => { const q = open ? '“' : '”'; open = !open; return q; })
+    .replace(/`/g, 'ˋ')
+    .replace(/#(?=[\w]+;)/g, '＃')
+    .replace(/</g, '#lt;')
+    .replace(/>/g, '#gt;')
+    .trim();
+  return t || ' ';
+};
+
+const SHAPES = {
+  terminal: (t) => `(["${t}"])`,
+  process: (t) => `["${t}"]`,
+  io: (t) => `[/"${t}"/]`,
+  decision: (t) => `{"${t}"}`,
+  loop: (t) => `{{"${t}"}}`,
+  sub: (t) => `[["${t}"]]`,
+};
+
+/**
+ * AST → Mermaid flowchart metni.
+ * @param {object} program parseProgram çıktısı
+ * @param {{dir?:string, look?:string, layout?:string, labels?:object, frontMatter?:boolean}} opts
+ */
+function toMermaid(program, opts = {}) {
+  const L = Object.assign({ start: 'BAŞLA', end: 'BİTİR', yes: 'Evet', no: 'Hayır', read: 'Oku', write: 'Yaz', ret: 'Döndür', loop: 'döngü', done: 'bitti' }, opts.labels || {});
+  const out = [];
+  if (opts.frontMatter) {
+    out.push('---', 'config:');
+    if (opts.look) out.push(`  look: ${opts.look}`);
+    if (opts.layout) out.push(`  layout: ${opts.layout}`);
+    out.push('---');
+  }
+  out.push(`flowchart ${opts.dir || 'TD'}`);
+  const nodeLines = [];
+  const edges = [];
+  const classes = { io: [], decision: [], terminal: [], loop: [], sub: [], text: [] };
+  const node = (id, shape, text, cls) => {
+    nodeLines.push(`  ${id}${SHAPES[shape](mmEsc(text))}`);
+    if (cls) classes[cls].push(id);
+  };
+  const connect = (pend, to) => { for (const p of pend) edges.push(p.label ? `  ${p.id} -->|${mmEsc(p.label)}| ${to}` : `  ${p.id} --> ${to}`); };
+  let haltTarget = null;
+  let fnEnd = null;
+
+  // build: deyim listesi → {entry, exits}; entry: ilk düğüm id (yoksa null)
+  function build(list) {
+    let entry = null;
+    let pend = null; // null: henüz düğüm yok
+    const link = (r) => {
+      if (!r.entry) return;
+      if (entry === null) entry = r.entry; else connect(pend, r.entry);
+      pend = r.exits;
+    };
+    for (const st of list) link(one(st));
+    return { entry, exits: pend || [] , empty: entry === null };
+  }
+  function seq(list, fromPend) {
+    // fromPend'den başlayıp listeyi bağlar; çıkışları döndürür
+    const r = build(list);
+    if (r.empty) return fromPend;
+    connect(fromPend, r.entry);
+    return r.exits;
+  }
+  function one(st) {
+    switch (st.k) {
+      case 'assign': node(st.id, 'process', st.label); return { entry: st.id, exits: [{ id: st.id }] };
+      case 'text': node(st.id, 'process', st.label, 'text'); return { entry: st.id, exits: [{ id: st.id }] };
+      case 'read': node(st.id, 'io', `${L.read}: ${st.label}`, 'io'); return { entry: st.id, exits: [{ id: st.id }] };
+      case 'write': node(st.id, 'io', `${L.write}: ${st.label}`, 'io'); return { entry: st.id, exits: [{ id: st.id }] };
+      case 'call': node(st.id, 'sub', st.label, 'sub'); return { entry: st.id, exits: [{ id: st.id }] };
+      case 'halt': node(st.id, 'terminal', 'DUR', 'terminal'); edges.push(`  ${st.id} --> ${haltTarget}`); return { entry: st.id, exits: [] };
+      case 'return':
+        node(st.id, 'process', st.label ? `${L.ret}: ${st.label}` : L.ret);
+        edges.push(`  ${st.id} --> ${fnEnd || haltTarget}`);
+        return { entry: st.id, exits: [] };
+      case 'if': {
+        node(st.id, 'decision', st.label, 'decision');
+        const t = seq(st.then, [{ id: st.id, label: L.yes }]);
+        const f = st.else ? seq(st.else, [{ id: st.id, label: L.no }]) : [{ id: st.id, label: L.no }];
+        return { entry: st.id, exits: [...t, ...f] };
+      }
+      case 'while': {
+        node(st.id, 'decision', st.label, 'decision');
+        const b = seq(st.body, [{ id: st.id, label: L.yes }]);
+        connect(b, st.id);
+        return { entry: st.id, exits: [{ id: st.id, label: L.no }] };
+      }
+      case 'for': {
+        node(st.id, 'loop', st.label, 'loop');
+        const b = seq(st.body, [{ id: st.id, label: L.loop }]);
+        connect(b, st.id);
+        return { entry: st.id, exits: [{ id: st.id, label: L.done }] };
+      }
+      case 'repeat': {
+        const r = build(st.body);
+        const condId = `${st.id}c`;
+        node(condId, 'decision', st.label || '?', 'decision');
+        if (r.empty) {
+          edges.push(`  ${condId} -->|${mmEsc(L.no)}| ${condId}`);
+          return { entry: condId, exits: [{ id: condId, label: L.yes }] };
+        }
+        connect(r.exits, condId);
+        edges.push(`  ${condId} -->|${mmEsc(L.no)}| ${r.entry}`);
+        return { entry: r.entry, exits: [{ id: condId, label: L.yes }] };
+      }
+      default: throw new Error(`Bilinmeyen deyim: ${st.k}`);
+    }
+  }
+  // Ana akış
+  const startId = 'nS';
+  const endId = 'nE';
+  haltTarget = endId;
+  node(startId, 'terminal', L.start, 'terminal');
+  node(endId, 'terminal', L.end, 'terminal');
+  const m = seq(program.main, [{ id: startId }]);
+  connect(m, endId);
+  // Fonksiyonlar: ayrı alt grafikler
+  const fnBlocks = [];
+  for (const fn of program.funcs) {
+    const before = { n: nodeLines.length, e: edges.length };
+    fnEnd = fn.endId;
+    node(fn.id, 'terminal', `${fn.name}(${fn.params.join(', ')})`, 'terminal');
+    node(fn.endId, 'terminal', `${L.ret} (${fn.name})`, 'terminal');
+    const r = seq(fn.body, [{ id: fn.id }]);
+    connect(r, fn.endId);
+    fnEnd = null;
+    fnBlocks.push({ fn, nodes: nodeLines.splice(before.n), edges: edges.splice(before.e) });
+  }
+  out.push(...nodeLines, ...edges);
+  for (const b of fnBlocks) {
+    out.push(`  subgraph sg_${b.fn.id}["${mmEsc(`FONKSİYON ${b.fn.name}`)}"]`);
+    out.push(`    direction ${opts.dir || 'TD'}`);
+    out.push(...b.nodes.map((x) => `  ${x}`));
+    out.push('  end');
+    out.push(...b.edges);
+  }
+  const defs = opts.dark ? {
+    io: 'fill:#0c3352,stroke:#38bdf8,color:#e0f2fe',
+    decision: 'fill:#3d2a07,stroke:#f59e0b,color:#fef3c7',
+    terminal: 'fill:#0f3d24,stroke:#4ade80,color:#dcfce7',
+    loop: 'fill:#2e1a5c,stroke:#a78bfa,color:#ede9fe',
+    sub: 'fill:#4a1530,stroke:#f472b6,color:#fce7f3',
+    text: 'fill:#1e293b,stroke:#94a3b8,color:#e2e8f0,stroke-dasharray:4 3',
+  } : {
+    io: 'fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e',
+    decision: 'fill:#fef3c7,stroke:#d97706,color:#78350f',
+    terminal: 'fill:#dcfce7,stroke:#16a34a,color:#14532d',
+    loop: 'fill:#ede9fe,stroke:#7c3aed,color:#3b0764',
+    sub: 'fill:#fce7f3,stroke:#db2777,color:#831843',
+    text: 'fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-dasharray:4 3',
+  };
+  if (opts.colors !== false) {
+    for (const [k, v] of Object.entries(defs)) if (classes[k].length) out.push(`  classDef ${k} ${v}`, `  class ${classes[k].join(',')} ${k}`);
+  }
+  return out.join('\n');
+}
+
+// Deyim kimliği → satır eşlemesi (vurgulama için)
+function collectNodes(program) {
+  const map = new Map();
+  const walk = (list) => {
+    for (const st of list) {
+      map.set(st.id, st);
+      if (st.k === 'repeat') map.set(`${st.id}c`, st);
+      for (const key of ['then', 'else', 'body']) if (Array.isArray(st[key])) walk(st[key]);
+    }
+  };
+  walk(program.main);
+  for (const fn of program.funcs) { map.set(fn.id, fn); map.set(fn.endId, fn); walk(fn.body); }
+  return map;
+}
+
+// ---------------- Yorumlayıcı (üreteç tabanlı, adım adım) ----------------
+class CalismaHatasi extends Error {
+  constructor(msg, line) { super(msg); this.name = 'CalismaHatasi'; this.line = line; }
+}
+class DonusSinyali { constructor(v) { this.v = v; } }
+class DurSinyali {}
+
+const BUILTINS = {
+  karekok: (x) => Math.sqrt(x), sqrt: (x) => Math.sqrt(x), kok: (x) => Math.sqrt(x),
+  mutlak: (x) => Math.abs(x), abs: (x) => Math.abs(x),
+  yuvarla: (x, n = 0) => { const f = 10 ** n; return Math.round(x * f) / f; }, round: (x, n = 0) => { const f = 10 ** n; return Math.round(x * f) / f; },
+  taban: (x) => Math.floor(x), floor: (x) => Math.floor(x), asagi: (x) => Math.floor(x),
+  tavan: (x) => Math.ceil(x), ceil: (x) => Math.ceil(x), yukari: (x) => Math.ceil(x),
+  tam: (x) => Math.trunc(x), int: (x) => Math.trunc(x), tamsayi: (x) => Math.trunc(x),
+  uzunluk: (x) => (Array.isArray(x) || typeof x === 'string' ? x.length : 0), len: (x) => (Array.isArray(x) || typeof x === 'string' ? x.length : 0), boyut: (x) => (Array.isArray(x) ? x.length : String(x).length),
+  rastgele: (a, b) => (b === undefined ? Math.floor(Math.random() * a) : a + Math.floor(Math.random() * (b - a + 1))),
+  random: (a, b) => (b === undefined ? Math.floor(Math.random() * a) : a + Math.floor(Math.random() * (b - a + 1))),
+  min: (...a) => Math.min(...(a.length === 1 && Array.isArray(a[0]) ? a[0] : a)), enkucuk: (...a) => Math.min(...(a.length === 1 && Array.isArray(a[0]) ? a[0] : a)),
+  max: (...a) => Math.max(...(a.length === 1 && Array.isArray(a[0]) ? a[0] : a)), enbuyuk: (...a) => Math.max(...(a.length === 1 && Array.isArray(a[0]) ? a[0] : a)),
+  us: (a, b) => a ** b, pow: (a, b) => a ** b,
+  sin: (x) => Math.sin(x), cos: (x) => Math.cos(x), tan: (x) => Math.tan(x),
+  pi: () => Math.PI,
+  dizi: (n, v = 0) => { if (!(n >= 0 && n <= 1e6)) throw new Error('dizi boyutu 0–1.000.000 olmalı'); return Array.from({ length: n }, () => v); },
+  array: (n, v = 0) => { if (!(n >= 0 && n <= 1e6)) throw new Error('dizi boyutu 0–1.000.000 olmalı'); return Array.from({ length: n }, () => v); },
+  metin: (x) => fmtVal(x), str: (x) => fmtVal(x),
+  sayi: (x) => Number(String(x).replace(',', '.')), num: (x) => Number(String(x).replace(',', '.')),
+  buyukharf: (s) => String(s).toLocaleUpperCase('tr'), upper: (s) => String(s).toLocaleUpperCase('tr'),
+  kucukharf: (s) => String(s).toLocaleLowerCase('tr'), lower: (s) => String(s).toLocaleLowerCase('tr'),
+};
+
+function fmtVal(v) {
+  if (Array.isArray(v)) return `[${v.map(fmtVal).join(', ')}]`;
+  if (typeof v === 'boolean') return v ? 'DOĞRU' : 'YANLIŞ';
+  if (typeof v === 'number') {
+    if (Number.isInteger(v)) return String(v);
+    return String(Math.round(v * 1e10) / 1e10);
+  }
+  if (v === undefined || v === null) return '∅';
+  return String(v);
+}
+
+function parseInputValue(s) {
+  const t = String(s).trim();
+  if (/^[-+]?\d+([.,]\d+)?$/.test(t)) return Number(t.replace(',', '.'));
+  const f = fold(trLower(t));
+  if (f === 'dogru' || f === 'true') return true;
+  if (f === 'yanlis' || f === 'false') return false;
+  return t;
+}
+
+/**
+ * Adım adım yorumlayıcı. run() bir üreteç döndürür. Olaylar:
+ *  {type:'step', id, line} | {type:'out', text} | {type:'input', names:[..], resolve}
+ *  {type:'ask', text, resolve} (serbest metin koşul) | {type:'end'}
+ */
+function createInterpreter(program, opts = {}) {
+  const maxSteps = opts.maxSteps || 200000;
+  const maxDepth = opts.maxDepth || 400;
+  const globals = new Map();
+  const display = new Map(); // anahtar → görünen ad
+  const funcs = new Map(program.funcs.map((f) => [varKey(f.name), f]));
+  let steps = 0;
+  let depth = 0;
+  const frames = [globals];
+  const scope = () => frames[frames.length - 1];
+
+  function lookup(name, line) {
+    const k = varKey(name);
+    const s = scope();
+    if (s.has(k)) return s.get(k);
+    if (s !== globals && globals.has(k)) return globals.get(k);
+    if (k === 'pi') return Math.PI;
+    throw new CalismaHatasi(`Tanımsız değişken: ${name}`, line);
+  }
+  function setVar(name, v) {
+    const k = varKey(name);
+    if (!display.has(k)) display.set(k, name);
+    const s = scope();
+    if (s !== globals && !s.has(k) && globals.has(k)) { globals.set(k, v); return; }
+    s.set(k, v);
+  }
+  function* assignTo(target, v, line) {
+    if (target.t === 'var') { setVar(target.name, v); return; }
+    // dizi elemanı
+    const path = [];
+    let e = target;
+    while (e.t === 'idx') { path.unshift(e.index); e = e.obj; }
+    if (e.t !== 'var') throw new CalismaHatasi('Geçersiz atama hedefi', line);
+    let arr;
+    try { arr = lookup(e.name, line); } catch { arr = []; setVar(e.name, arr); }
+    if (!Array.isArray(arr)) { arr = []; setVar(e.name, arr); }
+    let curArr = arr;
+    for (let i = 0; i < path.length; i++) {
+      const idx = yield* ev(path[i], line);
+      if (!Number.isInteger(idx) || idx < 0 || idx > 1e6) throw new CalismaHatasi(`Geçersiz dizi indisi: ${fmtVal(idx)}`, line);
+      if (i === path.length - 1) { while (curArr.length < idx) curArr.push(0); curArr[idx] = v; } else {
+        if (!Array.isArray(curArr[idx])) curArr[idx] = [];
+        curArr = curArr[idx];
+      }
+    }
+  }
+  const num = (v, line, op) => {
+    if (typeof v === 'number') return v;
+    if (typeof v === 'boolean') return v ? 1 : 0;
+    const n = Number(v);
+    if (typeof v === 'string' && v.trim() !== '' && !Number.isNaN(n)) return n;
+    throw new CalismaHatasi(`"${op}" işlemi sayı bekler, gelen: ${fmtVal(v)}`, line);
+  };
+  const truthy = (v) => (Array.isArray(v) ? v.length > 0 : Boolean(v));
+  const eq = (a, b) => {
+    if (typeof a === 'string' || typeof b === 'string') {
+      if (typeof a === 'number' || typeof b === 'number') { const na = Number(a); const nb = Number(b); if (!Number.isNaN(na) && !Number.isNaN(nb)) return na === nb; }
+      return String(a) === String(b);
+    }
+    if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => eq(x, b[i]));
+    return a === b;
+  };
+  function* ev(e, line) {
+    switch (e.t) {
+      case 'num': case 'str': case 'bool': return e.v;
+      case 'text': {
+        const ans = yield { type: 'ask', text: e.text, line };
+        return Boolean(ans);
+      }
+      case 'var': return lookup(e.name, line);
+      case 'arr': { const r = []; for (const it of e.items) r.push(yield* ev(it, line)); return r; }
+      case 'idx': {
+        const o = yield* ev(e.obj, line);
+        const i = yield* ev(e.index, line);
+        if (typeof o === 'string') { if (!Number.isInteger(i) || i < 0 || i >= o.length) throw new CalismaHatasi(`Metin indisi aralık dışı: ${fmtVal(i)}`, line); return o[i]; }
+        if (!Array.isArray(o)) throw new CalismaHatasi('İndis yalnız dizi veya metinde kullanılabilir', line);
+        if (!Number.isInteger(i) || i < 0 || i >= o.length) throw new CalismaHatasi(`Dizi indisi aralık dışı: ${fmtVal(i)} (uzunluk ${o.length})`, line);
+        return o[i];
+      }
+      case 'un': {
+        const a = yield* ev(e.a, line);
+        if (e.op === 'not') return !truthy(a);
+        return -num(a, line, '-');
+      }
+      case 'bin': {
+        if (e.op === 'and') { const a = yield* ev(e.a, line); return truthy(a) ? truthy(yield* ev(e.b, line)) : false; }
+        if (e.op === 'or') { const a = yield* ev(e.a, line); return truthy(a) ? true : truthy(yield* ev(e.b, line)); }
+        const a = yield* ev(e.a, line);
+        const b = yield* ev(e.b, line);
+        switch (e.op) {
+          case '+':
+            if (typeof a === 'string' || typeof b === 'string') return fmtVal(a) + fmtVal(b);
+            if (Array.isArray(a) && Array.isArray(b)) return a.concat(b);
+            return num(a, line, '+') + num(b, line, '+');
+          case '-': return num(a, line, '-') - num(b, line, '-');
+          case '*': return num(a, line, '*') * num(b, line, '*');
+          case '/': { const d = num(b, line, '/'); if (d === 0) throw new CalismaHatasi('Sıfıra bölme', line); return num(a, line, '/') / d; }
+          case 'div': { const d = num(b, line, 'div'); if (d === 0) throw new CalismaHatasi('Sıfıra bölme', line); return Math.trunc(num(a, line, 'div') / d); }
+          case '%': { const d = num(b, line, 'mod'); if (d === 0) throw new CalismaHatasi('Sıfıra göre mod', line); return num(a, line, 'mod') % d; }
+          case '^': return num(a, line, '^') ** num(b, line, '^');
+          case '==': return eq(a, b);
+          case '!=': return !eq(a, b);
+          case '<': case '>': case '<=': case '>=': {
+            const bothStr = typeof a === 'string' && typeof b === 'string';
+            const x = bothStr ? a.localeCompare(b, 'tr') : num(a, line, e.op) - num(b, line, e.op);
+            return e.op === '<' ? x < 0 : e.op === '>' ? x > 0 : e.op === '<=' ? x <= 0 : x >= 0;
+          }
+          default: throw new CalismaHatasi(`Bilinmeyen işlem ${e.op}`, line);
+        }
+      }
+      case 'call': {
+        const k = varKey(e.name);
+        const args = [];
+        for (const a of e.args) args.push(yield* ev(a, line));
+        if (funcs.has(k)) return yield* callUser(funcs.get(k), args, line);
+        if (Object.prototype.hasOwnProperty.call(BUILTINS, k)) {
+          try {
+            const r = BUILTINS[k](...args);
+            if (typeof r === 'number' && Number.isNaN(r)) throw new CalismaHatasi(`${e.name}: geçersiz sonuç (NaN)`, line);
+            return r;
+          } catch (err) {
+            if (err instanceof CalismaHatasi) throw err;
+            throw new CalismaHatasi(`${e.name}: ${err.message}`, line);
+          }
+        }
+        throw new CalismaHatasi(`Tanımsız fonksiyon: ${e.name}`, line);
+      }
+      default: throw new CalismaHatasi(`İfade türü desteklenmiyor: ${e.t}`, line);
+    }
+  }
+  function* callUser(fn, args, line) {
+    if (args.length !== fn.params.length) throw new CalismaHatasi(`${fn.name} ${fn.params.length} parametre bekler, ${args.length} verildi`, line);
+    if (++depth > maxDepth) throw new CalismaHatasi(`Özyineleme çok derin (>${maxDepth})`, line);
+    const fr = new Map();
+    fn.params.forEach((p, i) => { fr.set(varKey(p), args[i]); if (!display.has(varKey(p))) display.set(varKey(p), p); });
+    frames.push(fr);
+    yield { type: 'step', id: fn.id, line: fn.line };
+    let result;
+    try {
+      yield* execList(fn.body);
+    } catch (sig) {
+      if (sig instanceof DonusSinyali) result = sig.v; else throw sig;
+    } finally {
+      frames.pop();
+      depth--;
+    }
+    yield { type: 'step', id: fn.endId, line: fn.line };
+    return result;
+  }
+  function* tick(st, id = st.id) {
+    if (++steps > maxSteps) throw new CalismaHatasi(`Adım sınırı aşıldı (${maxSteps}). Sonsuz döngü olabilir.`, st.line);
+    yield { type: 'step', id, line: st.line };
+  }
+  function* execList(list) { for (const st of list) yield* exec(st); }
+  function* exec(st) {
+    const line = st.line;
+    switch (st.k) {
+      case 'assign': { yield* tick(st); const v = yield* ev(st.expr, line); yield* assignTo(st.target, Array.isArray(v) ? v.slice() : v, line); return; }
+      case 'text': yield* tick(st); return;
+      case 'read': {
+        yield* tick(st);
+        for (const tg of st.targets) {
+          const name = tg.t === 'var' ? tg.name : 'değer';
+          const val = yield { type: 'input', name, line };
+          yield* assignTo(tg, parseInputValue(val), line);
+        }
+        return;
+      }
+      case 'write': {
+        yield* tick(st);
+        const parts = [];
+        for (const it of st.items) parts.push(fmtVal(yield* ev(it, line)));
+        yield { type: 'out', text: parts.join(' '), line };
+        return;
+      }
+      case 'call': { yield* tick(st); yield* ev(st.call, line); return; }
+      case 'halt': yield* tick(st); throw new DurSinyali();
+      case 'return': {
+        yield* tick(st);
+        if (frames.length === 1) throw new DurSinyali();
+        throw new DonusSinyali(st.expr ? yield* ev(st.expr, line) : undefined);
+      }
+      case 'if': {
+        yield* tick(st);
+        const c = truthy(yield* ev(st.cond, line));
+        if (c) yield* execList(st.then); else if (st.else) yield* execList(st.else);
+        return;
+      }
+      case 'while':
+        for (;;) {
+          yield* tick(st);
+          if (!truthy(yield* ev(st.cond, line))) return;
+          yield* execList(st.body);
+        }
+      case 'for': {
+        yield* tick(st);
+        const a = num(yield* ev(st.from, line), line, 'İÇİN');
+        const b = num(yield* ev(st.to, line), line, 'İÇİN');
+        const s = st.step ? num(yield* ev(st.step, line), line, 'ADIM') : (a <= b ? 1 : -1);
+        if (s === 0) throw new CalismaHatasi('ADIM 0 olamaz', line);
+        setVar(st.var, a);
+        for (;;) {
+          const i = lookup(st.var, line);
+          if (s > 0 ? i > b : i < b) return;
+          yield* execList(st.body);
+          setVar(st.var, num(lookup(st.var, line), line, 'İÇİN') + s);
+          yield* tick(st);
+        }
+      }
+      case 'repeat':
+        for (;;) {
+          yield* execList(st.body);
+          yield* tick(st, `${st.id}c`);
+          if (truthy(yield* ev(st.cond, st.condLine || line))) return;
+        }
+      default: throw new CalismaHatasi(`Deyim desteklenmiyor: ${st.k}`, line);
+    }
+  }
+  function* run() {
+    yield { type: 'step', id: 'nS', line: 0 };
+    try {
+      yield* execList(program.main);
+    } catch (sig) {
+      if (!(sig instanceof DurSinyali)) throw sig;
+    }
+    yield { type: 'step', id: 'nE', line: 0 };
+    yield { type: 'end' };
+  }
+  function vars() {
+    const rows = [];
+    for (const [k, v] of globals) rows.push({ name: display.get(k) || k, value: fmtVal(v), scope: 'genel' });
+    if (frames.length > 1) for (const [k, v] of scope()) rows.push({ name: display.get(k) || k, value: fmtVal(v), scope: 'yerel' });
+    return rows;
+  }
+  return { run, vars, get steps() { return steps; } };
+}
+
+// ---------------- Kod üreticiler ----------------
+const PY_KW = new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print input len range'.split(' '));
+const JS_KW = new Set('break case catch class const continue debugger default delete do else export extends finally for function if import in instanceof new return super switch this throw try typeof var void while with yield let static enum await implements package protected interface private public null true false prompt alert console Math'.split(' '));
+const PY_FN = { karekok: 'math.sqrt', sqrt: 'math.sqrt', kok: 'math.sqrt', mutlak: 'abs', abs: 'abs', yuvarla: 'round', round: 'round', taban: 'math.floor', floor: 'math.floor', asagi: 'math.floor', tavan: 'math.ceil', ceil: 'math.ceil', yukari: 'math.ceil', tam: 'int', int: 'int', tamsayi: 'int', uzunluk: 'len', len: 'len', boyut: 'len', rastgele: 'random.randint', random: 'random.randint', min: 'min', max: 'max', enkucuk: 'min', enbuyuk: 'max', us: 'pow', pow: 'pow', sin: 'math.sin', cos: 'math.cos', tan: 'math.tan', metin: 'str', str: 'str', sayi: 'float', num: 'float', buyukharf: 'str.upper', upper: 'str.upper', kucukharf: 'str.lower', lower: 'str.lower' };
+const JS_FN = { karekok: 'Math.sqrt', sqrt: 'Math.sqrt', kok: 'Math.sqrt', mutlak: 'Math.abs', abs: 'Math.abs', yuvarla: 'Math.round', round: 'Math.round', taban: 'Math.floor', floor: 'Math.floor', asagi: 'Math.floor', tavan: 'Math.ceil', ceil: 'Math.ceil', yukari: 'Math.ceil', tam: 'Math.trunc', int: 'Math.trunc', tamsayi: 'Math.trunc', min: 'Math.min', max: 'Math.max', enkucuk: 'Math.min', enbuyuk: 'Math.max', us: 'Math.pow', pow: 'Math.pow', sin: 'Math.sin', cos: 'Math.cos', tan: 'Math.tan', metin: 'String', str: 'String', sayi: 'Number', num: 'Number' };
+
+function genCode(program, lang) {
+  const py = lang === 'python';
+  const KW = py ? PY_KW : JS_KW;
+  const names = new Map();
+  const nm = (n) => {
+    const k = varKey(n);
+    if (!names.has(k)) { let v = n; if (KW.has(v) || KW.has(v.toLowerCase())) v += '_'; names.set(k, v); }
+    return names.get(k);
+  };
+  const funcNames = new Set(program.funcs.map((f) => varKey(f.name)));
+  const helpers = new Set();
+  const PREC = { or: 1, and: 2, not: 3, '==': 4, '!=': 4, '<': 4, '>': 4, '<=': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6, div: 6, neg: 7, '^': 8 };
+  function ex(e, parent = 0) {
+    let s;
+    let p = 10;
+    switch (e.t) {
+      case 'num': s = String(e.v); break;
+      case 'str': s = JSON.stringify(e.v); break;
+      case 'bool': s = py ? (e.v ? 'True' : 'False') : String(e.v); break;
+      case 'var': if (varKey(e.name) === 'pi' && !names.has('pi')) { if (py) helpers.add('math'); s = py ? 'math.pi' : 'Math.PI'; } else s = nm(e.name); break;
+      case 'text': helpers.add('sor'); s = `sor(${JSON.stringify(e.text)})`; break;
+      case 'arr': s = `[${e.items.map((x) => ex(x)).join(', ')}]`; break;
+      case 'idx': s = `${ex(e.obj, 9)}[${ex(e.index)}]`; break;
+      case 'call': {
+        const k = varKey(e.name);
+        const args = e.args.map((x) => ex(x));
+        if (funcNames.has(k)) { s = `${nm(e.name)}(${args.join(', ')})`; break; }
+        if (k === 'pi') { if (py) helpers.add('math'); s = py ? 'math.pi' : 'Math.PI'; break; }
+        if (k === 'dizi' || k === 'array') { s = py ? `[${args[1] || '0'}] * (${args[0]})` : `Array(${args[0]}).fill(${args[1] || '0'})`; break; }
+        if (py) {
+          if (PY_FN[k]) { if (PY_FN[k].startsWith('math.')) helpers.add('math'); if (PY_FN[k].startsWith('random.')) helpers.add('random'); s = `${PY_FN[k]}(${args.join(', ')})`; } else s = `${nm(e.name)}(${args.join(', ')})`;
+        } else if (k === 'uzunluk' || k === 'len' || k === 'boyut') s = `${args[0]}.length`;
+        else if (k === 'rastgele' || k === 'random') { helpers.add('rastgele'); s = `rastgele(${args.join(', ')})`; }
+        else if (k === 'buyukharf' || k === 'upper') s = `String(${args[0]}).toLocaleUpperCase("tr")`;
+        else if (k === 'kucukharf' || k === 'lower') s = `String(${args[0]}).toLocaleLowerCase("tr")`;
+        else if (JS_FN[k]) s = `${JS_FN[k]}(${args.join(', ')})`;
+        else s = `${nm(e.name)}(${args.join(', ')})`;
+        break;
+      }
+      case 'un':
+        if (e.op === 'not') { p = PREC.not; s = py ? `not ${ex(e.a, p)}` : `!${ex(e.a, 9)}`; } else { p = PREC.neg; s = !py && e.a.t === 'bin' && e.a.op === '^' ? `-(${ex(e.a)})` : `-${ex(e.a, p)}`; } // JS: -x ** y sözdizimi hatasıdır
+        break;
+      case 'bin': {
+        p = PREC[e.op];
+        const map = py ? { and: 'and', or: 'or', div: '//', '^': '**' } : { and: '&&', or: '||', '^': '**', '==': '===', '!=': '!==' };
+        const a = ex(e.a, e.op === '^' ? p + 1 : p);
+        const b = ex(e.b, e.op === '^' ? p : p + 1);
+        if (!py && e.op === 'div') s = `Math.trunc(${ex(e.a, PREC['/'])} / ${ex(e.b, PREC['/'] + 1)})`;
+        else s = `${a} ${map[e.op] || e.op} ${b}`;
+        break;
+      }
+      default: s = '/* ? */';
+    }
+    return p < parent ? `(${s})` : s;
+  }
+  const out = [];
+  const I = (d) => (py ? '    ' : '  ').repeat(d);
+  const lv = (t) => (t.t === 'var' ? nm(t.name) : `${lv(t.obj)}[${ex(t.index)}]`);
+  function block(list, d, inFunc) {
+    if (!list.length) { if (py) out.push(`${I(d)}pass`); return; }
+    for (const st of list) stmt(st, d, inFunc);
+  }
+  function stmt(st, d, inFunc) {
+    const c = (t) => out.push(I(d) + t);
+    switch (st.k) {
+      case 'assign': c(`${lv(st.target)} = ${ex(st.expr)}${py ? '' : ';'}`); break;
+      case 'text': c(py ? `# ${st.label}` : `// ${st.label}`); if (py) c('pass'); break;
+      case 'read': helpers.add('oku'); for (const t of st.targets) c(`${lv(t)} = oku(${JSON.stringify(t.t === 'var' ? t.name : 'değer')})${py ? '' : ';'}`); break;
+      case 'write': c(py ? `print(${st.items.map((x) => ex(x)).join(', ')})` : `console.log(${st.items.map((x) => ex(x)).join(', ')});`); break;
+      case 'call': c(`${ex(st.call)}${py ? '' : ';'}`); break;
+      case 'halt': c(py ? 'raise SystemExit' : (inFunc ? 'throw new Error("Program durduruldu");' : 'return;')); break;
+      case 'return': c(py ? `return${st.expr ? ` ${ex(st.expr)}` : ''}` : `return${st.expr ? ` ${ex(st.expr)}` : ''};`); break;
+      case 'if': {
+        let node = st;
+        let first = true;
+        for (;;) {
+          if (py) c(`${first ? 'if' : 'elif'} ${ex(node.cond)}:`); else c(`${first ? 'if' : '} else if'} (${ex(node.cond)}) {`);
+          block(node.then, d + 1, inFunc);
+          first = false;
+          if (node.else && node.else.length === 1 && node.else[0].k === 'if') { node = node.else[0]; continue; }
+          if (node.else) { c(py ? 'else:' : '} else {'); block(node.else, d + 1, inFunc); }
+          break;
+        }
+        if (!py) c('}');
+        break;
+      }
+      case 'while': c(py ? `while ${ex(st.cond)}:` : `while (${ex(st.cond)}) {`); block(st.body, d + 1, inFunc); if (!py) c('}'); break;
+      case 'for': {
+        const v = nm(st.var);
+        const from = ex(st.from);
+        const to = ex(st.to);
+        const stepE = st.step;
+        const lit = stepE ? (stepE.t === 'num' ? stepE.v : (stepE.t === 'un' && stepE.op === '-' && stepE.a.t === 'num' ? -stepE.a.v : null)) : 1;
+        if (py) {
+          if (lit !== null && lit !== 0) {
+            const stop = lit > 0 ? `${ex(st.to, 5)} + 1` : `${ex(st.to, 5)} - 1`;
+            c(`for ${v} in range(${from}, ${stop}${lit !== 1 ? `, ${lit}` : ''}):`);
+            block(st.body, d + 1, inFunc);
+          } else {
+            c(`${v} = ${from}`); c(`_adim = ${ex(stepE)}`);
+            c(`while (${v} <= ${to}) if _adim > 0 else (${v} >= ${to}):`);
+            block(st.body, d + 1, inFunc); out.push(`${I(d + 1)}${v} += _adim`);
+          }
+        } else if (lit !== null && lit !== 0) {
+          c(`for (let ${v} = ${from}; ${v} ${lit > 0 ? '<=' : '>='} ${to}; ${v} += ${lit}) {`); block(st.body, d + 1, inFunc); c('}');
+        } else {
+          c(`for (let ${v} = ${from}, _adim = ${ex(stepE)}; _adim > 0 ? ${v} <= ${to} : ${v} >= ${to}; ${v} += _adim) {`); block(st.body, d + 1, inFunc); c('}');
+        }
+        break;
+      }
+      case 'repeat':
+        if (py) { c('while True:'); block(st.body, d + 1, inFunc); out.push(`${I(d + 1)}if ${ex(st.cond)}:`, `${I(d + 2)}break`); } else { c('do {'); block(st.body, d + 1, inFunc); c(`} while (!(${ex(st.cond)}));`); }
+        break;
+      default: c(py ? `# ? ${st.raw}` : `// ? ${st.raw}`);
+    }
+  }
+  // JS: değişken bildirimi için atanan adları topla
+  const declared = (list, acc = new Set()) => {
+    for (const st of list) {
+      if (st.k === 'assign') { let t = st.target; while (t.t === 'idx') t = t.obj; acc.add(nm(t.name)); }
+      if (st.k === 'read') for (const t0 of st.targets) { let t = t0; while (t.t === 'idx') t = t.obj; acc.add(nm(t.name)); }
+      for (const key of ['then', 'else', 'body']) if (Array.isArray(st[key])) declared(st[key], acc);
+    }
+    return acc;
+  };
+  const body = [];
+  for (const fn of program.funcs) {
+    const params = fn.params.map(nm);
+    if (py) { out.push(`def ${nm(fn.name)}(${params.join(', ')}):`); block(fn.body, 1, true); } else {
+      out.push(`function ${nm(fn.name)}(${params.join(', ')}) {`);
+      const vs = [...declared(fn.body)].filter((x) => !params.includes(x));
+      if (vs.length) out.push(`  let ${vs.join(', ')};`);
+      block(fn.body, 1, true); out.push('}');
+    }
+    out.push('');
+  }
+  if (py) { out.push('def main():'); block(program.main, 1, false); out.push('', '', 'if __name__ == "__main__":', '    main()'); } else {
+    out.push('function main() {');
+    const vs = [...declared(program.main)];
+    if (vs.length) out.push(`  let ${vs.join(', ')};`);
+    block(program.main, 1, false); out.push('}', '', 'main();');
+  }
+  body.push(...out);
+  const head = [];
+  if (py) {
+    head.push('# Otomatik üretildi — Algoritma & Zihin Haritası');
+    if (helpers.has('math')) head.push('import math');
+    if (helpers.has('random')) head.push('import random');
+    if (helpers.has('math') || helpers.has('random')) head.push('');
+    if (helpers.has('oku')) head.push('', 'def oku(ad):', '    s = input(f"{ad} = ").strip()', '    for tur in (int, float):', '        try:', '            return tur(s.replace(",", "."))', '        except ValueError:', '            pass', '    return s', '');
+    if (helpers.has('sor')) head.push('', 'def sor(soru):', '    return input(soru + " (e/h) ").strip().lower().startswith("e")', '');
+    head.push('');
+  } else {
+    head.push('// Otomatik üretildi — Algoritma & Zihin Haritası');
+    if (helpers.has('oku')) head.push('function oku(ad) {', '  const s = (prompt(ad + " = ") ?? "").trim();', '  const n = Number(s.replace(",", "."));', '  return s !== "" && !Number.isNaN(n) ? n : s;', '}', '');
+    if (helpers.has('sor')) head.push('function sor(soru) {', '  return confirm(soru);', '}', '');
+    if (helpers.has('rastgele')) head.push('function rastgele(a, b) {', '  return b === undefined ? Math.floor(Math.random() * a) : a + Math.floor(Math.random() * (b - a + 1));', '}', '');
+  }
+  return [...head, ...body].join('\n').replace(/\n{3,}/g, '\n\n') + '\n';
+}
+
+// ---------------- Zihin haritası dönüştürücüleri ----------------
+let __mid = 0;
+const mid = () => `m${Date.now().toString(36)}${(++__mid).toString(36)}`;
+const LIMITS = { nodes: 5000, depth: 60, topic: 2000 };
+
+function countTree(n, d = 0, acc = { nodes: 0, depth: 0 }) {
+  acc.nodes++; acc.depth = Math.max(acc.depth, d);
+  if (acc.nodes > LIMITS.nodes) throw new Error(`Düğüm sayısı sınırı aşıldı (${LIMITS.nodes})`);
+  if (d > LIMITS.depth) throw new Error(`Derinlik sınırı aşıldı (${LIMITS.depth})`);
+  for (const c of n.children || []) countTree(c, d + 1, acc);
+  return acc;
+}
+
+/** Doğrula + temizle: yalnız bilinen alanları geçir. */
+function sanitizeNode(n, d = 0) {
+  if (!n || typeof n !== 'object') throw new Error('Geçersiz düğüm');
+  if (d > LIMITS.depth) throw new Error('Derinlik sınırı aşıldı');
+  const topic = typeof n.topic === 'string' ? n.topic.slice(0, LIMITS.topic) : String(n.topic ?? '');
+  const out = { id: typeof n.id === 'string' && /^[\w-]{1,64}$/.test(n.id) ? n.id : mid(), topic };
+  if (n.expanded === false) out.expanded = false;
+  if (n.direction === 0 || n.direction === 1) out.direction = n.direction;
+  if (typeof n.note === 'string' && n.note) out.note = n.note.slice(0, 5000);
+  if (typeof n.hyperLink === 'string' && /^https?:\/\//i.test(n.hyperLink)) out.hyperLink = n.hyperLink.slice(0, 2000);
+  if (typeof n.branchColor === 'string' && /^#[0-9a-f]{3,8}$/i.test(n.branchColor)) out.branchColor = n.branchColor;
+  if (n.style && typeof n.style === 'object') {
+    const st = {};
+    for (const key of ['color', 'background']) if (typeof n.style[key] === 'string' && /^(#[0-9a-f]{3,8}|transparent)$/i.test(n.style[key])) st[key] = n.style[key];
+    if (typeof n.style.fontWeight === 'string' && /^(bold|normal|[1-9]00)$/.test(n.style.fontWeight)) st.fontWeight = n.style.fontWeight;
+    if (Object.keys(st).length) out.style = st;
+  }
+  if (Array.isArray(n.children) && n.children.length) out.children = n.children.map((c) => sanitizeNode(c, d + 1));
+  return out;
+}
+
+const mkNode = (topic) => ({ id: mid(), topic, children: [] });
+
+/** (level, text) dizisinden ağaç kur. Birden fazla kök varsa yapay kök ekle. */
+function treeFromLevels(items, fallbackRoot = 'Ana konu') {
+  if (!items.length) return mkNode(fallbackRoot);
+  const minL = Math.min(...items.map((i) => i.level));
+  const rootHolder = { children: [] };
+  const stack = [{ level: minL - 1, node: rootHolder }];
+  for (const it of items) {
+    const n = mkNode(it.text);
+    if (it.note) n.note = it.note;
+    while (stack.length > 1 && stack[stack.length - 1].level >= it.level) stack.pop();
+    stack[stack.length - 1].node.children.push(n);
+    stack.push({ level: it.level, node: n });
+  }
+  const strip = (n) => { if (!n.children.length) delete n.children; else n.children.forEach(strip); return n; };
+  if (rootHolder.children.length === 1) return strip(rootHolder.children[0]);
+  const r = mkNode(fallbackRoot); r.children = rootHolder.children; return strip(r);
+}
+
+/** Girintili metin / Markdown (başlık + liste) → ağaç */
+function outlineToTree(text, fallbackRoot) {
+  const lines = String(text).replace(/\r/g, '').split('\n');
+  const items = [];
+  let headingDepth = -1;
+  const indents = [];
+  for (const raw of lines) {
+    if (!raw.trim()) continue;
+    const exp = raw.replace(/\t/g, '    ');
+    const h = /^\s{0,3}(#{1,6})\s+(.*)$/.exec(exp);
+    if (h) { headingDepth = h[1].length - 1; items.push({ level: headingDepth * 1000, text: h[2].trim() }); indents.length = 0; continue; }
+    const ind = exp.match(/^ */)[0].length;
+    let t = exp.trim().replace(/^([-*+•]|\d+[.)])\s+/, '').replace(/^\[[ xX]\]\s+/, '');
+    t = t.replace(/^\*\*(.*)\*\*$/, '$1');
+    if (!t) continue;
+    // Girinti seviyesi: önceki girintilerle karşılaştırarak kademelendir
+    while (indents.length && indents[indents.length - 1] > ind) indents.pop();
+    if (!indents.length || indents[indents.length - 1] < ind) indents.push(ind);
+    const lvl = indents.length - 1;
+    items.push({ level: headingDepth >= 0 ? headingDepth * 1000 + 1 + lvl : lvl, text: t });
+  }
+  return treeFromLevels(items, fallbackRoot);
+}
+
+function treeToOutline(n, d = 0, out = []) {
+  out.push(`${'  '.repeat(d)}${n.topic.replace(/\n/g, ' ')}`);
+  for (const c of n.children || []) treeToOutline(c, d + 1, out);
+  return out.join('\n');
+}
+
+function treeToMarkdown(n) {
+  const out = [`# ${n.topic.replace(/\n/g, ' ')}`, ''];
+  const walk = (x, d) => { out.push(`${'  '.repeat(d)}- ${x.topic.replace(/\n/g, ' ')}`); for (const c of x.children || []) walk(c, d + 1); };
+  for (const c of n.children || []) walk(c, 0);
+  return `${out.join('\n')}\n`;
+}
+
+const xmlAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/\n/g, '&#10;');
+
+function treeToOpml(n) {
+  const out = ['<?xml version="1.0" encoding="UTF-8"?>', '<opml version="2.0">', `  <head><title>${xmlAttr(n.topic)}</title></head>`, '  <body>'];
+  const walk = (x, d) => {
+    const note = x.note ? ` _note="${xmlAttr(x.note)}"` : '';
+    const kids = x.children || [];
+    if (!kids.length) { out.push(`${'  '.repeat(d)}<outline text="${xmlAttr(x.topic)}"${note}/>`); return; }
+    out.push(`${'  '.repeat(d)}<outline text="${xmlAttr(x.topic)}"${note}>`);
+    for (const c of kids) walk(c, d + 1);
+    out.push(`${'  '.repeat(d)}</outline>`);
+  };
+  walk(n, 2);
+  out.push('  </body>', '</opml>');
+  return `${out.join('\n')}\n`;
+}
+
+function treeToFreeMind(n) {
+  const out = ['<map version="1.0.1">'];
+  let k = 0;
+  const walk = (x, d, side) => {
+    const pos = side ? ` POSITION="${side}"` : '';
+    const folded = x.expanded === false ? ' FOLDED="true"' : '';
+    const kids = x.children || [];
+    const open = `${'  '.repeat(d)}<node ID="ID_${++k}" TEXT="${xmlAttr(x.topic)}"${pos}${folded}`;
+    if (!kids.length && !x.note) { out.push(`${open}/>`); return; }
+    out.push(`${open}>`);
+    if (x.note) out.push(`${'  '.repeat(d + 1)}<richcontent TYPE="NOTE"><html><body><p>${xmlAttr(x.note)}</p></body></html></richcontent>`);
+    kids.forEach((c, i) => walk(c, d + 1, d === 1 ? (c.direction === 0 ? 'left' : c.direction === 1 ? 'right' : (i % 2 ? 'left' : 'right')) : null));
+    out.push(`${'  '.repeat(d)}</node>`);
+  };
+  walk(n, 1, null);
+  out.push('</map>');
+  return `${out.join('\n')}\n`;
+}
+
+function treeToMermaidMindmap(n) {
+  const clean = (s) => String(s).replace(/\n/g, ' ').replace(/"/g, "'").replace(/[[\](){}]/g, (c) => ({ '[': '⟦', ']': '⟧', '(': '❨', ')': '❩', '{': '❴', '}': '❵' }[c])).trim() || ' ';
+  const out = ['mindmap', `  root(("${clean(n.topic)}"))`];
+  let k = 0;
+  const walk = (x, d) => { out.push(`${'  '.repeat(d)}n${++k}["${clean(x.topic)}"]`); for (const c of x.children || []) walk(c, d + 1); };
+  for (const c of n.children || []) walk(c, 2);
+  return `${out.join('\n')}\n`;
+}
+
+function parseXml(text) {
+  if (typeof DOMParser === 'undefined') throw new Error('DOMParser yok');
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  const err = doc.getElementsByTagName('parsererror')[0];
+  if (err) throw new Error(`XML hatalı: ${err.textContent.slice(0, 120)}`);
+  return doc;
+}
+
+function opmlToTree(text) {
+  const doc = parseXml(text);
+  const body = doc.getElementsByTagName('body')[0];
+  if (!body) throw new Error('OPML <body> bulunamadı');
+  const conv = (el) => {
+    const n = mkNode(el.getAttribute('text') || el.getAttribute('title') || '');
+    const note = el.getAttribute('_note');
+    if (note) n.note = note;
+    for (const c of el.children) if (c.tagName === 'outline') n.children.push(conv(c));
+    if (!n.children.length) delete n.children;
+    return n;
+  };
+  const tops = [...body.children].filter((c) => c.tagName === 'outline').map(conv);
+  if (tops.length === 1) return tops[0];
+  const title = doc.getElementsByTagName('title')[0];
+  const r = mkNode(title ? title.textContent : 'Ana konu'); r.children = tops; return r;
+}
+
+function freeMindToTree(text) {
+  const doc = parseXml(text);
+  const map = doc.documentElement;
+  if (map.tagName !== 'map') throw new Error('FreeMind <map> kökü bulunamadı');
+  const conv = (el) => {
+    let t = el.getAttribute('TEXT');
+    let note = '';
+    for (const rc of el.children) {
+      if (rc.tagName !== 'richcontent') continue;
+      const type = (rc.getAttribute('TYPE') || '').toUpperCase();
+      const txt = rc.textContent.replace(/\s+/g, ' ').trim();
+      if (type === 'NOTE') note = txt; else if (t === null || t === '') t = txt;
+    }
+    const n = mkNode(t || '');
+    if (note) n.note = note;
+    if (el.getAttribute('FOLDED') === 'true') n.expanded = false;
+    const pos = el.getAttribute('POSITION');
+    if (pos === 'left') n.direction = 0; else if (pos === 'right') n.direction = 1;
+    for (const c of el.children) if (c.tagName === 'node') n.children.push(conv(c));
+    if (!n.children.length) delete n.children;
+    return n;
+  };
+  const first = [...map.children].find((c) => c.tagName === 'node');
+  if (!first) throw new Error('FreeMind dosyasında düğüm yok');
+  return conv(first);
+}
+
+function mermaidMindmapToTree(text) {
+  const lines = String(text).replace(/\r/g, '').split('\n');
+  const items = [];
+  let i0 = 0;
+  while (i0 < lines.length && !lines[i0].trim()) i0++;
+  if (lines[i0] && lines[i0].trim() === '---') { i0++; while (i0 < lines.length && lines[i0].trim() !== '---') i0++; i0++; }
+  for (const raw of lines.slice(i0)) {
+    if (!raw.trim() || raw.trim().startsWith('%%')) continue;
+    if (/^\s*mindmap\s*$/.test(raw)) continue;
+    let t = raw.trim();
+    if (t.startsWith('::icon(')) continue;
+    t = t.replace(/:::[\w\s-]+$/, '').trim();
+    const m = /^[^\s[({)]*?\s*(\(\(|\)\)|\{\{|\(-|\[|\(|\))(.*?)(\)\)|\(\(|\}\}|-\)|\]|\)|\()$/.exec(t);
+    if (m) t = m[2];
+    t = t.trim().replace(/^"(.*)"$/, '$1').replace(/^`(.*)`$/, '$1').trim();
+    items.push({ level: raw.match(/^\s*/)[0].replace(/\t/g, '    ').length, text: t });
+  }
+  return treeFromLevels(items, 'Zihin haritası');
+}
+
+/** Metnin biçimini tahmin et ve ağaca çevir */
+function importMindText(name, text) {
+  const ext = (String(name).split('.').pop() || '').toLowerCase();
+  const t = String(text).trim();
+  if (ext === 'opml' || /^<\?xml[\s\S]{0,200}<opml/i.test(t) || t.startsWith('<opml')) return opmlToTree(t);
+  if (ext === 'mm' || t.startsWith('<map')) return freeMindToTree(t);
+  if (ext === 'mmd' || /^(---[\s\S]*?---\s*)?mindmap\b/.test(t)) return mermaidMindmapToTree(t);
+  return outlineToTree(t);
+}
+
+// ---------------- Paylaşım yükü doğrulama ----------------
+function validateState(s) {
+  if (!s || typeof s !== 'object') throw new Error('Geçersiz içerik');
+  if (s.app !== 'algoharita' || s.v !== 1) throw new Error('Tanınmayan biçim');
+  const out = { app: 'algoharita', v: 1, mode: s.mode === 'mind' ? 'mind' : 'algo' };
+  if (s.algo) {
+    const a = s.algo;
+    if (typeof a.src !== 'string' || a.src.length > 100000) throw new Error('Sözde kod geçersiz veya çok uzun');
+    out.algo = { src: a.src };
+    if (typeof a.mmd === 'string' && a.mmd.length <= 100000) out.algo.mmd = a.mmd;
+    out.algo.manual = a.manual === true && typeof out.algo.mmd === 'string';
+    if (a.opts && typeof a.opts === 'object') {
+      out.algo.opts = {
+        dir: ['TD', 'LR', 'BT', 'RL'].includes(a.opts.dir) ? a.opts.dir : 'TD',
+        look: ['neo', 'classic', 'handDrawn'].includes(a.opts.look) ? a.opts.look : 'neo',
+        layout: ['elk', 'dagre'].includes(a.opts.layout) ? a.opts.layout : 'elk',
+      };
+    }
+  }
+  if (s.mind) {
+    const m = s.mind;
+    if (!m.nodeData) throw new Error('Zihin haritası verisi yok');
+    const nd = sanitizeNode(m.nodeData);
+    countTree(nd);
+    out.mind = { nodeData: nd, direction: [0, 1, 2].includes(m.direction) ? m.direction : 2 };
+  }
+  return out;
+}
+
+
+// ===================== ARAYÜZ =====================
+const LIB = {
+  mermaid: { url: 'https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.min.js', sri: 'sha384-HHW54r639fK42Ip0coGF3mz8oSiGn0eEoWNTLs75X7H63pLSDBa0Tqs0RwGmLlXE' },
+  mindCss: { url: 'https://cdn.jsdelivr.net/npm/mind-elixir@6.0.3/dist/MindElixir.css', sri: 'sha384-ZlsIHYFLJp9HPIsMRkUS/QnQnjadJHJtdDdDbTZRoMFJxhylWJFQ6I80KPmjif7V' },
+};
+const APP_VERSION = '1.0.0';
+const STORE_KEY = 'algoharita.v1';
+const SHARE_WARN = 8000;
+const SHARE_MAX = 200000;
+
+// ---------- küçük yardımcılar ----------
+const $ = (id) => document.getElementById(id);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else if (v === true) el.setAttribute(k, '');
+      else el.setAttribute(k, String(v));
+    }
+  }
+  for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return el;
+}
+const icon = (name) => {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('aria-hidden', 'true');
+  const u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  u.setAttribute('href', `#i-${name}`);
+  s.append(u);
+  return s;
+};
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const isNarrow = () => matchMedia('(max-width: 899px)').matches;
+const xmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const fileSafe = (s) => (String(s).replace(/[\\/:*?"<>|\n\r\t]+/g, ' ').trim().slice(0, 60) || 'dosya');
+
+let toastTimer = 0;
+function toast(msg, opts = {}) {
+  const t = $('toast');
+  $('toastT').textContent = msg;
+  t.classList.toggle('err', !!opts.error);
+  const b = $('toastBtn');
+  if (opts.action) { b.hidden = false; b.textContent = opts.action; b.onclick = () => { t.hidden = true; opts.onAction(); }; } else b.hidden = true;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, opts.ms || (opts.action ? 7000 : 3200));
+}
+
+function download(blobOrText, name, type = 'text/plain;charset=utf-8') {
+  const blob = blobOrText instanceof Blob ? blobOrText : new Blob([blobOrText], { type });
+  const url = URL.createObjectURL(blob);
+  const a = h('a', { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+    console.warn('Pano erişimi reddedildi:', e);
+    return false;
+  }
+}
+
+// ---------- durum ----------
+const DEFAULT_SETTINGS = { theme: 'auto', look: 'neo', layout: 'elk', dir: 'TD', colors: true, persist: false, split: 40, speed: 'normal' };
+const S = {
+  settings: { ...DEFAULT_SETTINGS },
+  mode: 'algo',
+  algoTab: 'pseudo',
+  algo: { src: '', mmd: '', manual: false },
+  mind: { nodeData: null, direction: 2 },
+  program: null, nodeMap: null, parseError: null,
+  fromHash: false,
+};
+
+// ---------- kalıcılık (yalnız izinle) ----------
+function persist() {
+  if (!S.settings.persist) return;
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ settings: S.settings, state: snapshot() }));
+  } catch (e) {
+    console.error('Kayıt başarısız:', e);
+    toast('Bu cihaza kaydedilemedi (depolama dolu veya engelli).', { error: true });
+  }
+}
+const persistSoon = debounce(persist, 600);
+function loadStored() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (e) {
+    console.warn('Kayıtlı veri okunamadı:', e);
+    return null;
+  }
+}
+function clearStored() {
+  try { localStorage.removeItem(STORE_KEY); return true; } catch (e) { console.warn(e); return false; }
+}
+
+function snapshot() {
+  const out = { app: 'algoharita', v: 1, mode: S.mode, algo: { src: S.algo.src, opts: { dir: S.settings.dir, look: S.settings.look, layout: S.settings.layout } } };
+  if (S.algo.manual) { out.algo.mmd = S.algo.mmd; out.algo.manual = true; }
+  const nd = currentMindData();
+  if (nd) out.mind = { nodeData: sanitizeNode(nd), direction: S.mind.direction };
+  return out;
+}
+
+// ---------- paylaşım: deflate-raw + base64url ----------
+const b64u = {
+  enc(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+  dec(str) { const s = atob(str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4)); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; },
+};
+const canCompress = typeof CompressionStream === 'function' && (() => { try { new CompressionStream('deflate-raw'); return true; } catch { return false; } })();
+async function streamBytes(stream, limit) {
+  const reader = stream.getReader();
+  const chunks = []; let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.length;
+    if (limit && n > limit) { await reader.cancel(); throw new Error('İçerik çok büyük'); }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(n); let o = 0;
+  for (const c of chunks) { out.set(c, o); o += c.length; }
+  return out;
+}
+async function encodeShare(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  if (canCompress) {
+    const comp = await streamBytes(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw')));
+    return `z${b64u.enc(comp)}`;
+  }
+  return `b${b64u.enc(bytes)}`;
+}
+async function decodeShare(str) {
+  if (str.length > SHARE_MAX) throw new Error('Link çok uzun');
+  const kind = str[0];
+  const raw = b64u.dec(str.slice(1));
+  let bytes;
+  if (kind === 'z') {
+    if (typeof DecompressionStream !== 'function') throw new Error('Bu tarayıcı sıkıştırılmış linki açamıyor');
+    bytes = await streamBytes(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')), 2_000_000);
+  } else if (kind === 'b') bytes = raw;
+  else throw new Error('Bilinmeyen link biçimi');
+  return validateState(JSON.parse(new TextDecoder().decode(bytes)));
+}
+function clearHash() {
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  S.fromHash = false;
+}
+
+// ---------- tema ----------
+const isDark = () => S.settings.theme === 'dark' || (S.settings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+function applyTheme() {
+  document.documentElement.dataset.theme = S.settings.theme;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = isDark() ? '#0b1220' : '#f8fafc'; });
+}
+
+// ---------- betik yükleyici (SRI ile) ----------
+const loaded = new Map();
+function loadScript(lib) {
+  if (loaded.has(lib.url)) return loaded.get(lib.url);
+  const p = new Promise((resolve, reject) => {
+    const s = h('script', { src: lib.url, integrity: lib.sri, crossorigin: 'anonymous', referrerpolicy: 'no-referrer' });
+    s.onload = () => resolve();
+    s.onerror = () => { loaded.delete(lib.url); s.remove(); reject(new Error(`Kütüphane yüklenemedi: ${lib.url.split('/npm/')[1]}`)); };
+    document.head.append(s);
+  });
+  loaded.set(lib.url, p);
+  return p;
+}
+function loadCss(lib) {
+  if (loaded.has(lib.url)) return loaded.get(lib.url);
+  const p = new Promise((resolve, reject) => {
+    const l = h('link', { rel: 'stylesheet', href: lib.url, integrity: lib.sri, crossorigin: 'anonymous', referrerpolicy: 'no-referrer' });
+    l.onload = () => resolve();
+    l.onerror = () => { loaded.delete(lib.url); l.remove(); reject(new Error('Zihin haritası stili yüklenemedi')); };
+    document.head.append(l);
+  });
+  loaded.set(lib.url, p);
+  return p;
+}
+function showLoading(on, text = 'Yükleniyor…') { $('loading').hidden = !on; $('loadingT').textContent = text; }
+function showViewMsg(text, retry) {
+  const m = $('viewMsg');
+  m.replaceChildren();
+  if (!text) { m.hidden = true; return; }
+  m.append(h('div', { text }));
+  if (retry) m.append(h('button', { class: 'btn primary', text: 'Yeniden dene', onclick: retry }));
+  m.hidden = false;
+}
+
+// =====================================================================
+// AKIŞ ŞEMASI: Mermaid
+// =====================================================================
+let mermaidReady = null;
+let mermaidCfgKey = '';
+function mermaidConfig(themeOverride) {
+  const dark = themeOverride ? themeOverride === 'dark' : isDark();
+  return {
+    startOnLoad: false,
+    securityLevel: 'strict',
+    theme: dark ? 'dark' : 'default',
+    look: S.settings.look,
+    // Yerleşim yalnız akış şemasına: genel 'elk' Mermaid 12.3.0'da mindmap'i çökertir (ölçüldü)
+    htmlLabels: false,
+    fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+    flowchart: { layout: S.settings.layout, htmlLabels: false, padding: 12, nodeSpacing: 36, rankSpacing: 44 },
+    mindmap: { padding: 12 },
+    maxTextSize: 120000,
+  };
+}
+async function ensureMermaid() {
+  if (!mermaidReady) {
+    mermaidReady = loadScript(LIB.mermaid).then(() => {
+      if (!window.mermaid) throw new Error('Mermaid yüklendi ama başlatılamadı');
+      return window.mermaid;
+    }).catch((e) => { mermaidReady = null; throw e; });
+  }
+  return mermaidReady;
+}
+function configureMermaid(m, themeOverride) {
+  const cfg = mermaidConfig(themeOverride);
+  const key = JSON.stringify(cfg);
+  if (key !== mermaidCfgKey) { m.initialize(cfg); mermaidCfgKey = key; }
+}
+
+// Seri render kuyruğu: aynı anda tek render
+let renderChain = Promise.resolve();
+let renderSeq = 0;
+function mermaidRender(code, themeOverride) {
+  const job = renderChain.then(async () => {
+    const m = await ensureMermaid();
+    configureMermaid(m, themeOverride);
+    const id = `mmd${++renderSeq}`;
+    try {
+      const { svg } = await m.render(id, code);
+      return svg;
+    } finally {
+      document.getElementById(id)?.remove();
+      document.getElementById(`d${id}`)?.remove();
+    }
+  });
+  renderChain = job.catch(() => {});
+  return job;
+}
+function parseSvg(svgText) {
+  const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+  const err = doc.querySelector('parsererror');
+  if (err) throw new Error('SVG çözümlenemedi');
+  return document.importNode(doc.documentElement, true);
+}
+
+// ---------- görüntüleyici: kaydır / yakınlaştır ----------
+const VIEW = { scale: 1, W: 0, H: 0, auto: true, svg: null };
+const PAD = 32;
+function setScale(s, cx, cy) {
+  const flow = $('flow');
+  if (!VIEW.svg) return;
+  s = Math.min(4, Math.max(0.1, s));
+  const r = flow.getBoundingClientRect();
+  if (cx === undefined) { cx = r.width / 2; cy = r.height / 2; }
+  const old = VIEW.scale;
+  const ox = (flow.scrollLeft + cx - PAD) / old;
+  const oy = (flow.scrollTop + cy - PAD) / old;
+  VIEW.scale = s;
+  VIEW.svg.style.width = `${Math.round(VIEW.W * s)}px`;
+  VIEW.svg.style.height = `${Math.round(VIEW.H * s)}px`;
+  flow.scrollLeft = ox * s + PAD - cx;
+  flow.scrollTop = oy * s + PAD - cy;
+  $('zVal').textContent = `${Math.round(s * 100)}%`;
+  $('zVal').setAttribute('aria-label', `${Math.round(s * 100)}% yakınlaştırma, ekrana sığdır`);
+}
+function fitView() {
+  const flow = $('flow');
+  if (!VIEW.svg || !VIEW.W) return;
+  const cw = flow.clientWidth - PAD * 2;
+  const ch = flow.clientHeight - PAD * 2;
+  const s = Math.max(0.1, Math.min(cw / VIEW.W, ch / VIEW.H, 1.6));
+  setScale(s);
+  flow.scrollLeft = 0; flow.scrollTop = 0;
+  VIEW.auto = true;
+}
+function zoomBy(f, cx, cy) { VIEW.auto = false; setScale(VIEW.scale * f, cx, cy); }
+
+function installPanZoom() {
+  const flow = $('flow');
+  const pts = new Map();
+  let start = null; let moved = false; let pinch = null;
+  flow.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    flow.setPointerCapture(e.pointerId);
+    moved = false;
+    if (pts.size === 1) start = { x: e.clientX, y: e.clientY, sl: flow.scrollLeft, st: flow.scrollTop, target: e.target };
+    if (pts.size === 2) {
+      const [a, b] = [...pts.values()];
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: VIEW.scale };
+    }
+  });
+  flow.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size >= 2 && pinch) {
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      const r = flow.getBoundingClientRect();
+      VIEW.auto = false;
+      setScale(pinch.s * (d / pinch.d), (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+      moved = true;
+      return;
+    }
+    if (start) {
+      const dx = e.clientX - start.x; const dy = e.clientY - start.y;
+      if (!moved && Math.hypot(dx, dy) < 6) return;
+      moved = true;
+      flow.classList.add('drag');
+      flow.scrollLeft = start.sl - dx; flow.scrollTop = start.st - dy;
+    }
+  });
+  const end = (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = null;
+    if (pts.size === 1) { const p = [...pts.values()][0]; start = { x: p.x, y: p.y, sl: flow.scrollLeft, st: flow.scrollTop, target: null }; }
+    if (pts.size === 0) {
+      flow.classList.remove('drag');
+      if (!moved && start?.target && e.type === 'pointerup') onFlowClick(start.target);
+      start = null;
+    }
+  };
+  flow.addEventListener('pointerup', end);
+  flow.addEventListener('pointercancel', end);
+  flow.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey && !e.metaKey) return; // normal tekerlek: yerel kaydırma
+    e.preventDefault();
+    const r = flow.getBoundingClientRect();
+    zoomBy(Math.exp(-e.deltaY * 0.0022), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  flow.addEventListener('keydown', (e) => {
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomBy(1.2); } else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomBy(1 / 1.2); } else if (e.key === '0') { e.preventDefault(); fitView(); }
+  });
+  new ResizeObserver(debounce(() => { if (VIEW.auto) fitView(); }, 120)).observe(flow);
+}
+
+function nodeEl(id) {
+  if (!VIEW.svg) return null;
+  const e = CSS.escape(id);
+  return VIEW.svg.querySelector(`:is(g.node, g.rough-node)[data-id="${e}"]`) || VIEW.svg.querySelector(`:is(g.node, g.rough-node)[id*="-${e}-"]`);
+}
+function onFlowClick(target) {
+  const g = target.closest?.('g.node, g.rough-node');
+  if (!g || !S.nodeMap || S.algo.manual) return;
+  const id = g.getAttribute('data-id') || (g.id.match(/-(n\w+)-\d+$/) || [])[1];
+  const st = S.nodeMap.get(id);
+  if (!st || !st.line) return;
+  if (!isNarrow()) selectLine($('srcAlgo'), st.line);
+  setGutterMark('cur', [st.line]);
+  highlightNode(id);
+}
+function highlightNode(id, cls = 'hl') {
+  VIEW.svg?.querySelectorAll(`:is(g.node, g.rough-node).${cls}`).forEach((n) => n.classList.remove(cls));
+  if (!id) return;
+  const el = nodeEl(id);
+  if (!el) return;
+  el.classList.add(cls);
+  // görünür değilse ortala
+  const flow = $('flow');
+  const r = el.getBoundingClientRect(); const fr = flow.getBoundingClientRect();
+  if (r.top < fr.top + 20 || r.bottom > fr.bottom - 20 || r.left < fr.left + 20 || r.right > fr.right - 20) {
+    flow.scrollBy({ left: r.left + r.width / 2 - (fr.left + fr.width / 2), top: r.top + r.height / 2 - (fr.top + fr.height / 2), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+}
+
+let lastGoodSvg = '';
+let flowRenderPending = false;
+let flowRenderBusy = false;
+async function renderFlow() {
+  if (flowRenderBusy) { flowRenderPending = true; return; }
+  flowRenderBusy = true;
+  try {
+    do {
+      flowRenderPending = false;
+      const code = currentMermaid();
+      if (!code) continue;
+      if (!window.mermaid) showLoading(true, 'Mermaid yükleniyor…');
+      let svgText;
+      try {
+        svgText = await mermaidRender(code);
+      } catch (e) {
+        if (/yüklenemedi|başlatılamadı/.test(e.message)) {
+          showViewMsg(`${e.message}. İnternet bağlantınızı kontrol edin.`, () => { showViewMsg(''); renderFlow(); });
+          return;
+        }
+        const msg = (e.str || e.message || String(e)).split('\n').slice(0, 3).join(' ');
+        setStatus(`Şema çizilemedi: ${msg}`, 'err');
+        continue;
+      } finally { showLoading(false); }
+      showViewMsg('');
+      lastGoodSvg = svgText;
+      mountSvg(svgText);
+      if (!S.parseError) setStatusOk();
+    } while (flowRenderPending);
+  } finally { flowRenderBusy = false; }
+}
+function mountSvg(svgText) {
+  const svg = parseSvg(svgText);
+  const vb = (svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+  VIEW.W = vb[2] || parseFloat(svg.getAttribute('width')) || 600;
+  VIEW.H = vb[3] || parseFloat(svg.getAttribute('height')) || 400;
+  svg.removeAttribute('width'); svg.removeAttribute('height');
+  svg.style.maxWidth = 'none';
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Akış şeması');
+  $('flowInner').replaceChildren(svg);
+  VIEW.svg = svg;
+  if (VIEW.auto) fitView(); else setScale(VIEW.scale);
+  if (RUN.current) highlightNode(RUN.current);
+}
+
+// =====================================================================
+// SÖZDE KOD ↔ ŞEMA
+// =====================================================================
+function currentMermaid() {
+  if (S.algo.manual) return S.algo.mmd;
+  if (!S.program) return lastGoodSvg ? '' : 'flowchart TD\n  nS(["BAŞLA"]) --> nE(["BİTİR"])';
+  return S.algo.mmd;
+}
+// El çizimi görünümünde sınıf renkleri tarama desenine dönüşüp metni okunmaz yapıyor (ekran görüntüsüyle görüldü)
+function algoMermaid(prog, dark) {
+  return toMermaid(prog, { dir: S.settings.dir, colors: S.settings.colors && S.settings.look !== 'handDrawn', dark });
+}
+function compileAlgo() {
+  try {
+    const prog = parseProgram(S.algo.src);
+    S.program = prog; S.parseError = null;
+    S.nodeMap = collectNodes(prog);
+    S.algo.mmd = algoMermaid(prog, isDark());
+    if (!S.algo.manual) $('srcMmd').value = S.algo.mmd;
+    setGutterMarks();
+    setStatusOk();
+  } catch (e) {
+    if (!(e instanceof SozdeKodHatasi)) throw e;
+    S.parseError = e;
+    S.program = null;
+    setStatus(`Satır ${e.line}: ${e.message}`, 'err');
+    setGutterMarks();
+  }
+  if (S.algoTab === 'python' || S.algoTab === 'js') showCode();
+}
+function setStatus(text, kind) { const s = $('status'); s.textContent = text; s.className = `status${kind ? ` ${kind}` : ''}`; }
+function setStatusOk() {
+  if (S.mode !== 'algo') return;
+  if (S.algo.manual) { setStatus('Elle düzenlenen Mermaid kodu çiziliyor'); return; }
+  if (S.parseError) return;
+  const p = S.program;
+  if (!p) return;
+  const n = S.nodeMap ? [...S.nodeMap.keys()].filter((k) => !k.endsWith('c')).length : 0;
+  const w = p.warnings.length;
+  setStatus(`✓ ${n} adım${p.funcs.length ? ` · ${p.funcs.length} fonksiyon` : ''}${w ? ` · ${w} uyarı (sarı nokta)` : ''}`, w ? '' : 'ok');
+}
+
+// ---------- düzenleyici: satır numarası / işaretler ----------
+const marks = { err: [], warn: [], cur: [] };
+function setGutterMarks() {
+  marks.err = S.parseError ? [S.parseError.line] : [];
+  marks.warn = S.program ? S.program.warnings.map((w) => w.line) : [];
+  renderGutter();
+}
+function setGutterMark(kind, lines) { marks[kind] = lines; renderGutter(); }
+function activeTextarea() {
+  if (S.mode === 'mind') return $('srcMind');
+  return S.algoTab === 'mermaid' ? $('srcMmd') : S.algoTab === 'pseudo' ? $('srcAlgo') : null;
+}
+function renderGutter() {
+  const ta = activeTextarea();
+  const g = $('gutter');
+  if (!ta) { g.hidden = true; return; }
+  g.hidden = false;
+  const n = ta.value.split('\n').length;
+  const showMarks = ta.id === 'srcAlgo';
+  const frag = document.createDocumentFragment();
+  for (let i = 1; i <= n; i++) {
+    const d = document.createElement('div');
+    d.textContent = i;
+    if (showMarks) {
+      if (marks.cur.includes(i)) d.className = 'cur';
+      else if (marks.err.includes(i)) d.className = 'err';
+      else if (marks.warn.includes(i)) d.className = 'warn';
+      if (marks.warn.includes(i)) d.title = (S.program?.warnings.find((w) => w.line === i) || {}).msg || '';
+    }
+    frag.append(d);
+  }
+  g.replaceChildren(frag);
+  g.scrollTop = ta.scrollTop;
+}
+function selectLine(ta, line) {
+  const lines = ta.value.split('\n');
+  let s = 0;
+  for (let i = 0; i < line - 1 && i < lines.length; i++) s += lines[i].length + 1;
+  const e = s + (lines[line - 1] || '').length;
+  ta.focus({ preventScroll: true });
+  ta.setSelectionRange(s, e);
+  const lh = 21;
+  const top = (line - 1) * lh;
+  if (top < ta.scrollTop || top > ta.scrollTop + ta.clientHeight - lh * 2) ta.scrollTop = Math.max(0, top - ta.clientHeight / 3);
+}
+function insertText(ta, text) {
+  ta.focus();
+  // execCommand yerel geri al yığınını korur; yoksa setRangeText
+  if (!document.execCommand || !document.execCommand('insertText', false, text)) {
+    ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end');
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+}
+const OPENERS = /^\s*(eğer|eger|if|değilse|degilse|else|elseif|iken|while|için|icin|for|tekrarla|repeat|fonksiyon|function|döngü|dongu)\b|\b(iken|ise|then|do|yap)\s*$/i;
+function installEditorKeys(ta) {
+  let escPressed = false;
+  ta.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { escPressed = true; return; }
+    if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      if (escPressed) { escPressed = false; return; } // klavye tuzağı yok: Esc sonra Tab odağı taşır
+      e.preventDefault();
+      const v = ta.value; const s = ta.selectionStart; const en = ta.selectionEnd;
+      const ls = v.lastIndexOf('\n', s - 1) + 1;
+      if (e.shiftKey) {
+        const block = v.slice(ls, en);
+        const out = block.replace(/^ {1,2}/gm, '');
+        ta.setSelectionRange(ls, en); insertText(ta, out);
+        ta.setSelectionRange(ls, ls + out.length);
+      } else if (s !== en && v.slice(s, en).includes('\n')) {
+        const block = v.slice(ls, en);
+        const out = block.replace(/^/gm, '  ');
+        ta.setSelectionRange(ls, en); insertText(ta, out);
+        ta.setSelectionRange(ls, ls + out.length);
+      } else insertText(ta, '  ');
+      return;
+    }
+    escPressed = false;
+    if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && ta.id !== 'srcMmd') {
+      const v = ta.value; const s = ta.selectionStart;
+      const ls = v.lastIndexOf('\n', s - 1) + 1;
+      const lineText = v.slice(ls, s);
+      let ind = lineText.match(/^\s*/)[0];
+      if (ta.id === 'srcAlgo' && OPENERS.test(lineText.replace(/\/\/.*$/, '').trim()) && !/\b(ise|then)\s+\S/i.test(lineText)) ind += '  ';
+      if (ind) { e.preventDefault(); insertText(ta, `\n${ind}`); }
+    }
+  });
+  ta.addEventListener('scroll', () => { $('gutter').scrollTop = ta.scrollTop; });
+}
+
+// ---------- sekmeler ----------
+const ALGO_TABS = [['pseudo', 'Sözde kod'], ['mermaid', 'Mermaid'], ['python', 'Python'], ['js', 'JavaScript']];
+const MIND_TABS = [['outline', 'Ana hat']];
+function renderTabs() {
+  const tabs = S.mode === 'algo' ? ALGO_TABS : MIND_TABS;
+  const sel = S.mode === 'algo' ? S.algoTab : 'outline';
+  const box = $('edTabs');
+  box.replaceChildren(...tabs.map(([k, label]) => h('button', {
+    role: 'tab', 'aria-selected': String(k === sel), tabindex: k === sel ? '0' : '-1', 'data-tab': k, text: label,
+    onclick: () => switchAlgoTab(k),
+    onkeydown: (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const i = tabs.findIndex((t) => t[0] === k);
+      const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length][0];
+      switchAlgoTab(n); box.querySelector(`[data-tab="${n}"]`)?.focus();
+    },
+  })));
+}
+function switchAlgoTab(k) {
+  if (S.mode !== 'algo') return;
+  S.algoTab = k;
+  renderTabs();
+  $('srcAlgo').hidden = k !== 'pseudo';
+  $('srcMmd').hidden = k !== 'mermaid';
+  $('srcMind').hidden = true;
+  const code = k === 'python' || k === 'js';
+  $('codeView').hidden = !code;
+  $('btnCopyCode').hidden = !(code || k === 'mermaid');
+  $('btnDlCode').hidden = !(code || k === 'mermaid');
+  if (code) showCode();
+  if (k === 'mermaid' && !S.algo.manual) $('srcMmd').value = S.algo.mmd;
+  renderGutter();
+}
+function showCode() {
+  const pre = $('codeView');
+  if (!S.program) { pre.textContent = S.parseError ? `// Sözde kodda hata var (satır ${S.parseError.line}): ${S.parseError.message}` : ''; return; }
+  pre.textContent = genCode(S.program, S.algoTab === 'python' ? 'python' : 'js');
+}
+
+// =====================================================================
+// YORUMLAYICI ARAYÜZÜ
+// =====================================================================
+const SPEEDS = { slow: 1000, normal: 420, fast: 120, instant: 0 };
+const RUN = { buf: null, it: null, timer: 0, mode: null, pending: null, current: null, busy: false, lastVars: new Map(), steps: 0, startedSrc: '' };
+function runnerOpen(on) { $('runner').hidden = !on; }
+function conLine(text, cls) {
+  const c = $('console');
+  c.append(h('div', { class: cls || null, text }));
+  if (c.childElementCount > 2000) c.firstElementChild.remove();
+  c.scrollTop = c.scrollHeight;
+}
+function renderVars(rows) {
+  const tb = $('vars');
+  const next = new Map(rows.map((r) => [`${r.scope}:${r.name}`, r.value]));
+  tb.replaceChildren(...rows.map((r) => {
+    const changed = RUN.lastVars.get(`${r.scope}:${r.name}`) !== r.value;
+    return h('tr', { class: changed ? 'chg' : null }, h('td', null, r.name, r.scope === 'yerel' ? h('div', { class: 'sc', text: 'yerel' }) : null), h('td', { text: r.value }));
+  }));
+  RUN.lastVars = next;
+}
+function setRunButtons() {
+  const active = !!RUN.it;
+  $('btnStop').disabled = !active;
+  $('runState').textContent = !active ? (RUN.stopped ? 'Durduruldu' : RUN.failed ? 'Hata' : RUN.steps ? `Bitti · ${RUN.steps} adım` : 'Hazır') : RUN.pending ? 'Girdi bekleniyor' : RUN.mode === 'run' ? 'Çalışıyor…' : 'Duraklatıldı';
+}
+function startSession() {
+  if (S.algo.manual) { toast('Elle düzenlenen Mermaid modunda çalıştırma kapalı. "Sözde koda dön" ile açın.'); return false; }
+  compileAlgo();
+  if (!S.program) { toast(`Çalıştırılamadı: satır ${S.parseError?.line}: ${S.parseError?.message}`, { error: true }); return false; }
+  stopSession(true);
+  const interp = createInterpreter(S.program);
+  RUN.interp = interp;
+  RUN.it = interp.run();
+  RUN.steps = 0; RUN.lastVars = new Map(); RUN.stopped = false; RUN.failed = false;
+  RUN.startedSrc = S.algo.src;
+  $('console').replaceChildren();
+  renderVars([]);
+  conLine('— Program başladı —', 'sys');
+  runnerOpen(true);
+  if (isNarrow()) setPane('view');
+  return true;
+}
+function stopSession(silent) {
+  clearTimeout(RUN.timer);
+  if (RUN.it) { try { RUN.it.return(); } catch (e) { console.warn('Üreteç kapatılamadı:', e); } }
+  RUN.it = null; RUN.pending = null; RUN.mode = null; RUN.buf = null; RUN.stopped = !silent; RUN.failed = false;
+  $('inputRow').hidden = true; $('askRow').hidden = true;
+  if (!silent) { conLine('— Durduruldu —', 'sys'); }
+  highlightNode(null); setGutterMark('cur', []);
+  RUN.current = null;
+  setRunButtons();
+}
+function finishSession(ok, err) {
+  clearTimeout(RUN.timer);
+  if (err) {
+    conLine(`Hata (satır ${err.line || '?'}): ${err.message}`, 'err');
+    if (err.line) { setGutterMark('err', [err.line]); setGutterMark('cur', []); }
+    if (RUN.current) highlightNode(RUN.current, 'errnode');
+  } else conLine(`— Program bitti (${RUN.steps} adım) —`, 'sys');
+  if (RUN.interp) renderVars(RUN.interp.vars());
+  RUN.it = null; RUN.pending = null; RUN.mode = null; RUN.buf = null; RUN.stopped = false; RUN.failed = !!err;
+  $('inputRow').hidden = true; $('askRow').hidden = true;
+  setRunButtons();
+  void ok;
+}
+// Üreteçten sıradaki olay; adım modunda ileri bakılan olay tamponu önce tüketilir.
+function nextEvent(send) {
+  if (RUN.buf) { const b = RUN.buf; RUN.buf = null; return b; }
+  return RUN.it.next(send);
+}
+function pump(value, startLookahead = false) {
+  if (RUN.busy || !RUN.it) return;
+  RUN.busy = true;
+  let batch = 0;
+  let lookahead = startLookahead; // adım modunda: vurgulanan adımın çıktı/girdi olaylarını hemen işle
+  try {
+    let send = value;
+    for (;;) {
+      let r;
+      try { r = nextEvent(send); } catch (e) {
+        if (e instanceof CalismaHatasi) { finishSession(false, e); return; }
+        finishSession(false, { message: `Beklenmeyen hata: ${e.message}` });
+        console.error(e);
+        return;
+      }
+      send = undefined;
+      if (r.done) { if (lookahead) { RUN.buf = r; setRunButtons(); return; } finishSession(true); return; }
+      const ev = r.value;
+      if (ev.type === 'out') { conLine(ev.text); continue; }
+      if (ev.type === 'end') { if (lookahead) { RUN.buf = r; setRunButtons(); return; } continue; }
+      if (ev.type === 'input') {
+        RUN.pending = ev;
+        $('inpLabel').textContent = `${ev.name} =`;
+        $('inputRow').hidden = false;
+        $('inp').value = '';
+        renderVars(RUN.interp.vars());
+        setRunButtons();
+        setTimeout(() => $('inp').focus(), 0);
+        return;
+      }
+      if (ev.type === 'ask') {
+        RUN.pending = ev;
+        $('askText').textContent = ev.text;
+        $('askRow').hidden = false;
+        setRunButtons();
+        setTimeout(() => $('askYes').focus(), 0);
+        return;
+      }
+      if (ev.type === 'step') {
+        if (lookahead) { RUN.buf = r; renderVars(RUN.interp.vars()); setRunButtons(); return; }
+        RUN.steps++;
+        RUN.current = ev.id;
+        const delay = SPEEDS[S.settings.speed] ?? 420;
+        if (RUN.mode === 'run' && delay === 0) {
+          if (++batch % 3000 === 0) { RUN.timer = setTimeout(() => pump(), 0); renderVars(RUN.interp.vars()); setRunButtons(); return; }
+          continue;
+        }
+        highlightNode(ev.id);
+        setGutterMark('cur', ev.line ? [ev.line] : []);
+        renderVars(RUN.interp.vars());
+        setRunButtons();
+        if (RUN.mode === 'run') { RUN.timer = setTimeout(() => pump(), delay); return; }
+        lookahead = true;
+        continue;
+      }
+    }
+  } finally {
+    RUN.busy = false;
+  }
+}
+function runAll() {
+  if (!RUN.it && !startSession()) return;
+  RUN.mode = 'run';
+  setRunButtons();
+  if (!RUN.pending) { clearTimeout(RUN.timer); pump(); }
+}
+function stepOnce() {
+  if (!RUN.it && !startSession()) return;
+  clearTimeout(RUN.timer);
+  RUN.mode = 'step';
+  setRunButtons();
+  if (!RUN.pending) pump();
+}
+function answerPending(val) {
+  const p = RUN.pending;
+  if (!p) return;
+  RUN.pending = null;
+  $('inputRow').hidden = true; $('askRow').hidden = true;
+  if (p.type === 'input') conLine(`${p.name} ← ${val}`, 'in'); else conLine(`${p.text} → ${val ? 'Evet' : 'Hayır'}`, 'in');
+  // adım modunda: aynı adımın kalan olaylarını işle, yeni adımda dur
+  pump(val, RUN.mode === 'step');
+}
+
+// =====================================================================
+// ZİHİN HARİTASI
+// =====================================================================
+let ME = null; // MindElixir sınıfı
+let mind = null; // örnek
+let mindReady = null;
+let moveSrc = null;
+let suppressOutline = false;
+async function ensureMind() {
+  if (!mindReady) {
+    mindReady = (async () => {
+      showLoading(true, 'Zihin haritası yükleniyor…');
+      try {
+        await loadCss(LIB.mindCss);
+        const mod = await import('mind-elixir');
+        ME = mod.default;
+        mind = new ME({
+          el: $('mindEl'), direction: S.mind.direction, contextMenu: false, toolBar: false, keypress: true,
+          allowUndo: true, newTopicName: 'Yeni konu', theme: mindTheme(), alignment: 'root',
+          scaleMin: 0.2, scaleMax: 3,
+        });
+        const nd = S.mind.nodeData || defaultMind();
+        const err = await mind.init({ nodeData: structuredClone(nd), direction: S.mind.direction });
+        if (err) throw err;
+        mind.bus.addListener('operation', onMindOp);
+        // geri al / yinele 'operation' olayı yaymaz; geçmiş yığınına abone ol
+        mind.historyStack?.subscribe(onMindOp);
+        mind.bus.addListener('selectNodes', onMindSelect);
+        mind.bus.addListener('selectNewNode', () => updateMindButtons());
+        mind.bus.addListener('unselectNodes', () => updateMindButtons());
+        requestAnimationFrame(() => mindFit());
+        updateMindButtons();
+        return mind;
+      } finally { showLoading(false); }
+    })().catch((e) => { mindReady = null; throw e; });
+  }
+  return mindReady;
+}
+function currentMindData() {
+  if (mind) return mind.getData().nodeData;
+  return S.mind.nodeData;
+}
+const onMindOp = debounce(() => {
+  S.mind.nodeData = mind.getData().nodeData;
+  if (!suppressOutline && document.activeElement !== $('srcMind')) $('srcMind').value = treeToOutline(S.mind.nodeData);
+  renderGutter();
+  clearHash();
+  persistSoon();
+  updateMindButtons();
+}, 250);
+function onMindSelect(nodes) {
+  if (moveSrc && nodes && nodes.length) {
+    const target = mind.currentNodes[0];
+    const src = moveSrc;
+    moveSrc = null; $('mMove').classList.remove('on');
+    const inside = (a, b) => { for (let n = b.nodeObj; n; n = n.parent) if (n === a.nodeObj) return true; return false; };
+    if (src.some((s) => inside(s, target))) { toast('Düğüm kendi altına taşınamaz.', { error: true }); return; }
+    mind.moveNodesIn(src, target).then(() => toast('Taşındı.'));
+    return;
+  }
+  updateMindButtons();
+}
+function updateMindButtons() {
+  if (!mind) return;
+  const sel = mind.currentNodes && mind.currentNodes.length ? mind.currentNodes[0] : null;
+  const isRoot = sel && !sel.nodeObj.parent;
+  $('mChild').disabled = !sel;
+  $('mSibling').disabled = !sel || isRoot;
+  $('mEdit').disabled = !sel;
+  $('mDelete').disabled = !sel || isRoot;
+  $('mMove').disabled = !sel || isRoot;
+}
+function selected() { return mind?.currentNodes?.[0] || null; }
+function needSel() { const s = selected(); if (!s) toast('Önce bir düğüm seçin (dokunun).'); return s; }
+function defaultMind() {
+  return outlineToTree('Algoritma\n  Tanım\n    Adım adım çözüm yolu\n    Sonlu ve kesin\n  Gösterim\n    Sözde kod\n    Akış şeması\n  Yapılar\n    Sıralı\n    Karar (EĞER)\n    Döngü (İKEN / İÇİN)\n  Değerlendirme\n    Doğruluk\n    Verimlilik');
+}
+async function setMindData(nd, dir) {
+  S.mind.nodeData = nd;
+  if (dir !== undefined) S.mind.direction = dir;
+  $('srcMind').value = treeToOutline(nd);
+  if (mind) {
+    suppressOutline = true;
+    try {
+      mind.refresh({ nodeData: structuredClone(nd), direction: S.mind.direction });
+      if (dir !== undefined) setMindDirection(dir, true);
+      requestAnimationFrame(() => mindFit());
+    } finally { suppressOutline = false; }
+  }
+  updateMindButtons();
+}
+// Haritayı ekrana sığdır; en çok %100. Alt sınır: geniş ekranda %30, telefonda okunabilirlik için %60
+// (sığmayan kısım iki parmakla kaydırılır/büyütülür).
+function mindFit() {
+  if (!mind) return;
+  mind.scaleFit();
+  const min = isNarrow() ? 0.6 : 0.3;
+  if (mind.scaleVal > 1) mind.scale(1);
+  if (mind.scaleVal < min) mind.scale(min);
+  mind.toCenter();
+}
+// Mind Elixir temasını uygulama renklerine bağla (arka plan ve panel)
+function mindTheme() {
+  const base = isDark() ? ME.DARK_THEME : ME.THEME;
+  return { ...base, cssVar: { ...base.cssVar, '--bgcolor': 'var(--bg)', '--panel-bgcolor': 'var(--panel)', '--panel-color': 'var(--fg)', '--panel-border-color': 'var(--line)' } };
+}
+function setMindDirection(d, silent) {
+  S.mind.direction = d;
+  if (mind) { if (d === 0) mind.initLeft(); else if (d === 1) mind.initRight(); else mind.initSide(); }
+  if (!silent) { persistSoon(); clearHash(); }
+}
+
+// ---------- kendi SVG çizicimiz (zihin haritası) ----------
+const PALETTE = ['#2563eb', '#db2777', '#16a34a', '#ea580c', '#7c3aed', '#0891b2', '#ca8a04', '#dc2626'];
+function mindToSvg(nd, { direction = 2, dark = false, background = true } = {}) {
+  const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif';
+  const ctx = document.createElement('canvas').getContext('2d');
+  const C = dark ? { bg: '#0b1220', fg: '#e6ebf5', card: '#111a2b' } : { bg: '#ffffff', fg: '#0f172a', card: '#ffffff' };
+  const HG = 46; const VG = 12; const MAXW = 280;
+  function wrap(text, font) {
+    ctx.font = font;
+    const out = [];
+    for (const para of String(text || ' ').split('\n')) {
+      const words = para.split(/\s+/); let line = '';
+      for (const w of words) {
+        const t = line ? `${line} ${w}` : w;
+        if (ctx.measureText(t).width > MAXW && line) { out.push(line); line = w; } else line = t;
+      }
+      out.push(line);
+    }
+    return out.map((l) => ({ t: l, w: ctx.measureText(l).width }));
+  }
+  function prep(n, level, color) {
+    const fs = level === 0 ? 20 : level === 1 ? 16 : 14;
+    const fw = level === 0 ? 700 : level === 1 ? 600 : 400;
+    const font = `${fw} ${fs}px ${FONT}`;
+    const lines = wrap(n.topic, font);
+    const lh = Math.round(fs * 1.35);
+    const px = level === 0 ? 20 : 14; const py = level === 0 ? 12 : 8;
+    const o = { n, level, fs, fw, lines, lh, w: Math.ceil(Math.max(...lines.map((l) => l.w))) + px * 2, h: lines.length * lh + py * 2, px, py, color: n.branchColor || color, kids: [] };
+    if (n.expanded !== false) o.kids = (n.children || []).map((c, i) => prep(c, level + 1, level === 0 ? (c.branchColor || PALETTE[i % PALETTE.length]) : o.color));
+    o.hidden = n.expanded === false ? (n.children || []).length : 0;
+    return o;
+  }
+  const root = prep(nd, 0, '#2563eb');
+  const subH = (o) => (o.kids.length ? Math.max(o.h, o.kids.reduce((a, k) => a + subH(k), 0) + VG * (o.kids.length - 1)) : o.h);
+  function place(o, edge, top, side) {
+    const sh = subH(o);
+    o.y = top + (sh - o.h) / 2;
+    o.x = side > 0 ? edge : edge - o.w;
+    const total = o.kids.reduce((a, k) => a + subH(k), 0) + VG * Math.max(0, o.kids.length - 1);
+    let t = top + (sh - total) / 2;
+    const ce = side > 0 ? o.x + o.w + HG : o.x - HG;
+    for (const k of o.kids) { k.side = side; place(k, ce, t, side); t += subH(k) + VG; }
+  }
+  // kök çocuklarını sağ/sol böl
+  const right = []; const left = [];
+  if (direction === 1) right.push(...root.kids);
+  else if (direction === 0) left.push(...root.kids);
+  else {
+    let hr = 0; let hl = 0;
+    root.kids.forEach((k) => {
+      const d = k.n.direction;
+      if (d === 0) { left.push(k); hl += subH(k); } else if (d === 1) { right.push(k); hr += subH(k); } else if (hr <= hl) { right.push(k); hr += subH(k); } else { left.push(k); hl += subH(k); }
+    });
+  }
+  root.x = -root.w / 2; root.y = -root.h / 2;
+  const stack = (list, side) => {
+    const total = list.reduce((a, k) => a + subH(k), 0) + VG * Math.max(0, list.length - 1);
+    let t = -total / 2;
+    const edge = side > 0 ? root.w / 2 + HG + 10 : -root.w / 2 - HG - 10;
+    for (const k of list) { k.side = side; place(k, edge, t, side); t += subH(k) + VG; }
+  };
+  stack(right, 1); stack(left, -1);
+  // sınırlar
+  let minX = Infinity; let minY = Infinity; let maxX = -Infinity; let maxY = -Infinity;
+  const all = [];
+  const walk = (o) => { all.push(o); minX = Math.min(minX, o.x); minY = Math.min(minY, o.y); maxX = Math.max(maxX, o.x + o.w + (o.hidden ? 28 : 0)); maxY = Math.max(maxY, o.y + o.h); o.kids.forEach(walk); };
+  walk(root);
+  if (all.some((o) => o.hidden && o.side < 0)) minX -= 28;
+  const M = 30;
+  const W = Math.ceil(maxX - minX + M * 2); const H = Math.ceil(maxY - minY + M * 2);
+  const tx = -minX + M; const ty = -minY + M;
+  const parts = [];
+  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family='${FONT}'>`);
+  parts.push(`<title>${xmlEsc(nd.topic)}</title>`);
+  if (background) parts.push(`<rect width="100%" height="100%" fill="${C.bg}"/>`);
+  parts.push(`<g transform="translate(${tx} ${ty})">`);
+  // bağlantılar
+  const link = (p, k) => {
+    const side = k.side;
+    const x1 = p.level === 0 ? p.x + p.w / 2 : (side > 0 ? p.x + p.w : p.x);
+    const y1 = p.y + p.h / 2;
+    const x2 = side > 0 ? k.x : k.x + k.w;
+    const y2 = k.y + k.h / 2;
+    const dx = (x2 - x1) * 0.5;
+    const sw = k.level === 1 ? 3 : 2;
+    parts.push(`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} C${(x1 + dx).toFixed(1)} ${y1.toFixed(1)} ${(x2 - dx).toFixed(1)} ${y2.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${k.color}" stroke-width="${sw}" stroke-linecap="round" opacity="${k.level === 1 ? 1 : 0.75}"/>`);
+  };
+  const linkAll = (o) => { o.kids.forEach((k) => { link(o, k); linkAll(k); }); };
+  linkAll(root);
+  // düğümler
+  for (const o of all) {
+    const st = o.n.style || {};
+    let fill; let stroke; let tc;
+    if (o.level === 0) { fill = st.background || '#2563eb'; stroke = 'none'; tc = st.color || '#ffffff'; } else if (o.level === 1) { fill = st.background || (dark ? '#16213a' : '#ffffff'); stroke = o.color; tc = st.color || C.fg; } else { fill = st.background || C.card; stroke = o.color; tc = st.color || C.fg; }
+    const r = o.level === 0 ? 14 : 10;
+    parts.push(`<rect x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${o.w}" height="${o.h}" rx="${r}" fill="${xmlEsc(fill)}" stroke="${xmlEsc(stroke)}" stroke-width="${o.level === 1 ? 2 : 1.4}" ${o.level > 1 ? 'stroke-opacity="0.6"' : ''}/>`);
+    o.lines.forEach((l, i) => {
+      const yy = o.y + o.py + o.lh * i + o.lh * 0.74;
+      parts.push(`<text x="${(o.x + o.w / 2).toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="middle" font-size="${o.fs}" font-weight="${st.fontWeight === 'bold' ? 700 : o.fw}" fill="${xmlEsc(tc)}">${xmlEsc(l.t)}</text>`);
+    });
+    if (o.hidden) {
+      const cx = o.side < 0 ? o.x - 14 : o.x + o.w + 14; const cy = o.y + o.h / 2;
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="11" fill="${C.bg}" stroke="${o.color}" stroke-width="2"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${o.color}">${o.hidden}</text>`);
+    }
+  }
+  parts.push('</g></svg>');
+  return { svg: parts.join(''), W, H };
+}
+
+// =====================================================================
+// DIŞA AKTARMA
+// =====================================================================
+async function flowExportSvg({ transparent = false } = {}) {
+  const code = S.algo.manual || !S.program ? currentMermaid() : algoMermaid(S.program, false);
+  const svgText = await mermaidRender(code, 'light');
+  const svg = parseSvg(svgText);
+  const vb = (svg.getAttribute('viewBox') || '0 0 600 400').split(/[\s,]+/).map(Number);
+  svg.setAttribute('width', String(Math.ceil(vb[2])));
+  svg.setAttribute('height', String(Math.ceil(vb[3])));
+  svg.removeAttribute('style');
+  if (!transparent) {
+    const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    bg.setAttribute('x', String(vb[0])); bg.setAttribute('y', String(vb[1]));
+    bg.setAttribute('width', String(vb[2])); bg.setAttribute('height', String(vb[3]));
+    bg.setAttribute('fill', '#ffffff');
+    svg.insertBefore(bg, svg.firstChild);
+  }
+  const text = `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(svg)}`;
+  return { text, W: Math.ceil(vb[2]), H: Math.ceil(vb[3]) };
+}
+async function svgToPng(svgText, W, H, scale) {
+  const MAX_AREA = 16_000_000; // iOS Safari tuval sınırı ~16.7M piksel
+  let s = scale;
+  if (W * H * s * s > MAX_AREA) { s = Math.sqrt(MAX_AREA / (W * H)); toast(`Görsel çok büyük; ölçek ${s.toFixed(2)}× olarak düşürüldü.`); }
+  const url = URL.createObjectURL(new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' }));
+  try {
+    const img = new Image();
+    img.decoding = 'async';
+    await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('SVG görsele çevrilemedi')); img.src = url; });
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(W * s)); c.height = Math.max(1, Math.round(H * s));
+    const g = c.getContext('2d');
+    g.scale(s, s);
+    g.drawImage(img, 0, 0, W, H);
+    const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+    if (!blob) throw new Error('PNG oluşturulamadı (tarayıcı sınırı)');
+    return blob;
+  } finally { URL.revokeObjectURL(url); }
+}
+function baseName() {
+  if (S.mode === 'mind') return fileSafe(currentMindData()?.topic || 'zihin-haritasi');
+  const m = S.algo.src.match(/^\s*(?:\/\/|#)\s*(.+)$/m);
+  return fileSafe(m ? m[1] : 'algoritma');
+}
+async function doExport(kind, opt = {}) {
+  const name = baseName();
+  try {
+    if (S.mode === 'algo') {
+      switch (kind) {
+        case 'svg': { const r = await flowExportSvg(opt); download(r.text, `${name}.svg`, 'image/svg+xml'); break; }
+        case 'png': { const r = await flowExportSvg(opt); download(await svgToPng(r.text, r.W, r.H, opt.scale || 2), `${name}.png`); break; }
+        case 'mmd': download(currentMermaid(), `${name}.mmd`); break;
+        case 'txt': download(S.algo.src, `${name}.txt`); break;
+        case 'py': if (!S.program) throw new Error('Sözde kodda hata var'); download(genCode(S.program, 'python'), `${name}.py`); break;
+        case 'js': if (!S.program) throw new Error('Sözde kodda hata var'); download(genCode(S.program, 'js'), `${name}.js`); break;
+        case 'json': download(JSON.stringify(snapshot(), null, 2), `${name}.algoharita.json`, 'application/json'); break;
+        case 'print': { const r = await flowExportSvg({}); printSvg(r.text); break; }
+        default: throw new Error(`Bilinmeyen biçim ${kind}`);
+      }
+    } else {
+      await ensureMind();
+      const nd = currentMindData();
+      switch (kind) {
+        case 'svg': { const r = mindToSvg(nd, { direction: S.mind.direction, background: !opt.transparent }); download(r.svg, `${name}.svg`, 'image/svg+xml'); break; }
+        case 'png': { const r = mindToSvg(nd, { direction: S.mind.direction, background: !opt.transparent }); download(await svgToPng(r.svg, r.W, r.H, opt.scale || 2), `${name}.png`); break; }
+        case 'pngscreen': {
+          const ex = await import('me-export');
+          const blob = await ex.exportImageBlob(mind, 'png', { watermarkEnabled: false, scale: 2, backgroundColor: isDark() ? '#0b1220' : '#ffffff' });
+          download(blob, `${name}-ekran.png`); break;
+        }
+        case 'md': download(treeToMarkdown(nd), `${name}.md`, 'text/markdown;charset=utf-8'); break;
+        case 'opml': download(treeToOpml(nd), `${name}.opml`, 'text/x-opml;charset=utf-8'); break;
+        case 'mm': download(treeToFreeMind(nd), `${name}.mm`, 'application/xml;charset=utf-8'); break;
+        case 'mmd': download(treeToMermaidMindmap(nd), `${name}.mmd`); break;
+        case 'txt': download(treeToOutline(nd), `${name}.txt`); break;
+        case 'json': download(JSON.stringify(snapshot(), null, 2), `${name}.algoharita.json`, 'application/json'); break;
+        case 'print': { const r = mindToSvg(nd, { direction: S.mind.direction }); printSvg(r.svg); break; }
+        default: throw new Error(`Bilinmeyen biçim ${kind}`);
+      }
+    }
+    if (kind !== 'print') { closeDialog(); toast('İndirildi.'); }
+  } catch (e) {
+    console.error(e);
+    toast(`Dışa aktarılamadı: ${e.message}`, { error: true });
+  }
+}
+function printSvg(svgText) {
+  const pa = $('printArea');
+  pa.replaceChildren(parseSvg(svgText.replace(/^<\?xml[^>]*>\s*/, '')));
+  closeDialog();
+  setTimeout(() => { window.print(); }, 50);
+}
+
+// =====================================================================
+// İÇE AKTARMA
+// =====================================================================
+async function importText(name, text) {
+  const t = String(text);
+  if (t.length > 2_000_000) throw new Error('Dosya çok büyük (2 MB sınırı)');
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  if (ext === 'json' || /^\s*\{/.test(t)) {
+    let obj;
+    try { obj = JSON.parse(t); } catch { throw new Error('JSON okunamadı'); }
+    if (obj && obj.nodeData && !obj.app) obj = { app: 'algoharita', v: 1, mode: 'mind', mind: { nodeData: obj.nodeData, direction: obj.direction } };
+    await applyState(validateState(obj));
+    return 'Proje yüklendi';
+  }
+  if (S.mode === 'algo') {
+    if (ext === 'mmd' || /^\s*(---[\s\S]*?---\s*)?(flowchart|graph)\b/.test(t)) {
+      if (/^\s*(---[\s\S]*?---\s*)?mindmap\b/.test(t)) { await switchMode('mind'); await setMindData(importMindText(name, t)); return 'Mermaid zihin haritası yüklendi'; }
+      S.algo.manual = true; S.algo.mmd = t; $('srcMmd').value = t; $('manualBanner').hidden = false; switchAlgoTab('mermaid'); renderFlow();
+      return 'Mermaid akış şeması yüklendi (elle düzenleme modu)';
+    }
+    if (['opml', 'mm'].includes(ext) || /^\s*<(\?xml|opml|map)/.test(t)) { await switchMode('mind'); await setMindData(importMindText(name, t)); return 'Zihin haritası yüklendi'; }
+    setAlgoSrc(t); return 'Sözde kod yüklendi';
+  }
+  await setMindData(importMindText(name, t));
+  return 'Zihin haritası yüklendi';
+}
+async function applyState(st) {
+  if (st.algo) {
+    if (st.algo.opts) { Object.assign(S.settings, st.algo.opts); updateDirLabel(); }
+    S.algo.manual = !!st.algo.manual;
+    if (S.algo.manual) { S.algo.mmd = st.algo.mmd; $('srcMmd').value = st.algo.mmd; }
+    $('manualBanner').hidden = !S.algo.manual;
+    setAlgoSrc(st.algo.src, true);
+  }
+  if (st.mind) await setMindData(st.mind.nodeData, st.mind.direction);
+  await switchMode(st.mode || 'algo');
+}
+function setAlgoSrc(src, keepManual) {
+  stopSession(true);
+  $('srcAlgo').value = src;
+  S.algo.src = src;
+  if (!keepManual && S.algo.manual) { S.algo.manual = false; $('manualBanner').hidden = true; }
+  VIEW.auto = true;
+  compileAlgo();
+  if (S.mode === 'algo') renderFlow();
+  persistSoon();
+}
+
+// =====================================================================
+// DİYALOGLAR
+// =====================================================================
+let dlgReturn = null;
+function openDialog(title, ...content) {
+  const d = $('dlg');
+  dlgReturn = document.activeElement;
+  $('dlgTitle').textContent = title;
+  $('dlgBody').replaceChildren(...content);
+  if (!d.open) d.showModal();
+  $('dlgBody').scrollTop = 0;
+}
+function closeDialog() { const d = $('dlg'); if (d.open) d.close(); }
+
+const TEMPLATES_ALGO = [
+  { t: 'Faktöriyel', d: 'OKU, İÇİN döngüsü, YAZ', s: '// Faktöriyel\nBAŞLA\nOKU n\nf = 1\nİÇİN i = 1 .. n\n  f = f * i\nSON\nYAZ n, "! =", f\nBİTİR' },
+  { t: 'İki sayının büyüğü', d: 'Ders kitabı biçimi: satır içi EĞER / DEĞİLSE', s: '// İki sayının büyüğü\nBAŞLA\nOKU sayi1\nOKU sayi2\nEĞER sayi1 > sayi2 İSE YAZ sayi1\nDEĞİLSE YAZ sayi2\nBİTİR' },
+  { t: 'Not → harf notu', d: 'DEĞİLSE EĞER zinciri', s: '// Harf notu\nBAŞLA\nOKU puan\nEĞER puan >= 85 İSE\n  YAZ "AA"\nDEĞİLSE EĞER puan >= 70 İSE\n  YAZ "BA"\nDEĞİLSE EĞER puan >= 50 İSE\n  YAZ "CC"\nDEĞİLSE\n  YAZ "FF — kaldı"\nSON\nBİTİR' },
+  { t: 'Asal sayı mı?', d: 'İKEN, MOD, mantıksal VE', s: '// Asal sayı kontrolü\nBAŞLA\nOKU n\nasal = n >= 2\nb = 2\nİKEN b * b <= n VE asal\n  EĞER n MOD b = 0 İSE\n    asal = YANLIŞ\n  SON\n  b = b + 1\nSON\nEĞER asal İSE\n  YAZ n, "asaldır"\nDEĞİLSE\n  YAZ n, "asal değildir"\nSON\nBİTİR' },
+  { t: 'EBOB (Öklid)', d: 'İKEN ile kalan alma', s: '// EBOB — Öklid algoritması\nBAŞLA\nOKU a, b\nİKEN b <> 0\n  k = a MOD b\n  a = b\n  b = k\nSON\nYAZ "EBOB =", a\nBİTİR' },
+  { t: 'Kabarcık sıralama', d: 'Dizi, iç içe İÇİN, yer değiştirme', s: '// Kabarcık sıralama\nBAŞLA\na = [29, 10, 14, 37, 13]\nn = uzunluk(a)\nİÇİN i = 0 .. n - 2\n  İÇİN j = 0 .. n - i - 2\n    EĞER a[j] > a[j + 1] İSE\n      gecici = a[j]\n      a[j] = a[j + 1]\n      a[j + 1] = gecici\n    SON\n  SON\nSON\nYAZ a\nBİTİR' },
+  { t: 'İkili arama', d: 'Sıralı dizide arama, DIV', s: '// İkili arama\nBAŞLA\na = [3, 8, 15, 21, 34, 42, 57]\nOKU aranan\nsol = 0\nsag = uzunluk(a) - 1\nbulundu = -1\nİKEN sol <= sag VE bulundu = -1\n  orta = (sol + sag) DIV 2\n  EĞER a[orta] = aranan İSE\n    bulundu = orta\n  DEĞİLSE EĞER a[orta] < aranan İSE\n    sol = orta + 1\n  DEĞİLSE\n    sag = orta - 1\n  SON\nSON\nYAZ "İndis:", bulundu\nBİTİR' },
+  { t: 'Fibonacci (fonksiyon)', d: 'FONKSİYON, DÖNDÜR, özyineleme', s: '// Fibonacci\nFONKSİYON fib(n)\n  EĞER n < 2 İSE\n    DÖNDÜR n\n  SON\n  DÖNDÜR fib(n - 1) + fib(n - 2)\nSON\n\nBAŞLA\nOKU adet\nİÇİN i = 0 .. adet - 1\n  YAZ fib(i)\nSON\nBİTİR' },
+  { t: 'Sayı tahmin oyunu', d: 'TEKRARLA … KADAR, rastgele', s: '// Sayı tahmin oyunu\nBAŞLA\nhedef = rastgele(1, 20)\ndeneme = 0\nTEKRARLA\n  OKU tahmin\n  deneme = deneme + 1\n  EĞER tahmin < hedef İSE YAZ "Daha büyük"\n  DEĞİLSE EĞER tahmin > hedef İSE YAZ "Daha küçük"\ntahmin = hedef OLANA KADAR\nYAZ "Bildin!", deneme, "denemede"\nBİTİR' },
+  { t: 'Günlük karar (serbest metin)', d: 'Kodsuz adımlar; çalıştırırken Evet/Hayır sorulur', s: '// Günlük karar\nBAŞLA\nEĞER Sıcaktan bunalıyor musun? İSE\n  Bol sıvı tüket\n  Serin bir yere geç\nDEĞİLSE\n  İşine devam et\nSON\nBİTİR' },
+  { t: 'English example', d: 'IF / WHILE / FOR keywords', s: '// Sum of even numbers\nBEGIN\nINPUT n\nsum = 0\nFOR i = 1 TO n\n  IF i MOD 2 = 0 THEN\n    sum = sum + i\n  END IF\nNEXT\nPRINT "Sum:", sum\nEND' },
+];
+const TEMPLATES_MIND = [
+  { t: 'Algoritma konu özeti', d: 'Ders notu', s: null },
+  { t: 'Proje planı', d: 'Hedef, görev, risk', s: 'Proje\n  Hedefler\n    Kapsam\n    Başarı ölçütleri\n  Görevler\n    Analiz\n    Tasarım\n    Geliştirme\n    Test\n  Kaynaklar\n    Ekip\n    Bütçe\n  Riskler\n    Zaman\n    Teknik\n  Takvim\n    Başlangıç\n    Teslim' },
+  { t: 'SWOT analizi', d: 'Güçlü/zayıf yönler, fırsat/tehdit', s: 'SWOT\n  Güçlü yönler\n    …\n  Zayıf yönler\n    …\n  Fırsatlar\n    …\n  Tehditler\n    …' },
+  { t: 'Haftalık plan', d: 'Gün gün', s: 'Haftalık plan\n  Pazartesi\n  Salı\n  Çarşamba\n  Perşembe\n  Cuma\n  Hafta sonu\n    Dinlenme\n    Okuma' },
+  { t: 'Kitap / makale özeti', d: 'Ana fikir, bölümler, alıntılar', s: 'Kitap adı\n  Ana fikir\n  Bölümler\n    Bölüm 1\n    Bölüm 2\n  Karakterler / kavramlar\n  Önemli noktalar\n  Kişisel değerlendirme' },
+];
+
+function dlgTemplates() {
+  const list = S.mode === 'algo' ? TEMPLATES_ALGO : TEMPLATES_MIND;
+  openDialog(S.mode === 'algo' ? 'Algoritma şablonları' : 'Zihin haritası şablonları',
+    h('div', { class: 'list two' }, list.map((tp) => h('button', {
+      class: 'item', type: 'button',
+      onclick: async () => {
+        closeDialog();
+        if (S.mode === 'algo') {
+          const prev = S.algo.src;
+          setAlgoSrc(tp.s); clearHash();
+          toast(`"${tp.t}" yüklendi.`, { action: 'Geri al', onAction: () => setAlgoSrc(prev) });
+        } else {
+          const prev = structuredClone(currentMindData());
+          await setMindData(tp.s ? outlineToTree(tp.s) : defaultMind()); clearHash(); persistSoon();
+          toast(`"${tp.t}" yüklendi.`, { action: 'Geri al', onAction: () => setMindData(prev) });
+        }
+      },
+    }, h('b', { text: tp.t }), h('small', { text: tp.d })))));
+}
+
+function dlgExport() {
+  const transp = h('input', { type: 'checkbox', id: 'expTransp' });
+  const scaleSel = h('select', { id: 'expScale', 'aria-label': 'PNG ölçeği', class: 'btn' }, h('option', { value: '1', text: '1×' }), h('option', { value: '2', text: '2×', selected: true }), h('option', { value: '3', text: '3×' }));
+  const opt = () => ({ transparent: transp.checked, scale: Number(scaleSel.value) });
+  const b = (label, sub, kind) => h('button', { class: 'item', type: 'button', onclick: () => doExport(kind, opt()) }, h('b', { text: label }), h('small', { text: sub }));
+  const imageOpts = h('div', { class: 'row' }, h('label', { class: 'check' }, transp, 'Saydam arka plan'), h('label', { class: 'check' }, 'PNG ölçeği', scaleSel));
+  if (S.mode === 'algo') {
+    openDialog('Dışa aktar — akış şeması',
+      h('h3', { text: 'Görsel' }), imageOpts,
+      h('div', { class: 'list two' }, b('SVG', 'Vektör; sonsuz ölçeklenir', 'svg'), b('PNG', 'Resim; sunum ve mesaj için', 'png'), b('Yazdır / PDF', 'Tarayıcının yazdır penceresi', 'print')),
+      h('h3', { text: 'Metin ve kod' }),
+      h('div', { class: 'list two' }, b('Mermaid (.mmd)', 'GitHub, Notion, Obsidian', 'mmd'), b('Sözde kod (.txt)', 'Kaynak metin', 'txt'), b('Python (.py)', 'Üretilen kod', 'py'), b('JavaScript (.js)', 'Üretilen kod', 'js'), b('Proje (.json)', 'Tüm durum; sonra içe aktarılabilir', 'json')),
+      h('p', { class: 'note', text: 'Görseller açık temada dışa aktarılır.' }));
+  } else {
+    openDialog('Dışa aktar — zihin haritası',
+      h('h3', { text: 'Görsel' }), imageOpts,
+      h('div', { class: 'list two' }, b('SVG', 'Sade çizim, vektör', 'svg'), b('PNG', 'Sade çizim', 'png'), b('PNG (ekrandaki gibi)', 'Görünen haritanın görüntüsü', 'pngscreen'), b('Yazdır / PDF', 'Tarayıcının yazdır penceresi', 'print')),
+      h('h3', { text: 'Metin' }),
+      h('div', { class: 'list two' }, b('Markdown (.md)', 'Başlık + liste', 'md'), b('OPML', 'Ana hat düzenleyicileri, XMind', 'opml'), b('FreeMind (.mm)', 'FreeMind, Freeplane, XMind', 'mm'), b('Mermaid mindmap', '.mmd metin', 'mmd'), b('Girintili metin', '.txt', 'txt'), b('Proje (.json)', 'Tüm durum', 'json')));
+  }
+}
+
+function dlgImport() {
+  const ta = h('textarea', { 'aria-label': 'Yapıştırılacak metin', placeholder: S.mode === 'algo' ? 'Sözde kod, Mermaid veya proje JSON yapıştırın…' : 'Girintili metin, Markdown, OPML, FreeMind veya Mermaid mindmap yapıştırın…' });
+  const file = h('input', { type: 'file', accept: '.txt,.md,.markdown,.mmd,.opml,.mm,.json,.xml', 'aria-label': 'Dosya seç' });
+  const drop = h('div', { class: 'drop' }, h('p', { text: 'Dosyayı buraya bırakın veya seçin' }), file);
+  const go = async (name, text) => {
+    try { const msg = await importText(name, text); closeDialog(); clearHash(); persistSoon(); toast(msg); } catch (e) { console.error(e); toast(`İçe aktarılamadı: ${e.message}`, { error: true }); }
+  };
+  const readFile = async (f) => {
+    if (!f) return;
+    if (f.size > 2_000_000) { toast('Dosya çok büyük (2 MB sınırı).', { error: true }); return; }
+    go(f.name, await f.text());
+  };
+  file.addEventListener('change', () => readFile(file.files[0]));
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); readFile(e.dataTransfer.files[0]); });
+  openDialog('İçe aktar', drop,
+    h('h3', { text: 'veya metin yapıştırın' }), ta,
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', text: 'İçe aktar', onclick: () => { if (ta.value.trim()) go('yapistir.txt', ta.value); else toast('Metin boş.'); } })),
+    h('p', { class: 'note', text: S.mode === 'algo' ? 'Desteklenen: .txt (sözde kod), .mmd (Mermaid flowchart/mindmap), .opml, .mm, .json (proje).' : 'Desteklenen: .txt/.md (girintili metin, Markdown), .opml, .mm (FreeMind/Freeplane), .mmd (Mermaid mindmap), .json (proje veya Mind Elixir verisi).' }));
+}
+
+async function share() {
+  try {
+    const payload = await encodeShare(snapshot());
+    const url = `${location.origin}${location.pathname}#v1=${payload}`;
+    const len = url.length;
+    const input = h('input', { type: 'url', readonly: true, value: url, 'aria-label': 'Paylaşım linki', onfocus: (e) => e.target.select() });
+    const warn = len > SHARE_WARN ? h('p', { class: 'note', text: `Link uzun (${len.toLocaleString('tr')} karakter). Bazı uygulamalar kesebilir; gerekirse "Proje (.json)" olarak dışa aktarıp dosyayı paylaşın.` }) : null;
+    const canNative = typeof navigator.share === 'function';
+    openDialog('Link ile paylaş',
+      h('p', { class: 'note', text: 'İçerik linkin içinde, # işaretinden sonra saklanır; sunucuya gönderilmez.' }),
+      input, warn,
+      h('div', { class: 'row' },
+        h('button', { class: 'btn primary', type: 'button', onclick: async () => { if (await copyText(url)) toast('Link kopyalandı.'); else { input.focus(); input.select(); toast('Kopyalanamadı; linki seçip elle kopyalayın.'); } } }, icon('copy'), 'Kopyala'),
+        canNative ? h('button', { class: 'btn', type: 'button', onclick: async () => { try { await navigator.share({ title: 'AlgoHarita', url }); } catch (e) { if (e.name !== 'AbortError') toast(`Paylaşılamadı: ${e.message}`, { error: true }); } } }, icon('share'), 'Paylaş…') : null),
+      h('p', { class: 'note', text: `${len.toLocaleString('tr')} karakter · ${canCompress ? 'sıkıştırılmış' : 'sıkıştırmasız (tarayıcı desteklemiyor)'}` }));
+  } catch (e) {
+    console.error(e);
+    toast(`Link oluşturulamadı: ${e.message}`, { error: true });
+  }
+}
+
+function radioGroup(name, value, options, onChange) {
+  return h('div', { class: 'chips', role: 'radiogroup' }, options.map(([v, label]) => h('label', null,
+    h('input', { type: 'radio', name, value: v, checked: v === value, onchange: () => onChange(v) }), label)));
+}
+function dlgSettings() {
+  const set = (k, v, rerender) => {
+    S.settings[k] = v;
+    if (k === 'theme') { applyTheme(); if (mind && ME) mind.changeTheme(mindTheme()); }
+    if (k === 'split') document.documentElement.style.setProperty('--split', `${v}%`);
+    if (rerender) { compileAlgo(); if (S.mode === 'algo') renderFlow(); }
+    if (k === 'dir') updateDirLabel();
+    persist();
+  };
+  const persistBox = h('input', {
+    type: 'checkbox', checked: S.settings.persist,
+    onchange: (e) => {
+      S.settings.persist = e.target.checked;
+      if (e.target.checked) { persist(); toast('Çalışmanız bu tarayıcıda otomatik saklanacak.'); } else { clearStored(); toast('Otomatik kayıt kapatıldı, kayıtlı veri silindi.'); }
+    },
+  });
+  openDialog('Ayarlar',
+    h('div', { class: 'field' }, h('span', { text: 'Tema' }), radioGroup('theme', S.settings.theme, [['auto', 'Sistem'], ['light', 'Açık'], ['dark', 'Koyu']], (v) => set('theme', v, true))),
+    h('h3', { text: 'Akış şeması' }),
+    h('div', { class: 'field' }, h('span', { text: 'Görünüm' }), radioGroup('look', S.settings.look, [['neo', 'Modern'], ['classic', 'Klasik'], ['handDrawn', 'El çizimi']], (v) => set('look', v, true))),
+    h('div', { class: 'field' }, h('span', { text: 'Yerleşim motoru' }), radioGroup('layout', S.settings.layout, [['elk', 'ELK (düzenli)'], ['dagre', 'Dagre (klasik)']], (v) => set('layout', v, true))),
+    h('div', { class: 'field' }, h('span', { text: 'Yön' }), radioGroup('dir', S.settings.dir, [['TD', 'Yukarıdan aşağı'], ['LR', 'Soldan sağa']], (v) => set('dir', v, true))),
+    h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: S.settings.colors, onchange: (e) => set('colors', e.target.checked, true) }), 'Şekilleri türüne göre renklendir'),
+    h('h3', { text: 'Düzen' }),
+    h('div', { class: 'field' }, h('span', { text: 'Metin paneli genişliği (geniş ekran)' }), radioGroup('split', String(S.settings.split), [['30', '%30'], ['40', '%40'], ['50', '%50'], ['60', '%60']], (v) => set('split', Number(v)))),
+    h('h3', { text: 'Kayıt' }),
+    h('label', { class: 'check' }, persistBox, 'Bu cihazda sakla (otomatik kayıt)'),
+    h('p', { class: 'note', text: 'Kapalıyken hiçbir şey kaydedilmez; sayfa yenilenince içerik sıfırlanır (link ile açılanlar hariç).' }),
+    h('button', { class: 'btn danger', type: 'button', text: 'Kayıtlı veriyi sil', onclick: () => { if (clearStored()) toast('Kayıtlı veri silindi.'); } }),
+    h('p', { class: 'note', text: `AlgoHarita ${APP_VERSION} · Mermaid 12.3.0 · Mind Elixir 6.0.3` }));
+}
+
+function dlgHelp() {
+  const rows = [
+    ['Başla / bitir', 'BAŞLA · BİTİR / DUR', 'BEGIN · END / STOP', 'İsteğe bağlı; DUR blok içinde programı bitirir'],
+    ['Girdi', 'OKU a, b  ·  a, b OKU', 'READ a  ·  INPUT a', '“3,5” gibi virgüllü sayı kabul edilir'],
+    ['Çıktı', 'YAZ "Toplam:", t  ·  t YAZ', 'PRINT · WRITE · OUTPUT', ''],
+    ['Atama', 'x = 5 · x ← 5 · x := 5 · 5 → x', 'x = 5', 'Koşulda = eşitliktir'],
+    ['Karar', 'EĞER k İSE … DEĞİLSE EĞER k İSE … DEĞİLSE … SON', 'IF k THEN … ELSE IF … ELSE … END IF', 'Tek satır: EĞER k İSE YAZ x'],
+    ['Döngü (koşullu)', 'İKEN k … SON  ·  k İKEN  ·  k OLDUĞU SÜRECE', 'WHILE k DO … END WHILE', ''],
+    ['Döngü (sayaçlı)', 'İÇİN i = 1 .. n ADIM 2 … SON', 'FOR i = 1 TO n STEP 2 … NEXT', 'Bitiş dahildir'],
+    ['Döngü (sonda koşul)', 'TEKRARLA … k OLANA KADAR', 'REPEAT … UNTIL k', 'En az bir kez çalışır'],
+    ['Fonksiyon', 'FONKSİYON ad(a, b) … DÖNDÜR x … SON', 'FUNCTION ad(a) … RETURN x … END', 'Çağrı: ÇAĞIR ad(1) veya ifade içinde'],
+    ['İşleçler', '+ − * / ^  MOD  DIV  = <> < > <= >=  VE VEYA DEĞİL', 'AND OR NOT', 'DIV tam bölme'],
+    ['Diziler', 'a = [1, 2, 3] · a[0] · uzunluk(a) · dizi(5, 0)', 'len(a) · array(5, 0)', 'İndis 0’dan başlar'],
+    ['Yerleşikler', 'karekök, mutlak, yuvarla(x, n), taban, tavan, tam, rastgele(a, b), min, max, us, metin, sayı', 'sqrt, abs, round, floor, ceil, int, random, pow, str, num', ''],
+    ['Yorum', '// açıklama  ·  # açıklama', '', 'İlk yorum satırı dosya adı olur'],
+  ];
+  openDialog('Yardım',
+    h('p', { text: 'Sözde kodu sol panele yazın; akış şeması anında çizilir. Anahtar kelimeler büyük/küçük harf ve Türkçe karakter duyarsızdır (EĞER = eger = Eğer). Satır başındaki "1." veya "Adım 3:" numaraları yok sayılır. Tanınmayan satırlar serbest metin adımı olarak çizilir.' }),
+    h('div', { style: 'overflow-x:auto' }, h('table', { class: 'ref' },
+      h('thead', null, h('tr', null, h('th', { text: 'Yapı' }), h('th', { text: 'Türkçe' }), h('th', { text: 'İngilizce' }), h('th', { text: 'Not' }))),
+      h('tbody', null, rows.map((r) => h('tr', null, h('td', { text: r[0] }), h('td', null, h('code', { text: r[1] })), h('td', null, r[2] ? h('code', { text: r[2] }) : ''), h('td', { text: r[3] })))))),
+    h('h3', { text: 'Akış şeması sembolleri (ISO 5807)' }),
+    h('p', { text: 'Oval: başla/bitir · Dikdörtgen: işlem · Paralelkenar: girdi/çıktı · Eşkenar dörtgen: karar · Altıgen: sayaçlı döngü · Çift kenarlı dikdörtgen: alt program çağrısı · Kesikli dikdörtgen: serbest metin.' }),
+    h('h3', { text: 'Kısayollar' }),
+    h('p', null, h('code', { text: 'Ctrl+Enter' }), ' çalıştır · ', h('code', { text: 'F10' }), ' adım · ', h('code', { text: 'Esc' }), ' durdur · ', h('code', { text: 'Ctrl+S' }), ' dışa aktar · ', h('code', { text: 'Tab' }), ' girinti (Esc sonra Tab: odağı taşı) · Şemada ', h('code', { text: '+ − 0' })),
+    h('p', null, 'Zihin haritasında: ', h('code', { text: 'Tab' }), ' alt düğüm · ', h('code', { text: 'Enter' }), ' kardeş · ', h('code', { text: 'F2' }), ' düzenle · ', h('code', { text: 'Delete' }), ' sil · ', h('code', { text: 'Ctrl+Z / Ctrl+Y' }), ' geri al / yinele · ok tuşları gezinme.'),
+    h('h3', { text: 'Gizlilik' }),
+    h('p', { class: 'note', text: 'Tüm işlem tarayıcınızda yapılır. Yalnız kütüphaneler jsDelivr\'den (bütünlük denetimiyle) indirilir. Paylaşım linkindeki içerik sunucuya gönderilmez. "Bu cihazda sakla" açılmadıkça hiçbir şey kaydedilmez.' }),
+    h('p', { class: 'note', text: 'Mermaid 12 için Safari 17.4+ veya güncel Chrome/Edge/Firefox gerekir.' }));
+}
+
+function dlgMenu() {
+  const it = (ic, label, fn) => h('button', { class: 'item', type: 'button', onclick: () => { closeDialog(); fn(); } }, h('b', null, icon(ic), ' ', label));
+  openDialog('Menü', h('div', { class: 'list' },
+    it('tpl', 'Şablonlar', dlgTemplates), it('import', 'İçe aktar', dlgImport), it('export', 'Dışa aktar', dlgExport),
+    it('share', 'Link ile paylaş', share), it('gear', 'Ayarlar', dlgSettings), it('help', 'Yardım ve sözdizimi', dlgHelp)));
+}
+
+function dlgMindMore() {
+  const sel = selected();
+  const act = (ic, label, fn, disabled) => h('button', { class: 'item', type: 'button', disabled: !!disabled, onclick: () => { closeDialog(); fn(); } }, h('b', null, icon(ic), ' ', label));
+  const isRoot = sel && !sel.nodeObj.parent;
+  const sw = (c, label) => h('button', { class: 'swatch', type: 'button', 'aria-label': label, title: label, style: `background:${c}`, onclick: () => { closeDialog(); colorNode(c); } });
+  openDialog('Düğüm ve harita',
+    h('h3', { text: 'Seçili düğüm' }),
+    sel ? h('p', { class: 'note', text: `“${sel.nodeObj.topic}”` }) : h('p', { class: 'note', text: 'Düğüm seçili değil.' }),
+    h('div', { class: 'list two' },
+      act('move', 'Taşı (hedefe dokun)', startMove, !sel || isRoot),
+      act('up', 'Yukarı taşı', () => mind.moveUpNode(sel), !sel || isRoot),
+      act('down', 'Aşağı taşı', () => mind.moveDownNode(sel), !sel || isRoot),
+      act('up', 'Bir üst düzeye çıkar', outdent, !sel || isRoot || !sel.nodeObj.parent?.parent),
+      act('fit', 'Daralt / genişlet', () => { mind.expandNode(sel); }, !sel || !(sel.nodeObj.children || []).length),
+      act('fit', 'Odak modu', () => { if (mind.isFocusMode) mind.cancelFocus(); else mind.focusNode(sel); }, !sel)),
+    h('h3', { text: 'Renk' }),
+    h('div', { class: 'swatches' }, [['#fee2e2', 'Kırmızı'], ['#ffedd5', 'Turuncu'], ['#fef9c3', 'Sarı'], ['#dcfce7', 'Yeşil'], ['#dbeafe', 'Mavi'], ['#ede9fe', 'Mor'], ['#fce7f3', 'Pembe'], ['#e2e8f0', 'Gri']].map(([c, l]) => sw(c, l)),
+      h('button', { class: 'btn', type: 'button', text: 'Rengi kaldır', onclick: () => { closeDialog(); colorNode(null); } })),
+    h('h3', { text: 'Harita' }),
+    h('div', { class: 'field' }, h('span', { text: 'Yön' }), radioGroup('mdir', String(S.mind.direction), [['2', 'İki yan'], ['1', 'Sağa'], ['0', 'Sola']], (v) => { setMindDirection(Number(v)); })),
+    h('div', { class: 'list two' },
+      act('undo', 'Geri al', () => mind.undo()), act('redo', 'Yinele', () => mind.redo()),
+      act('fit', 'Ekrana sığdır', () => mindFit()), act('dir', 'Ortala', () => mind.toCenter()),
+      act('plus', 'Tümünü genişlet', () => mind.expandNodeAll(mind.findEle(mind.nodeData.id), true)),
+      act('minus', 'Tümünü daralt', () => { for (const c of mind.nodeData.children || []) mind.expandNode(mind.findEle(c.id), false); })));
+}
+function startMove() {
+  const s = needSel(); if (!s) return;
+  moveSrc = [...mind.currentNodes];
+  $('mMove').classList.add('on');
+  toast('Hedef düğüme dokunun (iptal: Taşı düğmesine tekrar basın).', { ms: 6000 });
+}
+function outdent() {
+  const s = needSel(); if (!s) return;
+  const parent = s.nodeObj.parent;
+  if (!parent || !parent.parent) return;
+  mind.moveNodesAfter([s], mind.findEle(parent.id));
+}
+function colorNode(c) {
+  const s = needSel(); if (!s) return;
+  const style = { ...(s.nodeObj.style || {}) };
+  if (c) { style.background = c; style.color = '#0f172a'; } else { delete style.background; delete style.color; }
+  mind.reshapeNode(s, { style });
+}
+
+// =====================================================================
+// MOD / PANEL GEÇİŞLERİ
+// =====================================================================
+function setPane(p) {
+  $('work').dataset.pane = p;
+  if (p === 'view') { if (S.mode === 'algo') { if (VIEW.auto) requestAnimationFrame(fitView); } }
+}
+function updateDirLabel() { const t = S.settings.dir === 'TD' ? 'Dikey' : 'Yatay'; $('btnDirT').textContent = t; $('btnDir').setAttribute('aria-label', `${t} yön, değiştir`); }
+async function switchMode(mode) {
+  S.mode = mode;
+  $('work').dataset.mode = mode;
+  $('tabAlgo').setAttribute('aria-selected', String(mode === 'algo')); $('tabAlgo').tabIndex = mode === 'algo' ? 0 : -1;
+  $('tabMind').setAttribute('aria-selected', String(mode === 'mind')); $('tabMind').tabIndex = mode === 'mind' ? 0 : -1;
+  document.querySelector('.tgroup[data-for="algo"]').hidden = mode !== 'algo';
+  document.querySelector('.tgroup[data-for="mind"]').hidden = mode !== 'mind';
+  $('flow').hidden = mode !== 'algo';
+  $('zoomBox').hidden = mode !== 'algo';
+  $('mind').hidden = mode !== 'mind';
+  $('manualBanner').hidden = !(mode === 'algo' && S.algo.manual);
+  $('btnShowViewT').textContent = mode === 'algo' ? 'Şemayı göster' : 'Haritayı göster';
+  if (mode === 'algo') {
+    runnerOpen(!!RUN.it || $('console').childElementCount > 0);
+    renderTabs(); switchAlgoTab(S.algoTab);
+    if (S.parseError) setStatus(`Satır ${S.parseError.line}: ${S.parseError.message}`, 'err'); else setStatusOk();
+    renderFlow();
+  } else {
+    stopSession(true);
+    runnerOpen(false);
+    renderTabs();
+    $('srcAlgo').hidden = true; $('srcMmd').hidden = true; $('codeView').hidden = true; $('srcMind').hidden = false;
+    $('btnCopyCode').hidden = true; $('btnDlCode').hidden = true;
+    if (!$('srcMind').value) $('srcMind').value = treeToOutline(S.mind.nodeData || (S.mind.nodeData = defaultMind()));
+    renderGutter();
+    setStatus('Ana hattı düzenleyin: her girinti bir alt dal. Markdown başlıkları da olur.');
+    try { await ensureMind(); showViewMsg(''); } catch (e) {
+      console.error(e);
+      showViewMsg(`${e.message}. İnternet bağlantınızı kontrol edin.`, () => { showViewMsg(''); switchMode('mind'); });
+    }
+  }
+  persistSoon();
+}
+
+// =====================================================================
+// BAŞLATMA
+// =====================================================================
+function bind() {
+  $('tabAlgo').addEventListener('click', () => { if (S.mode !== 'algo') switchMode('algo'); });
+  $('tabMind').addEventListener('click', () => { if (S.mode !== 'mind') switchMode('mind'); });
+  for (const id of ['tabAlgo', 'tabMind']) {
+    $(id).addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = S.mode === 'algo' ? 'mind' : 'algo'; switchMode(n); $(n === 'algo' ? 'tabAlgo' : 'tabMind').focus(); }
+    });
+  }
+  $('btnTemplates').onclick = dlgTemplates;
+  $('btnImport').onclick = dlgImport;
+  $('btnExport').onclick = dlgExport;
+  $('btnShare').onclick = share;
+  $('btnSettings').onclick = dlgSettings;
+  $('btnHelp').onclick = dlgHelp;
+  $('btnMenu').onclick = dlgMenu;
+  $('dlgClose').onclick = closeDialog;
+  $('dlg').addEventListener('click', (e) => { if (e.target === $('dlg')) closeDialog(); });
+  $('dlg').addEventListener('close', () => { if (dlgReturn && document.contains(dlgReturn)) dlgReturn.focus(); dlgReturn = null; });
+  $('btnShowEdit').onclick = () => setPane('edit');
+  $('btnShowView').onclick = () => setPane('view');
+
+  // düzenleyiciler
+  const onAlgoInput = debounce(() => {
+    if (RUN.it) { stopSession(true); conLine('— Kod değişti, çalıştırma durduruldu —', 'sys'); }
+    S.algo.src = $('srcAlgo').value;
+    compileAlgo();
+    renderFlow();
+    clearHash(); persistSoon();
+  }, 280);
+  $('srcAlgo').addEventListener('input', () => { renderGutter(); onAlgoInput(); });
+  const onMmdInput = debounce(() => {
+    S.algo.mmd = $('srcMmd').value;
+    if (!S.algo.manual) { S.algo.manual = true; $('manualBanner').hidden = false; stopSession(true); }
+    setStatusOk();
+    renderFlow(); clearHash(); persistSoon();
+  }, 350);
+  $('srcMmd').addEventListener('input', () => { renderGutter(); onMmdInput(); });
+  const onMindInput = debounce(async () => {
+    try {
+      const tree = outlineToTree($('srcMind').value, 'Ana konu');
+      countTree(tree);
+      S.mind.nodeData = tree;
+      if (mind) { suppressOutline = true; try { mind.refresh({ nodeData: structuredClone(tree), direction: S.mind.direction }); } finally { suppressOutline = false; } }
+      setStatus(`✓ ${countTree(tree).nodes} düğüm`, 'ok');
+      clearHash(); persistSoon();
+    } catch (e) { setStatus(e.message, 'err'); }
+  }, 600);
+  $('srcMind').addEventListener('input', () => { renderGutter(); onMindInput(); });
+  for (const id of ['srcAlgo', 'srcMmd', 'srcMind']) installEditorKeys($(id));
+  $('btnBackToPseudo').onclick = () => { S.algo.manual = false; $('manualBanner').hidden = true; compileAlgo(); switchAlgoTab('pseudo'); renderFlow(); persistSoon(); };
+  $('btnCopyCode').onclick = async () => {
+    const t = S.algoTab === 'mermaid' ? $('srcMmd').value : $('codeView').textContent;
+    toast((await copyText(t)) ? 'Kopyalandı.' : 'Kopyalanamadı; metni seçip elle kopyalayın.');
+  };
+  $('btnDlCode').onclick = () => doExport(S.algoTab === 'python' ? 'py' : S.algoTab === 'js' ? 'js' : 'mmd');
+
+  // çalıştırma
+  $('btnRun').onclick = runAll;
+  $('btnStep').onclick = stepOnce;
+  $('btnStop').onclick = () => stopSession(false);
+  $('btnRunClose').onclick = () => { stopSession(true); runnerOpen(false); setGutterMarks(); };
+  $('speed').value = S.settings.speed;
+  $('speed').onchange = (e) => { S.settings.speed = e.target.value; persistSoon(); };
+  $('inputRow').addEventListener('submit', (e) => { e.preventDefault(); answerPending($('inp').value); });
+  $('askYes').onclick = () => answerPending(true);
+  $('askNo').onclick = () => answerPending(false);
+  $('btnDir').onclick = () => { S.settings.dir = S.settings.dir === 'TD' ? 'LR' : 'TD'; updateDirLabel(); VIEW.auto = true; compileAlgo(); renderFlow(); persistSoon(); };
+  $('btnFit').onclick = fitView;
+  $('zIn').onclick = () => zoomBy(1.25);
+  $('zOut').onclick = () => zoomBy(1 / 1.25);
+  $('zVal').onclick = fitView;
+
+  // zihin haritası araçları
+  $('mChild').onclick = () => { const s = needSel(); if (s) mind.addChild(s); };
+  $('mSibling').onclick = () => { const s = needSel(); if (s && s.nodeObj.parent) mind.insertSibling('after', s); };
+  $('mEdit').onclick = () => { const s = needSel(); if (s) mind.beginEdit(s); };
+  $('mDelete').onclick = () => { const s = needSel(); if (s && s.nodeObj.parent) mind.removeNodes([...mind.currentNodes]); };
+  $('mUndo').onclick = () => mind?.undo();
+  $('mRedo').onclick = () => mind?.redo();
+  $('mMove').onclick = () => { if (moveSrc) { moveSrc = null; $('mMove').classList.remove('on'); toast('Taşıma iptal edildi.'); } else startMove(); };
+  $('mMore').onclick = () => { if (mind) dlgMindMore(); };
+
+  // ayırıcı: sürükleme + klavye (+ Ayarlar'da sürüklemesiz seçim)
+  const sp = $('splitter');
+  const setSplit = (v) => { S.settings.split = Math.round(Math.min(75, Math.max(20, v))); document.documentElement.style.setProperty('--split', `${S.settings.split}%`); sp.setAttribute('aria-valuenow', String(S.settings.split)); persistSoon(); if (VIEW.auto) fitView(); };
+  sp.addEventListener('pointerdown', (e) => {
+    sp.setPointerCapture(e.pointerId);
+    const mv = (ev) => setSplit((ev.clientX / innerWidth) * 100);
+    const up = () => { sp.removeEventListener('pointermove', mv); sp.removeEventListener('pointerup', up); sp.removeEventListener('pointercancel', up); };
+    sp.addEventListener('pointermove', mv); sp.addEventListener('pointerup', up); sp.addEventListener('pointercancel', up);
+  });
+  sp.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') setSplit(S.settings.split - 5); if (e.key === 'ArrowRight') setSplit(S.settings.split + 5); });
+  sp.addEventListener('dblclick', () => setSplit(40));
+
+  // genel kısayollar
+  document.addEventListener('keydown', (e) => {
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && e.key === 's') { e.preventDefault(); dlgExport(); return; }
+    if (e.key === 'F1') { e.preventDefault(); dlgHelp(); return; }
+    if (S.mode !== 'algo' || $('dlg').open) return;
+    if (mod && e.key === 'Enter') { e.preventDefault(); runAll(); } else if (e.key === 'F10') { e.preventDefault(); stepOnce(); } else if (e.key === 'Escape' && RUN.it && document.activeElement?.tagName !== 'TEXTAREA') stopSession(false);
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.settings.theme === 'auto') { applyTheme(); compileAlgo(); if (S.mode === 'algo') renderFlow(); if (mind && ME) mind.changeTheme(mindTheme()); } });
+  window.addEventListener('hashchange', async () => {
+    const m = location.hash.match(/^#v1=(.+)$/);
+    if (!m) return;
+    try { await applyState(await decodeShare(m[1])); S.fromHash = true; toast('Paylaşılan içerik yüklendi.'); } catch (e) { toast(`Link açılamadı: ${e.message}`, { error: true }); }
+  });
+}
+
+async function boot() {
+  const stored = loadStored();
+  if (stored?.settings) Object.assign(S.settings, DEFAULT_SETTINGS, stored.settings, { persist: true });
+  applyTheme();
+  document.documentElement.style.setProperty('--split', `${S.settings.split}%`);
+  updateDirLabel();
+  installPanZoom();
+  bind();
+  renderTabs();
+  setPane('view');
+
+  let state = null;
+  const m = location.hash.match(/^#v1=(.+)$/);
+  if (m) {
+    try { state = await decodeShare(m[1]); S.fromHash = true; } catch (e) {
+      console.error(e);
+      toast(`Paylaşım linki açılamadı: ${e.message}`, { error: true });
+      clearHash();
+    }
+  }
+  if (!state && stored?.state) {
+    try { state = validateState(stored.state); } catch (e) { console.warn('Kayıtlı durum geçersiz:', e); }
+  }
+  if (state) await applyState(state);
+  else { setAlgoSrc(TEMPLATES_ALGO[0].s); S.mind.nodeData = defaultMind(); await switchMode('algo'); }
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('sw.js').catch((e) => console.info('Çevrimdışı mod etkin değil (sw.js bulunamadı veya engellendi):', e.message));
+  }
+}
+boot().catch((e) => { console.error(e); toast(`Başlatma hatası: ${e.message}`, { error: true }); });
+
+</script>
+</body>
+</html>
