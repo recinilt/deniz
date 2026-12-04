@@ -17,7 +17,19 @@ const depo = {
   yaz(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* gizli sekme vb. */ } },
   sil(k) { try { localStorage.removeItem(k); } catch { /* yok say */ } },
 };
-const waLink = (mesaj) => "https://wa.me/" + AYAR.whatsapp + (mesaj ? "?text=" + encodeURIComponent(mesaj) : "");
+// Her WhatsApp mesajının sonuna, mesajın gönderildiği sayfanın adresi eklenir
+const sayfaAdresi = () => location.origin + location.pathname + location.search;
+const sayfaEki = (mesaj) => (mesaj ? mesaj.trim() + "\n\n" : "") + "Sayfa: " + sayfaAdresi();
+const waLink = (mesaj) => "https://wa.me/" + AYAR.whatsapp + "?text=" + encodeURIComponent(sayfaEki(mesaj));
+function waSayfaEkle(a) {
+  // HTML'de hazır gelen wa.me bağlantıları: tıklama anında sayfa adresini ekle (bir kez)
+  try {
+    const u = new URL(a.href);
+    const metin = u.searchParams.get("text") || "";
+    if (metin.includes(sayfaAdresi())) return;
+    a.href = "https://wa.me" + u.pathname + "?text=" + encodeURIComponent(sayfaEki(metin));
+  } catch { /* geçersiz bağlantı: dokunma */ }
+}
 function bildir(metin) {
   const d = document.createElement("div");
   d.className = "bildirim"; d.setAttribute("role", "status"); d.textContent = metin;
@@ -502,7 +514,7 @@ function galeriKur() {
   if (b360 && spinEl) b360.addEventListener("click", async () => {
     $$(".galeri-btn").forEach((x) => x.classList.toggle("etkin", x === b360));
     spinEl.hidden = false;
-    const { spinBaslat } = await import("./spin.js");
+    const { spinBaslat } = await import("./spin.js" + new URL(import.meta.url).search);
     spinBaslat(spinEl);
     spinEl.focus({ preventScroll: true });
     olay("spin_360_ac", {});
@@ -521,6 +533,8 @@ function genelKur() {
   document.addEventListener("click", (e) => {
     const sa = e.target.closest("[data-satin-al]");
     if (sa) { satinTikla(e, sa); return; }
+    const wa = e.target.closest('a[href^="https://wa.me/"]');
+    if (wa) waSayfaEkle(wa);
     const o = e.target.closest("[data-olay]");
     if (o) olay(o.dataset.olay, { yer: o.dataset.olayYer || "", urun_id: o.dataset.urun || "", value: Number(o.dataset.fiyat) || undefined, currency: o.dataset.fiyat ? "TRY" : undefined });
     if (e.target.closest("[data-istek-ac]")) istekAc();
@@ -536,6 +550,8 @@ function genelKur() {
     });
     $("[data-garaj-temizle]", gf).addEventListener("click", () => { garajKaydet(null); $("#garaj-pencere").close(); });
   }
+  document.addEventListener("auxclick", (e) => { const wa = e.target.closest('a[href^="https://wa.me/"]'); if (wa) waSayfaEkle(wa); });
+  document.addEventListener("contextmenu", (e) => { const wa = e.target.closest('a[href^="https://wa.me/"]'); if (wa) waSayfaEkle(wa); });
   $$("dialog.pencere").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d) d.close("iptal"); }));
   $$("[data-paylas]").forEach((b) => b.addEventListener("click", async () => {
     const veri = { title: document.title, url: location.href };

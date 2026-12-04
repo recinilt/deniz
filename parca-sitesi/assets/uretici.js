@@ -737,7 +737,7 @@ ${a.ga_id ? `<p><button type="button" class="btn btn-ikincil" data-cerez-tercih>
     const araclarListesi = Array.from(aracMap.values()).map((x) => ({ slug: x.slug, ad: x.ad, adet: x.urunler.length }))
       .sort((x, y) => x.ad.localeCompare(y.ad, "tr"));
 
-    const ctx = { ayarlar, urunler, kategoriler, araclarListesi, yil: tarih.slice(0, 4), surum: tarih.replace(/-/g, "") + "-" + urunler.length };
+    const ctx = { ayarlar, urunler, kategoriler, araclarListesi, yil: tarih.slice(0, 4), surum: veri.surum || (tarih.replace(/-/g, "") + "-" + urunler.length) };
     const dosyalar = {};
 
     dosyalar["index.html"] = anaSayfa(ctx);

@@ -722,7 +722,7 @@ async function siteOlustur() {
   sekme("yayin");
   $("#olustur").disabled = $("#ust-olustur").disabled = true;
   try {
-    const r = U.uret({ ayarlar: veri.ayarlar, urunler: veri.urunler, araclar: veri.araclar, tarih: new Date().toISOString().slice(0, 10) });
+    const r = U.uret({ ayarlar: veri.ayarlar, urunler: veri.urunler, araclar: veri.araclar, tarih: new Date().toISOString().slice(0, 10), surum: Date.now().toString(36) });
     // görsel dosyaları gerçekten var mı?
     for (const u of veri.urunler.filter((x) => !x.taslak)) {
       for (const g of u.gorseller || []) if (!(await FS.var(g))) r.uyarilar.push({ tur: "hata", urun: u.id, mesaj: "Görsel dosyası yok: " + g });
