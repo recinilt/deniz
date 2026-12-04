@@ -253,7 +253,7 @@ ${o.icerik}
 
 <dialog class="pencere" id="istek-pencere" aria-labelledby="istek-baslik">
   <form method="dialog" class="pencere-ic" id="istek-form">
-    <div class="pencere-ust"><h2 id="istek-baslik">Parça isteği</h2><button class="kapat" value="iptal" aria-label="Kapat">×</button></div>
+    <div class="pencere-ust"><h2 id="istek-baslik">Parça isteği</h2><button class="kapat" value="iptal" formnovalidate aria-label="Kapat">×</button></div>
     <p class="kucuk">Aradığın parçanın fotoğrafını gönder; uygunluğunu ve fiyatını WhatsApp'tan bildirelim.</p>
     <label>Araç (marka model)<input name="arac" autocomplete="off" placeholder="ör. Fiat Egea" required></label>
     <div class="iki-sutun">
@@ -272,7 +272,7 @@ ${o.icerik}
 
 <dialog class="pencere" id="garaj-pencere" aria-labelledby="garaj-baslik">
   <form method="dialog" class="pencere-ic" id="garaj-form">
-    <div class="pencere-ust"><h2 id="garaj-baslik">Aracını seç</h2><button class="kapat" value="iptal" aria-label="Kapat">×</button></div>
+    <div class="pencere-ust"><h2 id="garaj-baslik">Aracını seç</h2><button class="kapat" value="iptal" formnovalidate aria-label="Kapat">×</button></div>
     <label>Marka<select name="marka" required><option value="">Seçin</option></select></label>
     <label>Model<select name="model" required disabled><option value="">Önce marka seçin</option></select></label>
     <label>Model yılı (isteğe bağlı)<select name="yil"><option value="">Farketmez</option></select></label>
@@ -280,6 +280,21 @@ ${o.icerik}
       <button class="btn" type="submit" value="kaydet">Kaydet</button>
       <button class="btn btn-ikincil" type="button" data-garaj-temizle>Aracı kaldır</button>
     </div>
+  </form>
+</dialog>
+
+<dialog class="pencere" id="satin-pencere" aria-labelledby="satin-baslik">
+  <form method="dialog" class="pencere-ic">
+    <div class="pencere-ust"><h2 id="satin-baslik">Satın almadan önce</h2><button class="kapat" value="iptal" formnovalidate aria-label="Kapat">×</button></div>
+    <p class="sa-urun" data-sa-urun></p>
+    <p class="kucuk" data-sa-uyumlu></p>
+    <div class="uyum-kutu" data-sa-durum-kutu><p data-sa-durum></p></div>
+    <div class="sa-btnler">
+      <button type="button" class="btn" data-sa-arac>Aracını seç</button>
+      <a class="btn btn-wa" href="#" target="_blank" rel="noopener" data-sa-wa data-olay="whatsapp_tikla" data-olay-yer="satin-panel">${ik.wa}<span>WhatsApp'tan uyum sor</span></a>
+      <a class="btn btn-ikincil" href="#" target="_blank" rel="noopener" data-sa-shopier>Yine de satın al →</a>
+    </div>
+    <p class="kucuk">Ödeme Shopier'in güvenli sayfasında yapılır. Ödeme sayfasında araç bilginiz sorulursa marka, model ve yılını yazın; göndermeden önce uyumu kontrol ederiz.</p>
   </form>
 </dialog>
 
@@ -318,7 +333,8 @@ ${a.ga_id ? `<div class="cerez" id="cerez-bandi" role="region" aria-label="Çere
       return `<a class="btn btn-ikincil" href="${esc(waLink(a, "Merhaba, \"" + u.baslik + "\" (" + u.id + ") tekrar ne zaman üretilir?"))}" target="_blank" rel="noopener" data-olay="whatsapp_tikla" data-olay-yer="${yer}" data-urun="${esc(u.id)}">Gelince haber ver</a>`;
     }
     if (u.shopier_url) {
-      return `<a class="btn" href="${esc(u.shopier_url)}" target="_blank" rel="noopener" data-olay="satin_al_tikla" data-olay-yer="${yer}" data-urun="${esc(u.id)}" data-fiyat="${Number(u.fiyat) || 0}">Satın al</a>`;
+      // Akıllı satın al: araç uyumu belliyse doğrudan Shopier, değilse site.js uyum panelini açar
+      return `<a class="btn" href="${esc(u.shopier_url)}" target="_blank" rel="noopener" data-satin-al data-yer="${yer}" data-urun="${esc(u.id)}" data-baslik="${esc(u.baslik)}" data-fiyat="${Number(u.fiyat) || 0}">Satın al</a>`;
     }
     return `<a class="btn" href="${esc(waLink(a, "Merhaba, \"" + u.baslik + "\" (" + u.id + ") sipariş vermek istiyorum."))}" target="_blank" rel="noopener" data-olay="whatsapp_tikla" data-olay-yer="${yer}" data-urun="${esc(u.id)}">WhatsApp ile sipariş</a>`;
   }

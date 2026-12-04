@@ -32,6 +32,12 @@ Statik (sunucusuz) site. Ürünler `data/urunler.json` dosyasında tutulur; **yo
 ### Shopier linki
 Shopier uygulamasında ürünü listeleyin → ürünün altındaki linki (ör. `https://www.shopier.com/655165`) paneldeki **Shopier ürün linki** alanına yapıştırın. Link boşsa düğme **“WhatsApp ile sipariş”** olur.
 
+### Akıllı “Satın al” ve Shopier sipariş notu
+- Ziyaretçi aracını seçmişse ve parça **uyumluysa**, “Satın al” doğrudan Shopier'i açar.
+- Araç seçilmemişse ya da uyum belirsizse küçük bir panel açılır: **Aracını seç** · **WhatsApp'tan uyum sor** · **Yine de satın al**.
+- **Shopier'de bir kez yapın:** her ürünün listeleme ekranındaki *sipariş özelleştirme notu* alanını açıp “Araç marka / model / yıl” sorusunu yazın. Böylece panelden geçmeden alan müşterinin araç bilgisi de siparişe gelir; basmadan önce kontrol edersiniz.
+- GA4'te olaylar: `satin_al_panel_ac`, `satin_al_tikla` (durum: uyumlu / arac-yok / hayir / yil / liste-yok), `whatsapp_tikla`.
+
 ### 360° fotoğraf (STL çalınmadan döndürme)
 Sitede 3D model dosyası **yoktur**; döndürme, basılmış parçanın fotoğraflarından yapılır.
 - Parçayı döner tablaya (veya üzerine açı işaretlediğiniz bir kartona) koyun, telefonu sabitleyin.

@@ -195,6 +195,10 @@ mark.doldur{background:#fef3c7;color:#78350f;padding:0 4px;border-radius:4px}
 .iki-sutun{display:grid;grid-template-columns:120px 1fr;gap:10px}
 .istek-adimlar{display:flex;flex-wrap:wrap;gap:10px}
 .istek-adimlar .btn{flex:1 1 200px}
+.sa-urun{font-weight:700;font-size:1.05rem;margin:0}
+.sa-btnler{display:flex;flex-direction:column;gap:10px}
+.sa-btnler .btn{width:100%;min-height:48px}
+.uyum-kutu.bilgi{border-style:solid}
 
 /* çerez */
 .cerez{position:fixed;left:16px;right:16px;bottom:16px;z-index:40;max-width:720px;margin:0 auto;background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,.22);padding:16px 18px}

@@ -352,6 +352,101 @@ function aramaKur() {
   document.addEventListener("click", (e) => { if (!e.target.closest("[data-arama]")) kapat(); });
 }
 
+/* ---------- akıllı satın al ---------- */
+// Uyum belliyse (seçili araç ✓) doğrudan Shopier; değilse uyum paneli açılır.
+let katalogHazir = null;
+let bekleyenSatis = null, aracaGecis = false;
+function satinDurum(id) {
+  const u = katalogHazir && katalogHazir.harita.get(id);
+  if (!u) return "bilinmiyor";
+  if (!u.u.length) return "liste-yok";
+  if (!garaj) return "arac-yok";
+  return uyumlu(u.u); // evet | yil | hayir
+}
+function yilYaz(b, s) { return b && s ? (b === s ? String(b) : b + "–" + s) : b ? b + "+" : s ? "–" + s : ""; }
+// Aynı marka-model satırlarını (ör. sedan/hatchback) tek satırda, en geniş yıl aralığıyla göster
+function aracOzet(liste) {
+  const m = new Map();
+  liste.forEach(([marka, model, b, s]) => {
+    const k = marka + " " + model, o = m.get(k);
+    if (!o) m.set(k, { b, s });
+    else { o.b = o.b && b ? Math.min(o.b, b) : 0; o.s = o.s && s ? Math.max(o.s, s) : 0; }
+  });
+  return Array.from(m, ([k, v]) => k + (yilYaz(v.b, v.s) ? " (" + yilYaz(v.b, v.s) + ")" : "")).join(", ");
+}
+function satinPaneliAc(s) {
+  const dlg = $("#satin-pencere");
+  if (!dlg) { window.open(s.href, "_blank", "noopener"); return; }
+  const durum = satinDurum(s.id);
+  const u = katalogHazir && katalogHazir.harita.get(s.id);
+  $("[data-sa-urun]", dlg).textContent = s.baslik + (s.fiyat ? " — " + tl(s.fiyat) : "");
+  $("[data-sa-uyumlu]", dlg).textContent = u && u.u.length
+    ? "Uyumlu araçlar: " + aracOzet(u.u)
+    : "";
+  const metin = {
+    "evet": "✓ " + garajMetni() + " ile uyumlu.",
+    "yil": "⚠ " + (garaj ? garaj.marka + " " + garaj.model : "") + " için yıl aralığı farklı. Emin değilseniz bize sorun.",
+    "hayir": "⚠ Bu parça " + garajMetni() + " için listede yok. Uyar mı diye sorabilirsiniz.",
+    "arac-yok": "Parçanın aracınıza uyduğundan emin olmak için aracınızı seçin ya da bize sorun.",
+    "liste-yok": "Bu parçanın uyumlu araç listesi yok. Aracınıza uyup uymadığını WhatsApp'tan sorabilirsiniz.",
+    "bilinmiyor": "Uyumdan emin değilseniz satın almadan önce bize sorun.",
+  }[durum];
+  const kutu = $("[data-sa-durum-kutu]", dlg);
+  $("[data-sa-durum]", dlg).textContent = metin;
+  kutu.classList.toggle("uyumlu", durum === "evet");
+  kutu.classList.toggle("uyumsuz", durum === "yil" || durum === "hayir");
+  kutu.classList.toggle("bilgi", !["evet", "yil", "hayir"].includes(durum));
+  const bArac = $("[data-sa-arac]", dlg), bWa = $("[data-sa-wa]", dlg), bSh = $("[data-sa-shopier]", dlg);
+  const aracli = garaj ? " Aracım: " + garajMetni() + "." : "";
+  bWa.href = waLink("Merhaba, \"" + s.baslik + "\" (" + s.id + ") aracıma uyar mı?" + aracli);
+  bWa.dataset.urun = s.id;
+  bSh.href = s.href;
+  bArac.textContent = garaj ? "Aracı değiştir" : "Aracını seç";
+  bArac.hidden = durum === "liste-yok";
+  if (durum === "evet") {
+    bSh.className = "btn"; bSh.textContent = "✓ Uyumlu — Shopier'de satın al";
+    bSh.style.order = "1"; bWa.style.order = "2"; bArac.style.order = "3"; bArac.className = "btn btn-ikincil"; bWa.className = "btn btn-ikincil";
+  } else {
+    bSh.className = "btn btn-ikincil"; bSh.textContent = "Yine de satın al →";
+    bArac.className = "btn"; bWa.className = "btn btn-wa"; bArac.style.order = "1"; bWa.style.order = "2"; bSh.style.order = "3";
+  }
+  dlg.dataset.urun = s.id; dlg.dataset.durum = durum;
+  dlg._satis = s;
+  olay("satin_al_panel_ac", { urun_id: s.id, durum });
+  if (!dlg.open) dlg.showModal();
+}
+function satinKur() {
+  const dlg = $("#satin-pencere");
+  if (!dlg) return;
+  $("[data-sa-arac]", dlg).addEventListener("click", () => {
+    bekleyenSatis = dlg._satis; aracaGecis = true;
+    dlg.close();
+    garajPenceresi();
+  });
+  $("[data-sa-shopier]", dlg).addEventListener("click", () => {
+    const s = dlg._satis;
+    olay("satin_al_tikla", { yer: "panel", urun_id: s.id, durum: dlg.dataset.durum, value: s.fiyat || undefined, currency: "TRY" });
+    setTimeout(() => dlg.close(), 50);
+  });
+  dlg.addEventListener("close", () => { if (!aracaGecis) bekleyenSatis = null; aracaGecis = false; });
+  const gd = $("#garaj-pencere");
+  if (gd) gd.addEventListener("close", () => {
+    if (!bekleyenSatis) return;
+    const s = bekleyenSatis; bekleyenSatis = null;
+    satinPaneliAc(s);
+  });
+}
+function satinTikla(e, a) {
+  const s = { id: a.dataset.urun, href: a.href, baslik: a.dataset.baslik || "", fiyat: Number(a.dataset.fiyat) || 0 };
+  const durum = satinDurum(s.id);
+  if (durum === "evet") {
+    olay("satin_al_tikla", { yer: a.dataset.yer || "", urun_id: s.id, durum, value: s.fiyat || undefined, currency: "TRY" });
+    return; // bağlantı normal açılır: doğrudan Shopier
+  }
+  e.preventDefault();
+  satinPaneliAc(s);
+}
+
 /* ---------- parça isteği (WhatsApp) ---------- */
 function istekAc() {
   const dlg = $("#istek-pencere");
@@ -424,6 +519,8 @@ function genelKur() {
     try { localStorage.setItem("tema", yeni); } catch { /* yok say */ }
   }));
   document.addEventListener("click", (e) => {
+    const sa = e.target.closest("[data-satin-al]");
+    if (sa) { satinTikla(e, sa); return; }
     const o = e.target.closest("[data-olay]");
     if (o) olay(o.dataset.olay, { yer: o.dataset.olayYer || "", urun_id: o.dataset.urun || "", value: Number(o.dataset.fiyat) || undefined, currency: o.dataset.fiyat ? "TRY" : undefined });
     if (e.target.closest("[data-istek-ac]")) istekAc();
@@ -439,6 +536,7 @@ function genelKur() {
     });
     $("[data-garaj-temizle]", gf).addEventListener("click", () => { garajKaydet(null); $("#garaj-pencere").close(); });
   }
+  $$("dialog.pencere").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d) d.close("iptal"); }));
   $$("[data-paylas]").forEach((b) => b.addEventListener("click", async () => {
     const veri = { title: document.title, url: location.href };
     if (navigator.share) { try { await navigator.share(veri); } catch { /* vazgeçildi */ } return; }
@@ -446,8 +544,10 @@ function genelKur() {
   }));
 }
 
+katalog().then((k) => { katalogHazir = k; }).catch(() => { /* çevrimdışı: panel genel metinle açılır */ });
 cerezKur();
 genelKur();
+satinKur();
 filtreKur();
 aramaKur();
 istekKur();
