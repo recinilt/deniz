@@ -2,7 +2,7 @@
 <!--
   PDF Düzenleyici — tek sayfa, tarayıcıda çalışan PDF aracı.
   Lisans: GNU AGPL-3.0-or-later (MuPDF.js AGPL lisanslı olduğu için). Bu sayfanın kaynak kodu sayfanın kendisidir.
-  Kullanılan kütüphaneler: PDF.js (Apache-2.0), @cantoo/pdf-lib (MIT), @cantoo/fontkit (MIT), fflate (MIT), MuPDF.js (AGPL-3.0, Artifex), Noto fontları (SIL OFL 1.1).
+  Kullanılan kütüphaneler: PDF.js (Apache-2.0), @cantoo/pdf-lib (MIT), @cantoo/fontkit (MIT), fflate (MIT), MuPDF.js (AGPL-3.0, Artifex), Tesseract.js (Apache-2.0), Noto fontları (SIL OFL 1.1).
 -->
 <html lang="tr">
 <head>
@@ -175,6 +175,16 @@ dialog::backdrop{background:rgba(10,12,18,.5)}
 .fld input[type=range]{accent-color:var(--acc)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .row4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.olrow{display:flex;gap:4px;align-items:center;margin-bottom:6px}
+.olrow input{height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 8px;min-width:0}
+.olrow input[data-f=title]{flex:1}
+.olrow .chip{padding:0 8px;flex:none}
+.olrow .chip:disabled{opacity:.35}
+.lbrow{align-items:flex-end;margin-bottom:6px}
+.lbrow .fld input,.lbrow .fld select{height:38px}
+.thumb .num small{color:var(--muted);font-weight:500}
 .ck{display:flex;align-items:center;gap:10px;font-size:14px}
 .ck input{width:20px;height:20px;accent-color:var(--acc)}
 .note{font-size:13px;color:var(--muted);background:var(--panel2);border-radius:10px;padding:10px 12px}
@@ -374,7 +384,8 @@ const P = {
   lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', image2: 'M3 4h18v16H3zM8.5 10.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 16l-5-5L5 20',
   split: 'M6 3v18M18 3v18M10 12h4M3 7h3M18 7h3', merge: 'M6 3v6l6 4 6-4V3M12 13v8', share: 'M12 3v13M7 8l5-5 5 5M5 14v7h14v-7',
   tedit: 'M4 6V4h10v2M9 4v14M6 18h6M14 12h7M14 16h7', iedit: 'M3 4h12v10H3zM6.5 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM15 12l-4-4-8 8M14 21l6-6 2 2-6 6h-2z', cut: 'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12',
-  edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4', grip: 'M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01', eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', reset: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5'
+  edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4', grip: 'M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01', eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  hf: 'M5 2h14v20H5zM8 5h8M8 19h8M8 9h8v6H8z', logo: 'M4 4h16v16H4zM14 6h4v4h-4zM7 15l3-4 3 4 2-2 2 2', bates: 'M4 6h16v12H4zM7 10v4M10 10v4M12 10v4M15 10v4M17 10v4', label: 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01', bmark: 'M6 3h12v18l-6-4-6 4z', ocr: 'M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4M7 9h10M7 12h10M7 15h6', zip: 'M8 3h8v18H8zM12 5v2M12 9v2M12 13v2M10 17h4v2h-4z', reset: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5'
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 
@@ -404,7 +415,7 @@ const SRC = new Map();     // kaynak dosyalar: id -> {id,name,bytes,password,pdf
 const INFO = new Map();    // 'src:idx' -> {view,rotate}
 const ASSETS = new Map();  // resimler: id -> {url,type,w,h}
 const S = {
-  pages: [], wm: null, pn: null, resize: null, meta: { title: '', author: '', subject: '', keywords: '' },
+  pages: [], wm: null, pn: null, hf: null, logo: null, bates: null, labels: null, outline: null, resize: null, meta: { title: '', author: '', subject: '', keywords: '' },
   form: {}, formOps: {}, flatten: false, protect: null, fileName: '', view: 'grid', zoom: 1, tool: 'select'
 };
 const SEL = new Set();      // grid seçimi
@@ -420,7 +431,7 @@ let REDACT_MODE = store.get('redactMode', 'real'); // 'real' (MuPDF ile içeriğ
 
 /* Geçmiş */
 let HIST = [], HI = -1, dirty = false;
-const snap = () => JSON.stringify({ pages: S.pages, wm: S.wm, pn: S.pn, resize: S.resize, meta: S.meta, protect: S.protect, form: S.form, formOps: S.formOps, flatten: S.flatten });
+const snap = () => JSON.stringify({ pages: S.pages, wm: S.wm, pn: S.pn, hf: S.hf, logo: S.logo, bates: S.bates, labels: S.labels, outline: S.outline, resize: S.resize, meta: S.meta, protect: S.protect, form: S.form, formOps: S.formOps, flatten: S.flatten });
 function commit() {
   const s = snap(); if (HIST[HI] === s) return;
   HIST = HIST.slice(0, HI + 1); HIST.push(s); if (HIST.length > 80) HIST.shift(); HI = HIST.length - 1; dirty = true; updUndo();
@@ -712,11 +723,17 @@ function decorEls(ov, p, W, H, i) {
       `<div class="shade" style="left:0;top:${pct(c.t / H)};width:${pct(c.l / W)};bottom:${pct(c.b / H)}"></div><div class="shade" style="right:0;top:${pct(c.t / H)};width:${pct(c.r / W)};bottom:${pct(c.b / H)}"></div>` +
       `<div class="cropline" style="left:${pct(c.l / W)};top:${pct(c.t / H)};right:${pct(c.r / W)};bottom:${pct(c.b / H)}"></div>`);
   }
-  if (S.wm) {
-    const w = S.wm, d = document.createElement('div'); d.className = 'decor'; d.textContent = w.text;
-    Object.assign(d.style, { left: pct((box.l + box.r) / 2 / W), top: pct((box.t + box.b) / 2 / H), fontSize: (w.size / W * 100) + 'cqw', color: w.color, opacity: w.op, fontWeight: w.bold ? 700 : 400, transform: `translate(-50%,-50%) rotate(${-w.angle}deg)` });
+  if (S.wm && i >= 0 && scopeHas(S.wm.scope, i, S.pages.length)) {
+    const w = S.wm, d = document.createElement('div'); d.className = 'decor';
+    Object.assign(d.style, { left: pct((box.l + box.r) / 2 / W), top: pct((box.t + box.b) / 2 / H), opacity: w.op, transform: `translate(-50%,-50%) rotate(${-w.angle}deg)` });
+    if (w.kind === 'img') {
+      const as = ASSETS.get(w.asset);
+      if (as) { const iw = (box.r - box.l) * (w.scale || 50) / 100; Object.assign(d.style, { width: pct(iw / W), height: pct(iw * as.h / as.w / H) }); const im = document.createElement('img'); im.src = as.url; im.alt = ''; im.style.cssText = 'width:100%;height:100%;display:block'; d.appendChild(im); }
+    } else { d.textContent = w.text; Object.assign(d.style, { fontSize: (w.size / W * 100) + 'cqw', color: w.color, fontWeight: w.bold ? 700 : 400 }); }
+    if (w.layer === 'bg') d.style.mixBlendMode = 'multiply';
     ov.appendChild(d);
   }
+  if (i >= 0) for (const s of pageStamps(i)) decorStamp(ov, s, box, W, H);
   const t = pnText(i);
   if (t != null) {
     const pn = S.pn, d = document.createElement('div'); d.className = 'decor'; d.textContent = t;
@@ -988,7 +1005,7 @@ function renderGrid() {
     el.className = 'thumb' + (SEL.has(p.id) ? ' sel' : ''); el.dataset.id = p.id;
     const tall = W / H < 0.75;
     el.innerHTML = `<div class="tbox"><div class="tpage" style="aspect-ratio:${W}/${H};${tall ? 'height:100%' : 'width:100%'}"><img alt="Sayfa ${i + 1}" data-k="${esc(thumbKey(p))}"><div class="ov"></div></div></div>
-      <div class="tfoot"><span class="num">${i + 1}</span><span style="display:flex;gap:2px"><button class="tedit" title="Bu sayfayı düzenle" aria-label="Düzenle">${ic('edit')}</button><span class="drag" title="Sürükleyerek taşı" aria-label="Taşı">${ic('grip')}</span></span></div><span class="chk"></span>`;
+      <div class="tfoot"><span class="num">${i + 1}${S.labels?.length ? ` <small>${esc(labelOf(i))}</small>` : ''}${p.ocr && OCRD.has(p.ocr) ? ' <small>OCR</small>' : ''}</span><span style="display:flex;gap:2px"><button class="tedit" title="Bu sayfayı düzenle" aria-label="Düzenle">${ic('edit')}</button><span class="drag" title="Sürükleyerek taşı" aria-label="Taşı">${ic('grip')}</span></span></div><span class="chk"></span>`;
     g.appendChild(el);
     renderOverlay(el.querySelector('.ov'), p, false);
     const k = thumbKey(p); if (THUMBS.has(k)) el.querySelector('img').src = THUMBS.get(k); else thumbIO.observe(el);
@@ -1031,7 +1048,7 @@ function renderEdit() {
       pageIO.observe(el);
     } else old.delete(p.id);
     el.style.width = pageCssW(p, mw) + 'px'; el.style.aspectRatio = W + '/' + H;
-    el.querySelector('.plabel').textContent = (i + 1) + ' / ' + S.pages.length;
+    el.querySelector('.plabel').textContent = (S.labels?.length ? labelOf(i) + ' · ' : '') + (i + 1) + ' / ' + S.pages.length + (p.ocr && OCRD.has(p.ocr) ? ' · OCR' : '');
     renderOverlay(el.querySelector('.ov'), p, true);
     frag.appendChild(el);
   });
@@ -1826,7 +1843,11 @@ $('#pvDlg').addEventListener('cancel', e => { e.preventDefault(); closePreview()
 /* ===================== Araçlar menüsü ===================== */
 const MENU = [
   ['merge', 'merge', 'PDF / resim ekle', 'Birleştir'], ['split', 'split', 'Böl / ayır', 'Aralık, tek tek'],
-  ['wm', 'wm', 'Filigran', 'Tüm sayfalara'], ['pn', 'num', 'Sayfa numarası', 'Konum, biçim'],
+  ['hf', 'hf', 'Üst / alt bilgi', 'Metin, tarih, sayfa no'], ['logo', 'logo', 'Logo', 'Tüm sayfalara resim'],
+  ['wm', 'wm', 'Filigran', 'Metin / resim, arka plan'], ['pn', 'num', 'Sayfa numarası', 'Konum, biçim'],
+  ['bates', 'bates', 'Bates numarası', 'BELGE-000001'], ['labels', 'label', 'Sayfa etiketleri', 'i, ii, iii · 1, 2, 3'],
+  ['outline', 'bmark', 'Yer imleri', 'İçindekiler'], ['ocr', 'ocr', 'Metin tanıma (OCR)', 'Taranmış PDF\'te arama'],
+  ['compress', 'zip', 'Sıkıştır', 'Dosyayı küçült'],
   ['crop', 'crop', 'Kırp', 'Kenar boşlukları'], ['size', 'size', 'Sayfa boyutu', 'A4, A5, Letter…'],
   ['form', 'form', 'Formlar', 'Doldur, adlandır, sil'], ['meta', 'infoI', 'Belge bilgileri', 'Başlık, yazar'],
   ['lock', 'lock', 'Şifre koy', 'AES-256'], ['toimg', 'image2', 'Resim olarak indir', 'PNG / JPG'],
@@ -1838,7 +1859,7 @@ $('#bMenu').addEventListener('click', () => {
 });
 const MENUACT = {
   merge: () => $('#fileIn').click(),
-  split: openSplit, wm: openWm, pn: openPn, crop: openCrop, size: openSize, form: openForm, meta: openMeta, lock: openLock, toimg: openToImg,
+  split: openSplit, wm: openWm, pn: openPn, hf: openHf, logo: openLogo, bates: openBates, labels: openLabels, outline: openOutline, ocr: openOcr, compress: openCompress, crop: openCrop, size: openSize, form: openForm, meta: openMeta, lock: openLock, toimg: openToImg,
   preview: () => preview(), about: openAbout, reset: () => { if (!S.pages.length || confirm('Tüm değişiklikler silinecek. Emin misin?')) resetAll(); }
 };
 function openAbout() {
@@ -1846,34 +1867,46 @@ function openAbout() {
     <div class="note">Bu araç tamamen tarayıcında çalışır; dosyaların hiçbir sunucuya gönderilmez.</div>
     <div class="fld"><span>Lisans</span><div>Bu sayfa <b>GNU AGPL-3.0-or-later</b> lisanslıdır; kaynak kodu sayfanın kendisidir (tarayıcıda "Sayfa kaynağını görüntüle"). Değiştirip yayımlarsan kaynağını da aynı lisansla paylaşmalısın.</div></div>
     <div class="fld"><span>Kullanılan açık kaynak bileşenler</span><div style="font-size:14px;line-height:1.7">
-      PDF.js — Apache-2.0 (Mozilla)<br>@cantoo/pdf-lib — MIT<br>@cantoo/fontkit — MIT<br>fflate — MIT<br>MuPDF.js — AGPL-3.0 (Artifex Software) · yalnız eski metin/resim silinirken yüklenir<br>Noto Sans / Serif / Mono — SIL Open Font License 1.1</div></div>`,
+      PDF.js — Apache-2.0 (Mozilla)<br>@cantoo/pdf-lib — MIT<br>@cantoo/fontkit — MIT<br>fflate — MIT<br>MuPDF.js — AGPL-3.0 (Artifex Software) · yalnız eski metin/resim silinirken ve sıkıştırırken yüklenir<br>Tesseract.js ve tesseract.js-core — Apache-2.0 · yalnız OCR kullanılırken yüklenir<br>Tesseract dil verileri (@tesseract.js-data) — MIT / Apache-2.0<br>Noto Sans / Serif / Mono — SIL Open Font License 1.1</div></div>`,
     [{ t: 'Tamam', pri: 1 }]);
 }
 function resetAll() {
   for (const s of SRC.values()) s.task?.destroy(); SRC.clear(); INFO.clear(); ASSETS.clear();
   for (const u of THUMBS.values()) URL.revokeObjectURL(u); THUMBS.clear(); DET.clear(); BMP = { key: '', c: null };
-  Object.assign(S, { pages: [], wm: null, pn: null, resize: null, meta: { title: '', author: '', subject: '', keywords: '' }, form: {}, formOps: {}, flatten: false, protect: null, fileName: '', view: 'grid', zoom: 1, tool: 'select' });
+  OCRD.clear(); Object.assign(S, { pages: [], wm: null, pn: null, hf: null, logo: null, bates: null, labels: null, outline: null, resize: null, meta: { title: '', author: '', subject: '', keywords: '' }, form: {}, formOps: {}, flatten: false, protect: null, fileName: '', view: 'grid', zoom: 1, tool: 'select' });
   SEL.clear(); SELA = null; HIST = []; HI = -1; commit(); dirty = false; refresh();
 }
 
 function openWm() {
-  const w = S.wm || { text: 'GİZLİ', size: 72, op: 0.18, color: '#dc2626', angle: 45, bold: true };
-  const had = !!S.wm; S.wm = { ...w }; preview2();
+  const w0 = S.wm, had = !!w0;
+  const w = { text: 'GİZLİ', size: 72, op: 0.18, color: '#dc2626', angle: 45, bold: true, kind: 'text', asset: null, scale: 50, layer: 'fg', scope: { mode: 'all', ranges: '', skipFirst: false }, ...(w0 ? clone(w0) : {}) };
+  S.wm = clone(w); preview2();
   openDlg('Filigran', `
-    <label class="fld"><span>Metin</span><input type="text" id="wT" value="${esc(w.text)}"></label>
-    <div class="row2"><label class="fld"><span>Boyut: <b id="wSv">${w.size}</b> pt</span><input type="range" id="wS" min="12" max="200" value="${w.size}"></label>
-    <label class="fld"><span>Opaklık: <b id="wOv">${Math.round(w.op * 100)}</b>%</span><input type="range" id="wO" min="0.05" max="1" step="0.05" value="${w.op}"></label></div>
-    <div class="row2"><label class="fld"><span>Açı: <b id="wAv">${w.angle}</b>°</span><input type="range" id="wA" min="-90" max="90" step="5" value="${w.angle}"></label>
-    <label class="fld"><span>Renk</span><input type="color" id="wC" value="${w.color}" style="width:100%;height:42px"></label></div>
-    <label class="ck"><input type="checkbox" id="wB" ${w.bold ? 'checked' : ''}> Kalın</label>
-    <div class="note">Önizleme sayfalarda canlı görünür. Tüm sayfalara uygulanır.</div>`,
+    <div class="row2"><label class="fld"><span>Tür</span><select id="wK"><option value="text" ${w.kind !== 'img' ? 'selected' : ''}>Metin</option><option value="img" ${w.kind === 'img' ? 'selected' : ''}>Resim</option></select></label>
+    <label class="fld"><span>Katman</span><select id="wL"><option value="fg" ${w.layer !== 'bg' ? 'selected' : ''}>Ön planda (yazının üstünde)</option><option value="bg" ${w.layer === 'bg' ? 'selected' : ''}>Arka planda (yazının altında)</option></select></label></div>
+    <div id="wTx" class="${w.kind === 'img' ? 'hidden' : ''}" style="display:grid;gap:12px">
+      <label class="fld"><span>Metin</span><input type="text" id="wT" value="${esc(w.text)}"></label>
+      <div class="row2"><label class="fld"><span>Boyut: <b id="wSv">${w.size}</b> pt</span><input type="range" id="wS" min="12" max="200" value="${w.size}"></label>
+      <label class="fld"><span>Renk</span><input type="color" id="wC" value="${w.color}" style="width:100%;height:42px"></label></div>
+      <label class="ck"><input type="checkbox" id="wB" ${w.bold ? 'checked' : ''}> Kalın</label></div>
+    <div id="wIm" class="${w.kind === 'img' ? '' : 'hidden'}" style="display:grid;gap:12px">
+      <div class="frow"><div class="fld"><span>Resim</span><img id="wImg" src="${ASSETS.get(w.asset)?.url || ''}" alt="" style="max-height:56px;max-width:160px;object-fit:contain"></div><button class="chip" id="wPick">${ic('img')} Resim seç</button></div>
+      <label class="fld"><span>Genişlik: sayfanın <b id="wGv">${w.scale}</b>%'i</span><input type="range" id="wG" min="5" max="100" step="1" value="${w.scale}"></label></div>
+    <div class="row2"><label class="fld"><span>Opaklık: <b id="wOv">${Math.round(w.op * 100)}</b>%</span><input type="range" id="wO" min="0.05" max="1" step="0.05" value="${w.op}"></label>
+    <label class="fld"><span>Açı: <b id="wAv">${w.angle}</b>°</span><input type="range" id="wA" min="-90" max="90" step="5" value="${w.angle}"></label></div>
+    ${scopeHtml(w.scope, 'İlk sayfada gösterme (kapak)')}
+    <div class="note">Önizleme sayfalarda canlı görünür. Arka plan seçeneği taranmış (tamamı resim olan) sayfalarda görünmez, çünkü sayfa resmi filigranın üstünü kapatır; orada ön planı yarı saydam kullan.</div>`,
     [...(had ? [{ t: 'Kaldır', danger: 1, f: () => { S.wm = null; commit(); refresh(); } }] : []),
-    { t: 'Vazgeç', f: () => { S.wm = had ? w : null; refresh(); } }, { t: 'Uygula', pri: 1, f: () => { if (!S.wm.text.trim()) S.wm = null; commit(); refresh(); } }],
-    { onCancel: () => { S.wm = had ? w : null; refresh(); } });
-  $('#dlgB').addEventListener('input', () => {
-    S.wm = { text: $('#wT').value, size: +$('#wS').value, op: +$('#wO').value, angle: +$('#wA').value, color: $('#wC').value, bold: $('#wB').checked };
-    $('#wSv').textContent = S.wm.size; $('#wOv').textContent = Math.round(S.wm.op * 100); $('#wAv').textContent = S.wm.angle; preview2();
-  });
+    { t: 'Vazgeç', f: () => { S.wm = w0; refresh(); } }, { t: 'Uygula', pri: 1, f: () => { if (S.wm.kind === 'img' ? !ASSETS.get(S.wm.asset) : !S.wm.text.trim()) S.wm = null; commit(); refresh(); } }],
+    { onCancel: () => { S.wm = w0; refresh(); } });
+  const read = () => {
+    const kind = $('#wK').value; $('#wTx').classList.toggle('hidden', kind === 'img'); $('#wIm').classList.toggle('hidden', kind !== 'img');
+    S.wm = { kind, text: $('#wT').value, size: +$('#wS').value, op: +$('#wO').value, angle: +$('#wA').value, color: $('#wC').value, bold: $('#wB').checked, asset: S.wm.asset, scale: +$('#wG').value, layer: $('#wL').value, scope: readScope() };
+    $('#wSv').textContent = S.wm.size; $('#wOv').textContent = Math.round(S.wm.op * 100); $('#wAv').textContent = S.wm.angle; $('#wGv').textContent = S.wm.scale; preview2();
+  };
+  const pick = async () => { const id = await pickImage(); if (!id) return; S.wm.asset = id; $('#wImg').src = ASSETS.get(id).url; read(); };
+  $('#dlgB').addEventListener('input', read); $('#dlgB').addEventListener('change', e => { read(); if (e.target.id === 'wK' && e.target.value === 'img' && !ASSETS.get(S.wm.asset)) pick(); });
+  $('#wPick').addEventListener('click', e => { e.preventDefault(); pick(); });
 }
 function preview2() { $$('.pv .ov, .tpage .ov').forEach(ov => { const id = ov.closest('[data-id]').dataset.id; const p = pageById(id); if (p) renderOverlay(ov, p, !!ov.closest('.pv')); }); }
 function openPn() {
@@ -1893,6 +1926,566 @@ function openPn() {
     { t: 'Vazgeç', f: () => { S.pn = had ? n : null; refresh(); } }, { t: 'Uygula', pri: 1, f: () => { commit(); refresh(); } }],
     { onCancel: () => { S.pn = had ? n : null; refresh(); } });
   $('#dlgB').addEventListener('input', () => { S.pn = { fmt: $('#nF').value, pos: $('#nP').value, size: clamp(+$('#nS').value || 11, 4, 72), start: +$('#nN').value || 0, skipFirst: $('#nK').checked, margin: clamp(+$('#nM').value || 24, 0, 300), color: $('#nC').value }; preview2(); });
+}
+/* ===================== Sayfa damgaları: üst/alt bilgi, logo, Bates, filigran kapsamı ===================== */
+const POS6 = { tl: 'Üst sol', tc: 'Üst orta', tr: 'Üst sağ', bl: 'Alt sol', bc: 'Alt orta', br: 'Alt sağ' };
+const POS9 = { tl: 'Üst sol', tc: 'Üst orta', tr: 'Üst sağ', ml: 'Orta sol', mc: 'Orta', mr: 'Orta sağ', bl: 'Alt sol', bc: 'Alt orta', br: 'Alt sağ' };
+const VARS = [['{n}', 'Sayfa no'], ['{t}', 'Toplam sayfa'], ['{etiket}', 'Sayfa etiketi'], ['{tarih}', 'Bugünün tarihi'], ['{saat}', 'Saat'], ['{dosya}', 'Dosya adı'], ['{baslik}', 'Belge başlığı'], ['{yazar}', 'Yazar'], ['{bates}', 'Bates no']];
+const _rc = new Map();
+// Sayfa kapsamı: { mode: all|odd|even|custom, ranges, skipFirst }
+function scopeHas(sc, i, N) {
+  if (!sc) return true; const n = i + 1;
+  if (sc.skipFirst && i === 0) return false;
+  if (sc.mode === 'odd') return n % 2 === 1;
+  if (sc.mode === 'even') return n % 2 === 0;
+  if (sc.mode === 'custom') {
+    const k = sc.ranges + '|' + N; let r = _rc.get(k);
+    if (r === undefined) { try { r = parseRanges(sc.ranges, N); } catch { r = null; } _rc.set(k, r); }
+    return !!r && r.some(([a, b]) => n >= a && n <= b);
+  }
+  return true;
+}
+function scopeHtml(sc, skipLabel = 'İlk sayfada gösterme (kapak)') {
+  sc ||= { mode: 'all', ranges: '', skipFirst: false };
+  return `<div class="row2"><label class="fld"><span>Uygulanacak sayfalar</span><select id="scM">${[['all', 'Tüm sayfalar'], ['odd', 'Tek sayfalar (1, 3, 5…)'], ['even', 'Çift sayfalar (2, 4, 6…)'], ['custom', 'Özel aralık']].map(([k, v]) => `<option value="${k}" ${k === sc.mode ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <label class="fld${sc.mode === 'custom' ? '' : ' hidden'}" id="scRw"><span>Aralık (ör. 2-5, 8)</span><input type="text" id="scR" value="${esc(sc.ranges)}" placeholder="2-${S.pages.length}"></label></div>
+    <label class="ck"><input type="checkbox" id="scF" ${sc.skipFirst ? 'checked' : ''}> ${skipLabel}</label>`;
+}
+function readScope() { const m = $('#scM').value; $('#scRw').classList.toggle('hidden', m !== 'custom'); return { mode: m, ranges: $('#scR').value, skipFirst: $('#scF').checked }; }
+const mmv = pt => Math.round(pt / MM * 10) / 10;
+
+/* Sayfa etiketleri (i, ii, iii / A-1 …) */
+function roman(n) {
+  if (n <= 0 || n >= 4000) return String(n); let s = '';
+  for (const [v, c] of [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]) while (n >= v) { s += c; n -= v; }
+  return s;
+}
+const alpha = n => n <= 0 ? '' : String.fromCharCode(97 + (n - 1) % 26).repeat(Math.floor((n - 1) / 26) + 1);
+const LSTYLE = { D: '1, 2, 3', r: 'i, ii, iii', R: 'I, II, III', a: 'a, b, c', A: 'A, B, C', '': 'Yalnız ön ek (numarasız)' };
+function labelOf(i) {
+  const L = S.labels; if (!L || !L.length) return String(i + 1);
+  let r = null; for (const x of L) if (x.from - 1 <= i && (!r || x.from >= r.from)) r = x;
+  if (!r) return String(i + 1);
+  const k = (r.start || 1) + i - (r.from - 1);
+  const num = r.style === 'D' ? String(k) : r.style === 'r' ? roman(k) : r.style === 'R' ? roman(k).toUpperCase() : r.style === 'a' ? alpha(k) : r.style === 'A' ? alpha(k).toUpperCase() : '';
+  return (r.prefix || '') + num;
+}
+function batesText(i) { const b = S.bates; if (!b) return ''; return (b.prefix || '') + String((b.start || 0) + i).padStart(b.digits || 1, '0') + (b.suffix || ''); }
+const pad2 = n => String(n).padStart(2, '0');
+function stampText(tpl, i) {
+  const N = S.pages.length, h = S.hf, d = new Date(), sk = h?.scope?.skipFirst ? 1 : 0, st = h?.start ?? 1;
+  return String(tpl || '').replace(/\{(n|t|etiket|tarih|saat|dosya|baslik|yazar|bates)\}/g, (_, k) => String({
+    n: st + i - sk, t: st + N - 1 - sk, etiket: labelOf(i), tarih: pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear(),
+    saat: pad2(d.getHours()) + ':' + pad2(d.getMinutes()), dosya: S.fileName || '', baslik: S.meta.title || '', yazar: S.meta.author || '', bates: batesText(i)
+  }[k]));
+}
+// Bir sayfaya düşen damgalar (önizleme ve PDF aynı listeyi kullanır)
+function pageStamps(i) {
+  const N = S.pages.length, out = [], even = (i + 1) % 2 === 0;
+  const h = S.hf;
+  if (h && scopeHas(h.scope, i, N)) {
+    for (const [pos, tpl] of Object.entries(h.slots)) {
+      if (!tpl || !tpl.trim()) continue; const text = stampText(tpl, i); if (!text.trim()) continue;
+      const ps = h.mirror && even ? pos[0] + ({ l: 'r', r: 'l', c: 'c' })[pos[1]] : pos;
+      out.push({ k: 'text', text, pos: ps, size: h.size, color: h.color, op: h.op, fam: h.fam, bold: h.bold, mx: h.mx, my: h.my, layer: 'fg' });
+    }
+    if (h.line) for (const row of ['t', 'b']) if (['l', 'c', 'r'].some(c => h.slots[row + c]?.trim())) out.push({ k: 'rule', row, size: h.size, color: h.color, op: h.op, mx: h.mx, my: h.my, layer: 'fg' });
+  }
+  const g = S.logo, as = g && ASSETS.get(g.asset);
+  if (as && scopeHas(g.scope, i, N)) out.push({ k: 'img', asset: g.asset, pos: g.pos, w: g.w, h: g.w * as.h / as.w, op: g.op, mx: g.mx, my: g.my, layer: g.layer });
+  const b = S.bates;
+  if (b && scopeHas(b.scope, i, N)) out.push({ k: 'text', text: batesText(i), pos: b.pos, size: b.size, color: b.color, op: 1, fam: 'sans', bold: !!b.bold, mx: b.mx, my: b.my, layer: 'fg' });
+  return out;
+}
+// Damganın sol üst köşesi (ekran koordinatı, pt)
+function stampXY(s, box, w, h) {
+  const v = s.pos[0], c = s.pos[1];
+  const x = c === 'l' ? box.l + s.mx : c === 'r' ? box.r - s.mx - w : (box.l + box.r) / 2 - w / 2;
+  const y = v === 't' ? box.t + s.my : v === 'b' ? box.b - s.my - h : (box.t + box.b) / 2 - h / 2;
+  return [x, y];
+}
+const ruleY = (s, box) => { const th = (MET.asc + MET.desc) * s.size + s.size * 0.35; return s.row === 't' ? box.t + s.my + th : box.b - s.my - th; };
+function decorStamp(ov, s, box, W, H) {
+  const d = document.createElement('div'); d.className = 'decor';
+  if (s.k === 'text') {
+    const fs = s.size, [, y] = stampXY(s, box, 0, (MET.asc + MET.desc) * fs); d.textContent = s.text;
+    Object.assign(d.style, { top: pct((y - (1 - (MET.asc + MET.desc)) / 2 * fs) / H), fontSize: (fs / W * 100) + 'cqw', color: s.color, opacity: s.op ?? 1, fontWeight: s.bold ? 700 : 400, fontFamily: FAMCSS[s.fam] || FAMCSS.sans });
+    const c = s.pos[1];
+    if (c === 'c') Object.assign(d.style, { left: pct((box.l + box.r) / 2 / W), transform: 'translateX(-50%)' });
+    else if (c === 'r') d.style.right = pct((W - box.r + s.mx) / W); else d.style.left = pct((box.l + s.mx) / W);
+  } else if (s.k === 'rule') {
+    Object.assign(d.style, { left: pct((box.l + s.mx) / W), width: pct((box.r - box.l - 2 * s.mx) / W), top: pct(ruleY(s, box) / H), height: '0', borderTop: '1px solid ' + s.color, opacity: s.op ?? 1 });
+  } else {
+    const [x, y] = stampXY(s, box, s.w, s.h);
+    Object.assign(d.style, { left: pct(x / W), top: pct(y / H), width: pct(s.w / W), height: pct(s.h / H), opacity: s.op ?? 1 });
+    if (s.layer === 'bg') d.style.mixBlendMode = 'multiply';
+    const im = document.createElement('img'); im.src = ASSETS.get(s.asset)?.url || ''; im.alt = ''; im.style.cssText = 'width:100%;height:100%;display:block'; d.appendChild(im);
+  }
+  ov.appendChild(d);
+}
+async function embedAsset(doc, imgs, id) {
+  let im = imgs.get(id); if (im) return im; const as = ASSETS.get(id); if (!as) return null;
+  const b = new Uint8Array(await (await fetch(as.url)).arrayBuffer());
+  im = as.type === 'png' ? await doc.embedPng(b) : await doc.embedJpg(b); imgs.set(id, im); return im;
+}
+// İçeriğin altına çiz: çizimler yeni bir içerik akışına yazılır, akış sayfanın en başına taşınır
+async function underlay(page, fn) {
+  page.node.normalize(); page.contentStream = undefined; page.contentStreamRef = undefined;
+  try { await fn(); }
+  finally {
+    const ref = page.contentStreamRef;
+    if (ref) { const C = page.node.Contents(); const k = C?.indexOf(ref); if (k != null && k > 0) { C.remove(k); C.insert(0, ref); } }
+    page.contentStream = undefined; page.contentStreamRef = undefined;
+  }
+}
+async function drawStamps(doc, L, page, c, i) {
+  const { degrees, rgb } = L; const { view, R, box } = c; const col = h => rgb(...hex2rgb(h)); const N = S.pages.length;
+  const fg = [], bg = [];
+  const w = S.wm;
+  if (w && scopeHas(w.scope, i, N) && (w.kind === 'img' ? ASSETS.get(w.asset) : (w.text || '').trim())) (w.layer === 'bg' ? bg : fg).push(async () => {
+    const th = w.angle * Math.PI / 180, cx = (box.l + box.r) / 2, cy = (box.t + box.b) / 2;
+    if (w.kind === 'img') {
+      const im = await embedAsset(doc, c.imgs, w.asset), as = ASSETS.get(w.asset); if (!im) return;
+      const iw = (box.r - box.l) * (w.scale || 50) / 100, ih = iw * as.h / as.w;
+      const sx = cx - iw / 2 * Math.cos(th) + ih / 2 * Math.sin(th), sy = cy + iw / 2 * Math.sin(th) + ih / 2 * Math.cos(th);
+      const [x, y] = d2u(view, R, sx, sy); page.drawImage(im, { x, y, width: iw, height: ih, rotate: degrees(R + w.angle), opacity: w.op });
+    } else {
+      const font = await c.font(w.bold), fs = w.size, tw = font.widthOfTextAtSize(w.text, fs), off = (MET.asc - MET.desc) / 2 * fs;
+      const sx = cx - tw / 2 * Math.cos(th) + off * Math.sin(th), sy = cy + tw / 2 * Math.sin(th) + off * Math.cos(th);
+      const [x, y] = d2u(view, R, sx, sy); page.drawText(w.text, { x, y, size: fs, font, color: col(w.color), opacity: w.op, rotate: degrees(R + w.angle) });
+    }
+  });
+  // Sayfa numarası (tüm belgedeki sıraya göre)
+  const t = pnText(i);
+  if (t != null) fg.push(async () => {
+    const pn = S.pn, font = await c.font(false), tw = font.widthOfTextAtSize(t, pn.size), m = pn.margin;
+    const by = pn.pos[0] === 'b' ? box.b - m : box.t + m + pn.size * 0.75;
+    const bx = pn.pos[1] === 'c' ? (box.l + box.r) / 2 - tw / 2 : pn.pos[1] === 'r' ? box.r - m - tw : box.l + m;
+    const [x, y] = d2u(view, R, bx, by); page.drawText(t, { x, y, size: pn.size, font, color: col(pn.color), rotate: degrees(R) });
+  });
+  for (const s of pageStamps(i)) (s.layer === 'bg' ? bg : fg).push(async () => {
+    if (s.k === 'text') {
+      const font = await c.fontF(s.fam || 'sans', !!s.bold, false), fs = s.size, tw = font.widthOfTextAtSize(s.text, fs);
+      const [x0, y0] = stampXY(s, box, tw, (MET.asc + MET.desc) * fs), [x, y] = d2u(view, R, x0, y0 + MET.asc * fs);
+      page.drawText(s.text, { x, y, size: fs, font, color: col(s.color), opacity: s.op ?? 1, rotate: degrees(R) });
+    } else if (s.k === 'rule') {
+      const y = ruleY(s, box), [ax, ay] = d2u(view, R, box.l + s.mx, y), [bx, by] = d2u(view, R, box.r - s.mx, y);
+      page.drawLine({ start: { x: ax, y: ay }, end: { x: bx, y: by }, thickness: 0.6, color: col(s.color), opacity: s.op ?? 1 });
+    } else {
+      const im = await embedAsset(doc, c.imgs, s.asset); if (!im) return;
+      const [x0, y0] = stampXY(s, box, s.w, s.h), [x, y] = d2u(view, R, x0, y0 + s.h);
+      page.drawImage(im, { x, y, width: s.w, height: s.h, rotate: degrees(R), opacity: s.op ?? 1 });
+    }
+  });
+  if (bg.length) await underlay(page, async () => { for (const f of bg) await f(); });
+  for (const f of fg) await f();
+}
+// Bir resim dosyası seçtirip varlık olarak kaydeder
+function pickImage() {
+  return new Promise(res => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = async () => { const f = inp.files[0]; if (!f) return res(null); try { busy('Resim hazırlanıyor…'); res(await addAsset(f)); } catch (e) { fail(e); res(null); } finally { busy(false); } };
+    inp.click();
+  });
+}
+
+/* Üst bilgi / alt bilgi */
+function openHf() {
+  const h0 = S.hf, had = !!h0;
+  const h = h0 ? clone(h0) : { slots: { tl: '', tc: '', tr: '', bl: '', bc: S.pn ? '' : '{n} / {t}', br: '' }, size: 10, color: '#374151', op: 1, fam: 'sans', bold: false, mx: 15 * MM, my: 10 * MM, start: 1, mirror: false, line: false, scope: { mode: 'all', ranges: '', skipFirst: false } };
+  S.hf = clone(h); preview2();
+  const slot = k => `<label class="fld"><span>${POS6[k]}</span><input type="text" class="hfS" data-k="${k}" value="${esc(h.slots[k])}"></label>`;
+  openDlg('Üst bilgi / alt bilgi', `
+    <div class="note">Kutulara metin yaz. Değişken eklemek için önce bir kutuya dokun, sonra aşağıdaki düğmelerden birine bas.</div>
+    <div class="row3">${['tl', 'tc', 'tr'].map(slot).join('')}</div>
+    <div class="row3">${['bl', 'bc', 'br'].map(slot).join('')}</div>
+    <div class="chips" id="hfV">${VARS.map(([v, t]) => `<button class="chip" data-v="${v}" title="${t}">${v}</button>`).join('')}</div>
+    <div class="note" style="font-size:12px">${VARS.map(([v, t]) => `<b>${v}</b> ${t}`).join(' · ')}</div>
+    <div class="row3"><label class="fld"><span>Yazı tipi</span><select id="hfF">${Object.entries({ sans: 'Sans', serif: 'Serif', mono: 'Mono' }).map(([k, v]) => `<option value="${k}" ${k === h.fam ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <label class="fld"><span>Boyut (pt)</span><input type="number" id="hfZ" min="5" max="48" value="${h.size}"></label>
+    <label class="fld"><span>Renk</span><input type="color" id="hfC" value="${h.color}" style="width:100%;height:42px"></label></div>
+    <div class="row3"><label class="fld"><span>Yan boşluk (mm)</span><input type="number" id="hfX" min="0" max="100" step="0.5" value="${mmv(h.mx)}"></label>
+    <label class="fld"><span>Üst/alt boşluk (mm)</span><input type="number" id="hfY" min="0" max="100" step="0.5" value="${mmv(h.my)}"></label>
+    <label class="fld"><span>{n} başlangıcı</span><input type="number" id="hfN" min="0" value="${h.start}"></label></div>
+    <label class="fld"><span>Opaklık: <b id="hfOv">${Math.round(h.op * 100)}</b>%</span><input type="range" id="hfO" min="0.1" max="1" step="0.05" value="${h.op}"></label>
+    <label class="ck"><input type="checkbox" id="hfB" ${h.bold ? 'checked' : ''}> Kalın</label>
+    <label class="ck"><input type="checkbox" id="hfL" ${h.line ? 'checked' : ''}> Ayırıcı çizgi (üst bilginin altına, alt bilginin üstüne)</label>
+    <label class="ck"><input type="checkbox" id="hfM" ${h.mirror ? 'checked' : ''}> Çift sayfalarda sol ve sağı yer değiştir (kitap düzeni)</label>
+    ${scopeHtml(h.scope, 'İlk sayfada gösterme (kapak); numaralama 2. sayfadan başlar')}`,
+    [...(had ? [{ t: 'Kaldır', danger: 1, f: () => { S.hf = null; commit(); refresh(); } }] : []),
+    { t: 'Vazgeç', f: () => { S.hf = h0; refresh(); } }, { t: 'Uygula', pri: 1, f: () => { if (!Object.values(S.hf.slots).some(v => v.trim())) S.hf = null; commit(); refresh(); } }],
+    { onCancel: () => { S.hf = h0; refresh(); } });
+  let last = $('#dlgB .hfS[data-k="bc"]');
+  const read = () => {
+    const slots = {}; $$('#dlgB .hfS').forEach(el => slots[el.dataset.k] = el.value);
+    S.hf = { slots, size: clamp(+$('#hfZ').value || 10, 4, 72), color: $('#hfC').value, op: +$('#hfO').value, fam: $('#hfF').value, bold: $('#hfB').checked, mx: Math.max(0, +$('#hfX').value || 0) * MM, my: Math.max(0, +$('#hfY').value || 0) * MM, start: +$('#hfN').value || 0, mirror: $('#hfM').checked, line: $('#hfL').checked, scope: readScope() };
+    $('#hfOv').textContent = Math.round(S.hf.op * 100); preview2();
+  };
+  $('#dlgB').addEventListener('focusin', e => { if (e.target.classList.contains('hfS')) last = e.target; });
+  $('#dlgB').addEventListener('input', read); $('#dlgB').addEventListener('change', read);
+  $('#hfV').addEventListener('click', e => {
+    const b = e.target.closest('[data-v]'); if (!b || !last) return; e.preventDefault();
+    const s = last.selectionStart ?? last.value.length, en = last.selectionEnd ?? s; last.value = last.value.slice(0, s) + b.dataset.v + last.value.slice(en);
+    last.focus(); last.setSelectionRange(s + b.dataset.v.length, s + b.dataset.v.length); read();
+  });
+}
+
+/* Logo (tüm sayfalara resim) */
+async function openLogo() {
+  const g0 = S.logo, had = !!g0;
+  let g = g0 ? clone(g0) : null;
+  if (!g) { const id = await pickImage(); if (!id) return; g = { asset: id, pos: 'tr', w: 30 * MM, op: 1, mx: 12 * MM, my: 10 * MM, layer: 'fg', scope: { mode: 'all', ranges: '', skipFirst: false } }; }
+  S.logo = clone(g); preview2();
+  openDlg('Logo', `
+    <div class="frow"><div class="fld"><span>Resim</span><img id="lgI" src="${ASSETS.get(g.asset)?.url || ''}" alt="" style="max-height:56px;max-width:160px;object-fit:contain;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/12px 12px;border-radius:6px"></div><button class="chip" id="lgP">${ic('img')} Başka resim</button></div>
+    <div class="row2"><label class="fld"><span>Konum</span><select id="lgPos">${Object.entries(POS9).map(([k, v]) => `<option value="${k}" ${k === g.pos ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <label class="fld"><span>Genişlik (mm)</span><input type="number" id="lgW" min="3" max="400" step="1" value="${mmv(g.w)}"></label></div>
+    <div class="row2"><label class="fld"><span>Yan boşluk (mm)</span><input type="number" id="lgX" min="0" max="200" step="0.5" value="${mmv(g.mx)}"></label>
+    <label class="fld"><span>Üst/alt boşluk (mm)</span><input type="number" id="lgY" min="0" max="200" step="0.5" value="${mmv(g.my)}"></label></div>
+    <label class="fld"><span>Opaklık: <b id="lgOv">${Math.round(g.op * 100)}</b>%</span><input type="range" id="lgO" min="0.05" max="1" step="0.05" value="${g.op}"></label>
+    <label class="fld"><span>Katman</span><select id="lgL"><option value="fg" ${g.layer !== 'bg' ? 'selected' : ''}>Ön planda (yazının üstünde)</option><option value="bg" ${g.layer === 'bg' ? 'selected' : ''}>Arka planda (yazının altında)</option></select></label>
+    ${scopeHtml(g.scope, 'İlk sayfada gösterme (kapak)')}
+    <div class="note">Şeffaf arka planlı PNG en iyi sonucu verir. Arka plan seçeneği taranmış (tamamı resim olan) sayfalarda görünmez, çünkü sayfa resmi logonun üstünü kapatır.</div>`,
+    [...(had ? [{ t: 'Kaldır', danger: 1, f: () => { S.logo = null; commit(); refresh(); } }] : []),
+    { t: 'Vazgeç', f: () => { S.logo = g0; refresh(); } }, { t: 'Uygula', pri: 1, f: () => { commit(); refresh(); } }],
+    { onCancel: () => { S.logo = g0; refresh(); } });
+  const read = () => {
+    S.logo = { asset: S.logo.asset, pos: $('#lgPos').value, w: clamp(+$('#lgW').value || 30, 1, 1000) * MM, op: +$('#lgO').value, mx: Math.max(0, +$('#lgX').value || 0) * MM, my: Math.max(0, +$('#lgY').value || 0) * MM, layer: $('#lgL').value, scope: readScope() };
+    $('#lgOv').textContent = Math.round(S.logo.op * 100); preview2();
+  };
+  $('#dlgB').addEventListener('input', read); $('#dlgB').addEventListener('change', read);
+  $('#lgP').addEventListener('click', async e => { e.preventDefault(); const id = await pickImage(); if (!id) return; S.logo.asset = id; $('#lgI').src = ASSETS.get(id).url; read(); });
+}
+
+/* Bates numarası */
+function openBates() {
+  const b0 = S.bates, had = !!b0, nx = store.get('batesNext', null);
+  const b = b0 ? clone(b0) : { prefix: nx?.prefix ?? 'BELGE-', suffix: '', start: 1, digits: 6, pos: 'br', size: 9, color: '#111827', bold: false, mx: 12 * MM, my: 8 * MM, scope: { mode: 'all', ranges: '', skipFirst: false } };
+  S.bates = clone(b); preview2();
+  openDlg('Bates numarası', `
+    <div class="note">Her sayfaya sıralı, sabit uzunlukta bir numara basar (ör. BELGE-000001). Hukuk ve resmî evrakta sayfaları tek tek tanımlamak için kullanılır.</div>
+    <div class="row3"><label class="fld"><span>Ön ek</span><input type="text" id="bP" value="${esc(b.prefix)}"></label>
+    <label class="fld"><span>İlk numara</span><input type="number" id="bS" min="0" value="${b.start}"></label>
+    <label class="fld"><span>Hane sayısı</span><input type="number" id="bD" min="1" max="12" value="${b.digits}"></label></div>
+    <div class="row3"><label class="fld"><span>Son ek</span><input type="text" id="bX" value="${esc(b.suffix)}"></label>
+    <label class="fld"><span>Konum</span><select id="bPos">${Object.entries(POS6).map(([k, v]) => `<option value="${k}" ${k === b.pos ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <label class="fld"><span>Boyut (pt)</span><input type="number" id="bZ" min="5" max="36" value="${b.size}"></label></div>
+    <div class="row3"><label class="fld"><span>Yan boşluk (mm)</span><input type="number" id="bMx" min="0" max="100" step="0.5" value="${mmv(b.mx)}"></label>
+    <label class="fld"><span>Üst/alt boşluk (mm)</span><input type="number" id="bMy" min="0" max="100" step="0.5" value="${mmv(b.my)}"></label>
+    <label class="fld"><span>Renk</span><input type="color" id="bC" value="${b.color}" style="width:100%;height:42px"></label></div>
+    <label class="ck"><input type="checkbox" id="bB" ${b.bold ? 'checked' : ''}> Kalın</label>
+    ${scopeHtml(b.scope, 'İlk sayfaya basma (numara yine de sayılır)')}
+    <div class="note" id="bInfo"></div>
+    ${nx ? `<button class="chip" id="bCont">Önceki dosyadan devam et: ${esc(nx.prefix)}${esc(String(nx.next).padStart(nx.digits || 1, '0'))}</button>` : ''}`,
+    [...(had ? [{ t: 'Kaldır', danger: 1, f: () => { S.bates = null; commit(); refresh(); } }] : []),
+    { t: 'Vazgeç', f: () => { S.bates = b0; refresh(); } }, { t: 'Uygula', pri: 1, f: () => { commit(); refresh(); } }],
+    { onCancel: () => { S.bates = b0; refresh(); } });
+  const read = () => {
+    S.bates = { prefix: $('#bP').value, suffix: $('#bX').value, start: Math.max(0, Math.floor(+$('#bS').value || 0)), digits: clamp(Math.floor(+$('#bD').value || 6), 1, 12), pos: $('#bPos').value, size: clamp(+$('#bZ').value || 9, 4, 72), color: $('#bC').value, bold: $('#bB').checked, mx: Math.max(0, +$('#bMx').value || 0) * MM, my: Math.max(0, +$('#bMy').value || 0) * MM, scope: readScope() };
+    $('#bInfo').textContent = `Bu belge: ${batesText(0)} – ${batesText(S.pages.length - 1)}. İndirdikten sonra bir sonraki dosya ${S.bates.prefix}${String(S.bates.start + S.pages.length).padStart(S.bates.digits, '0')} ile devam edebilir.`;
+    preview2();
+  };
+  $('#dlgB').addEventListener('input', read); $('#dlgB').addEventListener('change', read); read();
+  $('#bCont')?.addEventListener('click', e => { e.preventDefault(); $('#bP').value = nx.prefix; $('#bS').value = nx.next; $('#bD').value = nx.digits || 6; $('#bX').value = nx.suffix || ''; read(); });
+}
+function rememberBates() { const b = S.bates; if (b) store.set('batesNext', { prefix: b.prefix, suffix: b.suffix, digits: b.digits, next: b.start + S.pages.length }); }
+
+/* Sayfa etiketleri */
+function openLabels() {
+  const N = S.pages.length;
+  let rows = clone(S.labels?.length ? S.labels : [{ from: 1, style: 'D', prefix: '', start: 1 }]);
+  rows.sort((a, b) => a.from - b.from); rows[0].from = 1;
+  openDlg('Sayfa etiketleri', `
+    <div class="note">PDF okuyucunun sayfa kutusunda görünen numaraları belirler. Örneğin kapak ve önsöz i, ii, iii; ana metin 1, 2, 3; ekler A-1, A-2. Sayfaya bir şey basmaz; basmak için üst/alt bilgiye <b>{etiket}</b> yaz.</div>
+    <div id="lbL"></div>
+    <button class="chip" id="lbAdd">${ic('plus')} Yeni bölüm</button>
+    <div class="note" id="lbPrev"></div>`,
+    [...(S.labels?.length ? [{ t: 'Etiketleri kaldır', danger: 1, f: () => { S.labels = []; commit(); refresh(); toast('Sayfa etiketleri kaldırılacak'); } }] : []),
+    { t: 'Vazgeç' }, { t: 'Kaydet', pri: 1, f: () => {
+      const seen = new Set(); S.labels = rows.filter(r => { const ok = r.from >= 1 && r.from <= N && !seen.has(r.from); seen.add(r.from); return ok; }).sort((a, b) => a.from - b.from);
+      commit(); refresh(); toast('Sayfa etiketleri kaydedildi');
+    } }]);
+  const draw = () => {
+    $('#lbL').innerHTML = rows.map((r, k) => `<div class="frow lbrow" data-k="${k}">
+      <label class="fld" style="max-width:90px"><span>Başlangıç sf.</span><input type="number" data-f="from" min="1" max="${N}" value="${r.from}" ${k === 0 ? 'disabled' : ''}></label>
+      <label class="fld"><span>Biçim</span><select data-f="style">${Object.entries(LSTYLE).map(([s, t]) => `<option value="${s}" ${s === r.style ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label class="fld" style="max-width:90px"><span>Ön ek</span><input type="text" data-f="prefix" value="${esc(r.prefix)}"></label>
+      <label class="fld" style="max-width:80px"><span>İlk no</span><input type="number" data-f="start" min="1" value="${r.start}"></label>
+      ${k ? `<button class="chip danger" data-del="${k}" aria-label="Sil">${ic('trash')}</button>` : ''}</div>`).join('');
+    prev();
+  };
+  const prev = () => {
+    const save = S.labels; S.labels = rows; const parts = [];
+    for (let i = 0; i < Math.min(N, 40); i++) parts.push(`${i + 1}→${esc(labelOf(i))}`);
+    S.labels = save; $('#lbPrev').innerHTML = '<b>Önizleme:</b> ' + parts.join(', ') + (N > 40 ? ' …' : '');
+  };
+  draw();
+  $('#dlgB').addEventListener('input', e => {
+    const el = e.target.closest('[data-f]'); if (!el) return; const r = rows[+el.closest('.lbrow').dataset.k]; const f = el.dataset.f;
+    r[f] = f === 'from' ? clamp(Math.floor(+el.value || 1), 1, N) : f === 'start' ? Math.max(1, Math.floor(+el.value || 1)) : el.value; prev();
+  });
+  $('#dlgB').addEventListener('click', e => {
+    const d = e.target.closest('[data-del]'); if (d) { e.preventDefault(); rows.splice(+d.dataset.del, 1); draw(); return; }
+    if (e.target.closest('#lbAdd')) { e.preventDefault(); const last = rows[rows.length - 1]; rows.push({ from: Math.min(N, last.from + 1), style: 'D', prefix: '', start: 1 }); draw(); }
+  });
+}
+function writeLabels(out, L) {
+  const { PDFName, PDFHexString } = L; const ctx = out.context, n = out.getPageCount();
+  if (!S.labels.length) { out.catalog.delete(PDFName.of('PageLabels')); return; }
+  const nums = [], rows = [...S.labels].filter(r => r.from >= 1 && r.from <= n).sort((a, b) => a.from - b.from);
+  if (!rows.length || rows[0].from !== 1) nums.push(0, ctx.obj({ S: PDFName.of('D') }));
+  for (const r of rows) {
+    const d = {}; if (r.style) d.S = PDFName.of(r.style); if (r.prefix) d.P = PDFHexString.fromText(r.prefix); if ((r.start || 1) !== 1) d.St = r.start;
+    nums.push(r.from - 1, ctx.obj(d));
+  }
+  out.catalog.set(PDFName.of('PageLabels'), ctx.obj({ Nums: ctx.obj(nums) }));
+}
+
+/* Yer imleri (içindekiler) */
+async function readOutlines() {
+  const res = [], srcs = [];
+  for (const p of S.pages) if (!p.blank && !srcs.includes(p.src)) srcs.push(p.src);
+  for (const sid of srcs) {
+    const s = SRC.get(sid); let ol = null; try { ol = await s.pdf.getOutline(); } catch { }
+    if (!ol) continue;
+    const walk = async (list, lvl) => {
+      for (const it of list) {
+        let idx = null;
+        try { let d = it.dest; if (typeof d === 'string') d = await s.pdf.getDestination(d); if (Array.isArray(d) && d[0] != null) idx = typeof d[0] === 'number' ? d[0] : await s.pdf.getPageIndex(d[0]); } catch { }
+        const pg = idx != null ? S.pages.find(p => p.src === sid && p.idx === idx) : null;
+        if (pg) res.push({ id: uid(), title: it.title || '', pid: pg.id, lvl: Math.min(lvl, 5) });
+        if (it.items?.length) await walk(it.items, pg ? lvl + 1 : lvl);
+      }
+    };
+    await walk(ol, 0);
+  }
+  return res;
+}
+async function openOutline() {
+  const N = S.pages.length; let rows;
+  if (S.outline) rows = clone(S.outline).filter(o => pageById(o.pid));
+  else { busy('Yer imleri okunuyor…'); try { rows = await readOutlines(); } finally { busy(false); } }
+  const cur = S.view === 'edit' ? currentPage() : null;
+  openDlg('Yer imleri', `
+    <div class="note">PDF okuyucunun kenar panelinde görünen içindekiler listesi. Başlığa dokunup değiştir, sayfa numarasını yaz, ⇥ ile alt başlık yap.</div>
+    <div id="olL" class="ollist"></div>
+    <div class="chips"><button class="chip" id="olAdd">${ic('plus')} Yer imi ekle${cur ? ` (sayfa ${S.pages.indexOf(cur) + 1})` : ''}</button>
+    <button class="chip" id="olFiles">${ic('file')} Her dosyaya bir yer imi</button>
+    <button class="chip" id="olRead">${ic('reset')} Dosyadakileri yeniden oku</button></div>`,
+    [...(S.outline ? [{ t: 'Varsayılana dön', danger: 1, f: () => { S.outline = null; commit(); toast('Dosyanın kendi yer imleri korunacak'); } }] : []),
+    { t: 'Vazgeç' }, { t: 'Kaydet', pri: 1, f: () => { S.outline = rows.filter(r => r.title.trim()); commit(); toast(S.outline.length ? S.outline.length + ' yer imi kaydedildi' : 'Yer imleri kaldırılacak'); } }]);
+  const draw = () => {
+    $('#olL').innerHTML = rows.length ? rows.map((r, k) => `<div class="olrow" data-k="${k}" style="padding-left:${r.lvl * 18}px">
+      <button class="chip" data-a="out" ${r.lvl ? '' : 'disabled'} title="Üst seviyeye al" aria-label="Üst seviyeye al">⇤</button>
+      <button class="chip" data-a="in" ${k && r.lvl <= rows[k - 1].lvl ? '' : 'disabled'} title="Alt başlık yap" aria-label="Alt başlık yap">⇥</button>
+      <input type="text" data-f="title" value="${esc(r.title)}" placeholder="Başlık">
+      <input type="number" data-f="page" min="1" max="${N}" value="${S.pages.findIndex(p => p.id === r.pid) + 1}" title="Sayfa" style="width:64px">
+      <button class="chip" data-a="up" ${k ? '' : 'disabled'} aria-label="Yukarı">↑</button><button class="chip" data-a="down" ${k < rows.length - 1 ? '' : 'disabled'} aria-label="Aşağı">↓</button>
+      <button class="chip danger" data-a="del" aria-label="Sil">${ic('trash')}</button></div>`).join('') : '<div class="note">Henüz yer imi yok.</div>';
+  };
+  const fix = () => { for (let k = 0; k < rows.length; k++) rows[k].lvl = k ? Math.min(rows[k].lvl, rows[k - 1].lvl + 1) : 0; };
+  draw();
+  $('#dlgB').addEventListener('input', e => {
+    const el = e.target.closest('[data-f]'); if (!el) return; const r = rows[+el.closest('.olrow').dataset.k];
+    if (el.dataset.f === 'title') r.title = el.value; else { const n = clamp(Math.floor(+el.value || 1), 1, N); r.pid = S.pages[n - 1].id; }
+  });
+  $('#dlgB').addEventListener('click', async e => {
+    const b = e.target.closest('[data-a],#olAdd,#olFiles,#olRead'); if (!b || b.disabled) return; e.preventDefault();
+    if (b.id === 'olAdd') { const p = cur || S.pages[0]; rows.push({ id: uid(), title: 'Sayfa ' + (S.pages.indexOf(p) + 1), pid: p.id, lvl: 0 }); draw(); $$('#olL input[data-f="title"]').pop()?.select(); return; }
+    if (b.id === 'olFiles') {
+      const seen = new Set(); for (const p of S.pages) { const key = p.blank ? null : origSid(p.src); if (!key || seen.has(key)) continue; seen.add(key); rows.push({ id: uid(), title: SRC.get(p.src).name.replace(/\.pdf$/i, ''), pid: p.id, lvl: 0 }); }
+      draw(); return;
+    }
+    if (b.id === 'olRead') { busy('Yer imleri okunuyor…'); try { rows = await readOutlines(); } finally { busy(false); } draw(); toast(rows.length ? rows.length + ' yer imi okundu' : 'Dosyada yer imi yok'); return; }
+    const k = +b.closest('.olrow').dataset.k, a = b.dataset.a;
+    if (a === 'del') rows.splice(k, 1);
+    else if (a === 'in') rows[k].lvl++;
+    else if (a === 'out') rows[k].lvl = Math.max(0, rows[k].lvl - 1);
+    else if (a === 'up') [rows[k - 1], rows[k]] = [rows[k], rows[k - 1]];
+    else if (a === 'down') [rows[k + 1], rows[k]] = [rows[k], rows[k + 1]];
+    fix(); draw();
+  });
+}
+function writeOutline(out, L, pages) {
+  const { PDFName, PDFHexString } = L; const ctx = out.context;
+  out.catalog.delete(PDFName.of('Outlines'));
+  const pos = new Map(); pages.forEach((p, k) => { const id = (p._o || p).id; if (!pos.has(id)) pos.set(id, k); });
+  const items = S.outline.filter(o => o.title.trim() && pos.has(o.pid)).map(o => ({ ...o, ref: ctx.nextRef(), kids: [] }));
+  if (!items.length) return 0;
+  const top = [], st = [];
+  for (const n of items) { while (st.length && st[st.length - 1].lvl >= n.lvl) st.pop(); (st.length ? st[st.length - 1].kids : top).push(n); st.push(n); }
+  const rootRef = ctx.nextRef(), count = list => list.reduce((s, n) => s + 1 + count(n.kids), 0);
+  const emit = (list, parent) => list.forEach((n, k) => {
+    const d = { Title: PDFHexString.fromText(n.title.trim()), Parent: parent, Dest: ctx.obj([out.getPage(pos.get(n.pid)).ref, PDFName.of('Fit')]) };
+    if (k > 0) d.Prev = list[k - 1].ref; if (k < list.length - 1) d.Next = list[k + 1].ref;
+    if (n.kids.length) { d.First = n.kids[0].ref; d.Last = n.kids[n.kids.length - 1].ref; d.Count = count(n.kids); }
+    ctx.assign(n.ref, ctx.obj(d)); emit(n.kids, n.ref);
+  });
+  emit(top, rootRef);
+  ctx.assign(rootRef, ctx.obj({ Type: PDFName.of('Outlines'), First: top[0].ref, Last: top[top.length - 1].ref, Count: count(top) }));
+  out.catalog.set(PDFName.of('Outlines'), rootRef); out.catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'));
+  return items.length;
+}
+
+/* Sıkıştırma (MuPDF): yapıyı temizler, isterse büyük resimleri küçültür */
+const CLEVELS = { off: 'Yok', clean: 'Kayıpsız: yapıyı temizle', medium: 'Orta: resimleri 2000 px\'e indir (JPEG %80)', strong: 'Güçlü: resimleri 1200 px\'e indir (JPEG %65)' };
+let COMPRESS = store.get('compress', 'off');
+async function compressPdf(bytes, level, onProg) {
+  const mu = await muPdf(); const doc = mu.Document.openDocument(bytes, 'application/pdf').asPDF();
+  let n = 0;
+  try {
+    if (level === 'medium' || level === 'strong') {
+      const maxSide = level === 'strong' ? 1200 : 2000, q = level === 'strong' ? 65 : 80;
+      const N = doc.countObjects(), masks = new Set(), imgs = [];
+      for (let i = 1; i < N; i++) {
+        let o; try { const ref = doc.newIndirect(i); if (!ref.isStream()) continue; o = ref.resolve(); } catch { continue; }
+        if (o.get('Subtype').toString() !== '/Image') continue;
+        const sm = o.get('SMask'); if (sm.isIndirect()) masks.add(sm.asIndirect());
+        imgs.push(i);
+      }
+      for (let k = 0; k < imgs.length; k++) {
+        const i = imgs[k]; if (masks.has(i)) continue; if (k % 4 === 0) { onProg?.(k / imgs.length); await nextFrame(); }
+        try {
+          const ref = doc.newIndirect(i), o = ref.resolve();
+          if (o.get('ImageMask').valueOf() === true || o.get('BitsPerComponent').valueOf() === 1) continue;
+          const f = o.get('Filter').toString(); if (/JPX|JBIG2|CCITT/.test(f)) continue;
+          const img = doc.loadImage(ref), w = img.getWidth(), h = img.getHeight(); if (w * h < 120000) continue;
+          const k2 = Math.min(1, maxSide / Math.max(w, h)); if (k2 === 1 && /DCT/.test(f)) continue;
+          let pix = img.toPixmap(); const cs = pix.getColorSpace(); const gray = !!cs?.isGray();
+          if (pix.getAlpha() || !cs || !(gray || cs.isRGB())) pix = pix.convertToColorSpace(gray ? mu.ColorSpace.DeviceGray : mu.ColorSpace.DeviceRGB, false);
+          const nw = Math.max(1, Math.round(w * k2)), nh = Math.max(1, Math.round(h * k2));
+          if (k2 < 1) pix = pix.warp([[0, 0], [w, 0], [w, h], [0, h]], nw, nh);
+          const jpg = pix.asJPEG(q, false), old = ref.readRawStream().length;
+          if (jpg.length >= old * 0.9) continue;
+          ref.writeRawStream(jpg);
+          o.put('Filter', doc.newName('DCTDecode')); o.delete('DecodeParms'); o.delete('Decode');
+          o.put('Width', nw); o.put('Height', nh); o.put('BitsPerComponent', 8); o.put('ColorSpace', doc.newName(gray ? 'DeviceGray' : 'DeviceRGB'));
+          n++;
+        } catch (e) { console.warn('Resim sıkıştırılamadı', i, e); }
+      }
+    }
+    const res = doc.saveToBuffer('garbage=deduplicate,compress,compress-fonts,compress-images,objstms').asUint8Array().slice();
+    return { bytes: res.length < bytes.length ? res : bytes, images: n };
+  } finally { try { doc.destroy(); } catch { } }
+}
+// Sıkıştırma ve şifreleme dahil son PDF baytları
+async function finalPdf(opt = {}) {
+  const level = opt.compress ?? COMPRESS, prog = opt.progress || (() => { });
+  if (level === 'off') return buildPdf(opt);
+  const raw = await buildPdf({ ...opt, noProtect: true, progress: k => prog(k * 0.7) });
+  let r;
+  try { prog(0.75); r = await compressPdf(raw, level, k => prog(0.75 + k * 0.2)); }
+  catch (e) { console.warn(e); toast('Sıkıştırma yapılamadı: ' + e.message, true, 5000); r = { bytes: raw, images: 0 }; }
+  if (!opt.noProtect && S.protect) {
+    const L = await pdfLib(); const d = await L.PDFDocument.load(r.bytes, { updateMetadata: false }); applyProtect(d, L);
+    r.bytes = await d.save({ useObjectStreams: true, updateFieldAppearances: false });
+  }
+  if (opt.report) toast(`Sıkıştırıldı: ${(raw.length / 1048576).toFixed(2)} → ${(r.bytes.length / 1048576).toFixed(2)} MB${r.images ? ' · ' + r.images + ' resim küçültüldü' : ''}`, false, 5000);
+  return r.bytes;
+}
+function openCompress() {
+  openDlg('Sıkıştır', `
+    <label class="fld"><span>Sıkıştırma düzeyi</span><select id="cpL">${Object.entries(CLEVELS).map(([k, v]) => `<option value="${k}" ${k === COMPRESS ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <div class="note">Seçim kaydedilir ve her indirmede uygulanır (İndir penceresinden de değiştirebilirsin). Kayıpsız düzey kaliteye dokunmaz; orta ve güçlü düzeyler büyük fotoğrafları küçültür, metin ve çizimler etkilenmez. Kazanç dosyaya göre değişir. İlk kullanımda yaklaşık 3,6 MB motor indirilir.</div>`,
+    [{ t: 'Vazgeç' }, { t: 'Kaydet', f: () => { COMPRESS = $('#cpL').value; store.set('compress', COMPRESS); toast('Sıkıştırma: ' + CLEVELS[COMPRESS]); } },
+    { t: ic('dl') + ' Sıkıştır ve indir', pri: 1, f: async () => { COMPRESS = $('#cpL').value; store.set('compress', COMPRESS); await exportPdf(); } }]);
+}
+
+/* OCR: taranmış sayfalara görünmez, seçilebilir metin katmanı */
+const TESS_VER = '7.0.0', TESS_CORE = '7.0.0';
+const OCRD = new Map(); // ocr id -> { r0, words: [[x0,y0,x1,base,fs,text], ...] } (0-1 arası, ekran yönü r0'a göre)
+let _ts = null;
+const tesseractLib = () => _ts ||= new Promise((res, rej) => {
+  if (window.Tesseract) return res(window.Tesseract);
+  const s = document.createElement('script'); s.src = CDN + `tesseract.js@${TESS_VER}/dist/tesseract.min.js`; s.crossOrigin = 'anonymous';
+  s.onload = () => res(window.Tesseract); s.onerror = () => { _ts = null; rej(new Error('OCR kütüphanesi yüklenemedi')); };
+  document.head.appendChild(s);
+});
+async function pageHasText(p) {
+  if (p.blank) return true;
+  try { const pg = await SRC.get(p.src).pdf.getPage(p.idx + 1); const tc = await pg.getTextContent(); return tc.items.reduce((s, it) => s + (it.str || '').trim().length, 0) > 20; } catch { return false; }
+}
+function openOcr() {
+  const sel = selected(), cur = S.view === 'edit' ? currentPage() : null, done = S.pages.filter(p => p.ocr && OCRD.has(p.ocr)).length;
+  openDlg('Metin tanıma (OCR)', `
+    <div class="note">Taranmış veya fotoğraftan oluşan sayfalardaki yazıyı tanır ve sayfaya görünmez bir metin katmanı ekler. Sayfa aynı görünür, ama indirilen PDF'te metin aranabilir, seçilebilir ve kopyalanabilir.</div>
+    <div class="row2"><label class="fld"><span>Dil</span><select id="ocL"><option value="tur">Türkçe</option><option value="tur+eng">Türkçe + İngilizce</option><option value="eng">İngilizce</option></select></label>
+    <label class="fld"><span>Sayfalar</span><select id="ocS"><option value="all">Tüm sayfalar (${S.pages.length})</option>${sel.length ? `<option value="sel" selected>Seçili sayfalar (${sel.length})</option>` : ''}${cur ? `<option value="cur" ${sel.length ? '' : 'selected'}>Şu anki sayfa (${S.pages.indexOf(cur) + 1})</option>` : ''}</select></label></div>
+    <label class="ck"><input type="checkbox" id="ocE" checked> Zaten metni olan sayfaları atla</label>
+    <div class="note">İlk kullanımda yaklaşık 6 MB dil ve motor dosyası indirilir. Telefonda sayfa başına birkaç saniye sürebilir. Tanıma tarayıcında yapılır, dosya hiçbir yere gönderilmez. Yan yatmış sayfaları önce döndür.${done ? ` Şu an ${done} sayfada metin katmanı var.` : ''}</div>`,
+    [...(done ? [{ t: 'Katmanları kaldır', danger: 1, f: () => { S.pages.forEach(p => delete p.ocr); commit(); refresh(); toast('OCR katmanları kaldırıldı'); } }] : []),
+    { t: 'Vazgeç' }, { t: 'Tanı', pri: 1, f: async () => {
+      const sc = $('#ocS').value, pages = sc === 'all' ? S.pages : sc === 'sel' ? sel : [cur];
+      await runOcr(pages, $('#ocL').value, $('#ocE').checked);
+    } }]);
+}
+async function runOcr(pages, lang, skipText) {
+  let worker, ok = 0, words = 0, skipped = 0; const c = document.createElement('canvas');
+  try {
+    busy('OCR motoru yükleniyor…', 0);
+    const T = await tesseractLib();
+    let stage = 'Motor ve dil dosyası indiriliyor…';
+    worker = await T.createWorker(lang, 1, {
+      workerPath: CDN + `tesseract.js@${TESS_VER}/dist/worker.min.js`, corePath: CDN + `tesseract.js-core@${TESS_CORE}`,
+      ...(lang.includes('+') ? {} : { langPath: CDN + `@tesseract.js-data/${lang}@1.0.0/4.0.0_best_int` }),
+      logger: m => { if (m.status === 'recognizing text') busy(stage, m.progress); }
+    });
+    for (let k = 0; k < pages.length; k++) {
+      const p = pages[k]; if (p.blank) continue;
+      stage = `Sayfa ${S.pages.indexOf(p) + 1} tanınıyor (${k + 1}/${pages.length})…`; busy(stage, 0);
+      if (skipText && await pageHasText(p)) { skipped++; continue; }
+      const [W, H] = dsz(p); let sc = 300 / 72; if (W * H * sc * sc > MAXPX) sc = Math.sqrt(MAXPX / (W * H));
+      const pg = await SRC.get(p.src).pdf.getPage(p.idx + 1); const vp = pg.getViewport({ scale: sc, rotation: rotOf(p) });
+      c.width = Math.floor(vp.width); c.height = Math.floor(vp.height); const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      await pg.render({ canvas: c, viewport: vp, background: 'white' }).promise; pg.cleanup();
+      const { data } = await worker.recognize(c, {}, { blocks: true, text: false });
+      const list = [];
+      for (const b of data.blocks || []) for (const pa of b.paragraphs || []) for (const ln of pa.lines || []) {
+        const bl = ln.baseline || {}, lb = ln.bbox;
+        const ws = ln.words || [];
+        for (const w of ws) {
+          const t = (w.text || '').trim(); if (!t || (w.confidence ?? 100) < 30) continue; const bb = w.bbox; const xm = (bb.x0 + bb.x1) / 2;
+          let base = bl.has_baseline !== false && bl.x1 !== bl.x0 ? bl.y0 + (bl.y1 - bl.y0) * (xm - bl.x0) / (bl.x1 - bl.x0) : bb.y1;
+          if (!(base > bb.y0) || base > bb.y1 + (bb.y1 - bb.y0)) base = bb.y1;
+          const fs = Math.max(4, (base - lb.y0) / 0.75);
+          list.push([bb.x0 / c.width, bb.y0 / c.height, bb.x1 / c.width, base / c.height, fs / c.height, t, w === ws[ws.length - 1] ? 0 : 1]);
+        }
+      }
+      if (list.length) { const id = uid(); OCRD.set(id, { r0: rotOf(p), words: list }); p.ocr = id; ok++; words += list.length; } else delete p.ocr;
+    }
+    commit(); refresh();
+    toast(ok ? `${ok} sayfada ${words} kelime tanındı${skipped ? `, ${skipped} sayfada zaten metin vardı` : ''}. İndirdiğin PDF'te metin aranabilir olacak.` : skipped ? 'Seçilen sayfalarda zaten metin var.' : 'Metin bulunamadı.', !ok && !skipped, 6000);
+  } catch (e) { fail(e); }
+  finally { c.width = c.height = 0; busy(false); try { await worker?.terminate(); } catch { } }
+}
+// Görünmez metni yazar; sansür ve beyaz örtü altındaki kelimeler atlanır
+async function drawOcr(doc, L, page, p, c) {
+  const o = OCRD.get(p.ocr); if (!o) return 0;
+  const info = pinfo(p), r0 = o.r0, w0 = info.view[2] - info.view[0], h0 = info.view[3] - info.view[1];
+  const [W0, H0] = r0 % 180 ? [h0, w0] : [w0, h0];
+  // OCR anındaki ekran yönünden PDF kullanıcı alanına, sonra çıktı sayfasına
+  const toUser = (x, y) => d2u(info.view, r0, x * W0, y * H0);
+  const fromOut = (x, y) => d2u(c.view, c.R, x * c.W, y * c.H);
+  const blocks = p.annots.filter(a => a.t === 'redact' || a.t === 'white').map(a => {
+    const [ax, ay] = fromOut(a.x, a.y), [bx, by] = fromOut(a.x + a.w, a.y + a.h); return [Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)];
+  });
+  const { PDFName } = L; const font = await c.font(false);
+  const key = page.node.newFontDictionary(font.name, font.ref);
+  const ang = r0 * Math.PI / 180, ops = [L.pushGraphicsState(), L.beginText(), L.setTextRenderingMode(L.TextRenderingMode.Invisible)];
+  let n = 0;
+  for (const [x0, y0, x1, base, fsn, text, sp] of o.words) {
+    const [ux0, uy0] = toUser(x0, y0), [ux1, uy1] = toUser(x1, base);
+    const bx0 = Math.min(ux0, ux1), by0 = Math.min(uy0, uy1), bx1 = Math.max(ux0, ux1), by1 = Math.max(uy0, uy1);
+    if (blocks.some(b => bx0 < b[2] && bx1 > b[0] && by0 < b[3] && by1 > b[1])) continue;
+    let enc; try { enc = font.encodeText(sp ? text + ' ' : text); } catch { continue; }
+    const fs = fsn * H0, ww = (x1 - x0) * W0, tw = font.widthOfTextAtSize(text, fs); if (!(tw > 0) || !(fs > 0)) continue;
+    const [sx, sy] = toUser(x0, base);
+    ops.push(L.setFontAndSize(key, fs), L.setCharacterSqueeze(clamp(100 * ww / tw, 20, 500)), L.rotateAndSkewTextRadiansAndTranslate(ang, 0, 0, sx, sy), L.showText(enc));
+    n++;
+  }
+  ops.push(L.endText(), L.popGraphicsState());
+  if (n) page.pushOperators(...ops);
+  return n;
 }
 function openCrop() {
   const sel = selected(); const cur = S.view === 'edit' ? currentPage() : null;
@@ -2451,21 +3044,11 @@ async function buildPdf2(opt, L, pre) {
     const box = effBox(p, W, H);
     geo[i] = { view, R, W0: W, H0: H, box };
     if (p.crop) { const [ax, ay] = d2u(view, R, box.l, box.t), [bx, by] = d2u(view, R, box.r, box.b); page.setCropBox(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay)); }
-    // Filigran
-    if (S.wm && S.wm.text.trim()) {
-      const w = S.wm, font = await fontFor(w.bold), fs = w.size, tw = font.widthOfTextAtSize(w.text, fs), th = w.angle * Math.PI / 180;
-      const cx = (box.l + box.r) / 2, cy = (box.t + box.b) / 2, off = (MET.asc - MET.desc) / 2 * fs;
-      const sx = cx - tw / 2 * Math.cos(th) + off * Math.sin(th), sy = cy + tw / 2 * Math.sin(th) + off * Math.cos(th);
-      const [x, y] = d2u(view, R, sx, sy); page.drawText(w.text, { x, y, size: fs, font, color: rgb(...hex2rgb(w.color)), opacity: w.op, rotate: degrees(R + w.angle) });
-    }
-    // Sayfa numarası (tüm belgedeki sıraya göre)
-    const gi = S.pages.indexOf(p._o || p); const t = gi >= 0 ? pnText(gi) : null;
-    if (t != null) {
-      const pn = S.pn, font = await fontFor(false), tw = font.widthOfTextAtSize(t, pn.size), m = pn.margin;
-      const by = pn.pos[0] === 'b' ? box.b - m : box.t + m + pn.size * 0.75;
-      const bx = pn.pos[1] === 'c' ? (box.l + box.r) / 2 - tw / 2 : pn.pos[1] === 'r' ? box.r - m - tw : box.l + m;
-      const [x, y] = d2u(view, R, bx, by); page.drawText(t, { x, y, size: pn.size, font, color: rgb(...hex2rgb(pn.color)), rotate: degrees(R) });
-    }
+    // Filigran, sayfa numarası, üst/alt bilgi, logo, Bates (tüm belgedeki sıraya göre)
+    const gi = S.pages.indexOf(p._o || p);
+    if (gi >= 0) await drawStamps(out, L, page, { view, R, box, font: fontFor, fontF, imgs }, gi);
+    // OCR metin katmanı (görünmez)
+    if (p.ocr && !rasterized) { try { await drawOcr(out, L, page, p._o || p, { view, R, W, H, font: fontFor }); } catch (e) { console.warn('OCR katmanı', e); } }
   }
   // Sayfa boyutu
   if (S.resize && !opt.noResize) {
@@ -2492,6 +3075,11 @@ async function buildPdf2(opt, L, pre) {
   const nf = await createFields(out, L, pages, geo, warn);
   if (warn.length) toast('Aynı adlı alanlar yeniden adlandırıldı: ' + warn.slice(0, 3).join(', '), false, 5000);
   if (S.flatten && nf) { try { out.getForm().flatten({ updateFieldAppearances: false }); } catch (e) { console.warn(e); } }
+  // Sayfa etiketleri ve yer imleri (yalnız tam belge)
+  if (!opt.pages) {
+    if (S.labels) { try { writeLabels(out, L); } catch (e) { console.warn('Sayfa etiketleri', e); } }
+    if (S.outline) { try { writeOutline(out, L, pages); } catch (e) { console.warn('Yer imleri', e); toast('Yer imleri yazılamadı: ' + e.message, true); } }
+  }
   copyMeta(out); await out.flush(); gc(out, L);
   if (!opt.noProtect) applyProtect(out, L);
   prog(0.95);
@@ -2502,8 +3090,8 @@ async function buildPdf2(opt, L, pre) {
 async function exportPdf({ pages, name } = {}) {
   try {
     busy('PDF oluşturuluyor…', 0);
-    const bytes = await buildPdf({ pages, progress: k => busy('PDF oluşturuluyor…', k) });
-    download(bytes, safeName(name || S.fileName || 'belge') + '.pdf'); dirty = false;
+    const bytes = await finalPdf({ pages, report: true, progress: k => busy('PDF oluşturuluyor…', k) });
+    download(bytes, safeName(name || S.fileName || 'belge') + '.pdf'); dirty = false; if (!pages) rememberBates();
     toast('İndirildi · ' + (bytes.length / 1048576).toFixed(2) + ' MB');
     return bytes;
   } catch (e) { fail(e); } finally { busy(false); }
@@ -2512,9 +3100,10 @@ let lastBytes = null;
 function openSave() {
   const hasRedact = S.pages.some(p => p.annots.some(a => a.t === 'redact'));
   const canShare = !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File([new Uint8Array(1)], 'a.pdf', { type: 'application/pdf' })] }));
-  const saveRed = () => { const r = $('#sRed'); if (r) { REDACT_MODE = r.value; store.set('redactMode', REDACT_MODE); } };
+  const saveRed = () => { const r = $('#sRed'); if (r) { REDACT_MODE = r.value; store.set('redactMode', REDACT_MODE); } const c = $('#sCmp'); if (c) { COMPRESS = c.value; store.set('compress', COMPRESS); } };
   openDlg('İndir', `
     <label class="fld"><span>Dosya adı</span><input type="text" id="sName" value="${esc(S.fileName || 'belge')}"></label>
+    <label class="fld"><span>Sıkıştırma</span><select id="sCmp">${Object.entries(CLEVELS).map(([k, v]) => `<option value="${k}" ${k === COMPRESS ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
     ${hasRedact ? `<label class="fld"><span>Sansür yöntemi</span><select id="sRed"><option value="real" ${REDACT_MODE === 'real' ? 'selected' : ''}>Gerçek sansür: yalnız kapatılan içerik silinir (önerilen)</option><option value="raster" ${REDACT_MODE === 'raster' ? 'selected' : ''}>Sayfayı resme çevir (en güvenli, metin seçilemez)</option></select></label>` : ''}
     ${S.pages.some(p => p.annots.some(a => (a.t === 'tedit' && !teditNoop(a)) || (a.t === 'iobj' && !iobjNoop(a)))) ? '<div class="note">Değiştirdiğin metin ve resimlerin eski hali dosyadan silinecek (ilk kullanımda yaklaşık 3,6 MB motor indirilir).</div>' : ''}
     ${S.protect ? '<div class="note">🔒 Dosya şifreli kaydedilecek.</div>' : ''}
@@ -2526,7 +3115,7 @@ function openSave() {
 }
 async function sharePdf() {
   try {
-    busy('PDF oluşturuluyor…', 0); const bytes = await buildPdf({ progress: k => busy('PDF oluşturuluyor…', k) }); busy(false);
+    busy('PDF oluşturuluyor…', 0); const bytes = await finalPdf({ progress: k => busy('PDF oluşturuluyor…', k) }); busy(false); rememberBates();
     const f = new File([bytes], safeName(S.fileName) + '.pdf', { type: 'application/pdf' });
     await navigator.share({ files: [f], title: S.fileName });
   } catch (e) { busy(false); if (e.name !== 'AbortError') fail(e); }
@@ -2537,7 +3126,7 @@ const viewerCss = () => _vcss ||= new Promise(res => { const l = document.create
 async function preview() {
   try {
     busy('Önizleme hazırlanıyor…', 0);
-    lastBytes = await buildPdf({ noProtect: true, progress: k => busy('Önizleme hazırlanıyor…', k) });
+    lastBytes = await finalPdf({ noProtect: true, progress: k => busy('Önizleme hazırlanıyor…', k) });
     pvTask = pdfjsLib.getDocument({ data: lastBytes.slice(), cMapUrl: PDFJS_BASE + 'cmaps/', cMapPacked: true, standardFontDataUrl: PDFJS_BASE + 'standard_fonts/', wasmUrl: PDFJS_BASE + 'wasm/', isEvalSupported: false }); pvDoc = await pvTask.promise;
     busy(false);
     const list = $('#pvList'); list.innerHTML = '';
@@ -2580,7 +3169,7 @@ async function preview() {
 }
 function closePreview() { pvIO?.disconnect(); pvIO = null; $$('#pvList canvas').forEach(c => c.width = c.height = 0); $('#pvList').innerHTML = ''; pvTask?.destroy(); pvTask = null; pvDoc = null; $('#pvDlg').close(); }
 $('#pvSave').addEventListener('click', () => {
-  if (!S.protect && lastBytes) { download(lastBytes, safeName(S.fileName) + '.pdf'); dirty = false; closePreview(); toast('İndirildi'); }
+  if (!S.protect && lastBytes) { download(lastBytes, safeName(S.fileName) + '.pdf'); dirty = false; rememberBates(); closePreview(); toast('İndirildi'); }
   else { closePreview(); exportPdf(); }
 });
 
