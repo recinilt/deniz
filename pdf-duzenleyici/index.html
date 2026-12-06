@@ -427,6 +427,7 @@ const PROPS = store.get('props', {
   shape: { color: '#e11d48', w: 2, op: 1, fill: false, kind: 'rect' }
 });
 PROPS.form ||= { kind: 'text', radioGroup: '' };
+PROPS.form.frame ??= false; PROPS.form.noArrow ??= false; // yeni alanlar varsayılan olarak çerçevesiz ve şeffaf
 let REDACT_MODE = store.get('redactMode', 'real'); // 'real' (MuPDF ile içeriği sil) | 'raster' (sayfayı resme çevir)
 
 /* Geçmiş */
@@ -1229,20 +1230,21 @@ function radioOpts(group) { return allFields().filter(x => x.a.ft === 'radio' &&
 function nextRadioOpt(group) { const used = new Set(radioOpts(group)); let n = 1; while (used.has('Seçenek ' + n)) n++; return 'Seçenek ' + n; }
 function newField(ft, x, y, w, h) {
   const a = { id: uid(), t: 'field', ft, name: '', x, y, w, h, value: '', checked: false, options: [], fs: 0, align: 0, maxLen: 0, comb: false,
-    required: false, readonly: false, color: '#000000', bg: null, border: '#000000', bw: 1, tip: '', fmt: 'dd.mm.yyyy', label: '', action: 'reset', editable: false, multiSel: false, opt: '' };
+    required: false, readonly: false, color: '#000000', bg: null, border: PROPS.form.frame ? '#000000' : null, bw: 1, tip: '', fmt: 'dd.mm.yyyy', label: '', action: 'reset', editable: false, multiSel: false, opt: '', noArrow: false };
   if (ft === 'radio') {
     const g = PROPS.form.radioGroup; a.name = g && radioOpts(g).length ? g : uniqName('secim'); PROPS.form.radioGroup = a.name; store.set('props', PROPS); a.opt = nextRadioOpt(a.name);
   } else a.name = uniqName(FT[ft][1]);
   if (ft === 'dropdown' || ft === 'list') a.options = ['Seçenek 1', 'Seçenek 2', 'Seçenek 3'];
+  if (ft === 'dropdown') a.noArrow = !!PROPS.form.noArrow; // oksuz liste: yazı alanı + menü (okuyucunun çizdiği ok görünmez)
   if (ft === 'button') { a.label = 'Formu temizle'; a.bg = '#e5e7eb'; }
-  if (ft === 'sign') a.border = '#4f46e5';
+  if (ft === 'sign' && PROPS.form.frame) a.border = '#4f46e5';
   return a;
 }
 function fieldLabel(a) {
   switch (a.ft) {
     case 'check': return a.checked ? '✓' : '';
     case 'radio': return a.checked ? '●' : '';
-    case 'dropdown': return (a.value || a.options[0] || '') + ' ▾';
+    case 'dropdown': return (a.value || a.options[0] || '') + (a.noArrow ? '' : ' ▾');
     case 'list': return a.options.join('\n');
     case 'date': return a.value || a.fmt.replace(/d/g, 'g').replace(/m/g, 'a');
     case 'sign': return '✍ İmza';
@@ -1297,7 +1299,7 @@ function renderProps() {
   if (k === 'white' && !tg) h += `<span class="note" style="padding:6px 10px">Sürükleyerek alanı beyazla ört (görsel örtü; alttaki metin silinmez).</span>`;
   if (k === 'redact' && !tg) h += `<span class="note" style="padding:6px 10px">Sürükleyerek siyah sansür kutusu çiz.</span>`;
   if (k === 'select' && !tg) h += `<span class="note" style="padding:6px 10px">Bir öğeye dokunarak seç, taşı veya köşeden boyutlandır.</span>`;
-  if (S.tool === 'form') h += Object.entries(FT).map(([f, v]) => `<button class="chip${PROPS.form.kind === f ? ' on' : ''}" data-fk="${f}">${v[0]}</button>`).join('') + `<span class="note" style="padding:6px 10px">Sayfaya dokun veya sürükleyerek çiz.</span>`;
+  if (S.tool === 'form') h += Object.entries(FT).map(([f, v]) => `<button class="chip${PROPS.form.kind === f ? ' on' : ''}" data-fk="${f}">${v[0]}</button>`).join('') + `<button class="chip${PROPS.form.frame ? ' on' : ''}" data-act="fframe" title="Yeni alanlara kenarlık çiz">${PROPS.form.frame ? '▭ Çerçeveli' : '⬚ Çerçevesiz'}</button>${PROPS.form.kind === 'dropdown' ? `<button class="chip" data-act="farrow" title="Açılır listenin türü">${PROPS.form.noArrow ? 'Liste: oksuz (yazılır, Acrobat\'ta menü)' : 'Liste: oklu (her yerde seçilir)'}</button>` : ''}${allFields().some(x => x.a.border || (x.a.bg && x.a.ft !== 'button')) ? `<button class="chip" data-act="fnoframe" title="Mevcut alanların kenarlığını ve arka planını kaldır">Tümünü çerçevesiz yap</button>` : ''}<span class="note" style="padding:6px 10px">Sayfaya dokun veya sürükleyerek çiz.</span>`;
   if (tg) {
     if (tg.a.t === 'text') h += `<button class="chip" data-act="edit">${ic('edit')} Metni düzenle</button>`;
     if (tg.a.t === 'field') {
@@ -1327,6 +1329,9 @@ $('#props').addEventListener('click', e => {
   if (t.dataset.col) { applyProp('color', t.dataset.col); if (propsTarget()) commit(); renderProps(); }
   else if (t.dataset.kind) { PROPS.shape.kind = t.dataset.kind; store.set('props', PROPS); renderProps(); }
   else if (t.dataset.fk) { if (t.dataset.fk === 'radio' && PROPS.form.kind !== 'radio') PROPS.form.radioGroup = ''; PROPS.form.kind = t.dataset.fk; store.set('props', PROPS); renderProps(); if (t.dataset.fk === 'radio') toast('Dokunduğun her düğme aynı gruba eklenir; yeni grup için başka türe geçip tekrar seç'); }
+  else if (t.dataset.act === 'farrow') { PROPS.form.noArrow = !PROPS.form.noArrow; store.set('props', PROPS); renderProps(); toast(PROPS.form.noArrow ? 'Yeni listeler oksuz olacak: Acrobat\'ta menüden seçilir, Chrome/Edge\'de yazılır' : 'Yeni listeler oklu olacak: her okuyucuda seçilir; ok Acrobat\'ta yazdırırken gizlenir'); }
+  else if (t.dataset.act === 'fframe') { PROPS.form.frame = !PROPS.form.frame; store.set('props', PROPS); renderProps(); toast(PROPS.form.frame ? 'Yeni alanlar siyah çerçeveli olacak' : 'Yeni alanlar çerçevesiz ve şeffaf olacak'); }
+  else if (t.dataset.act === 'fnoframe') { let n = 0; for (const { a } of allFields()) { if (a.border || (a.bg && a.ft !== 'button')) n++; a.border = null; if (a.ft !== 'button') a.bg = null; } commit(); refresh(); renderProps(); toast(n + ' alan çerçevesiz yapıldı'); }
   else if (t.dataset.act === 'fset') { const tg = propsTarget(); if (tg) openFieldDlg(tg.p, tg.a); }
   else if (t.dataset.act === 'fradd') { const tg = propsTarget(); if (tg) { const c = clone(tg.a); c.id = uid(); c.opt = nextRadioOpt(c.name); c.checked = false; moveAnn(c, tg.a, 0, (tg.a.h * dsz(tg.p)[1] + 8) / dsz(tg.p)[1]); tg.p.annots.push(c); commit(); selectAnn(tg.p.id, c.id); } }
   else if (t.dataset.act === 'fall') { const tg = propsTarget(); if (tg) copyFieldAllPages(tg.p, tg.a); }
@@ -1386,7 +1391,7 @@ function openFieldDlg(p, a) {
       ${ft === 'text' ? `<label class="ck"><input type="checkbox" id="qB" ${a.comb ? 'checked' : ''}> Kutucuklu giriş (her karakter ayrı kutuda; karakter sınırı gerekir)</label>` : ''}` : ''}
     ${isCh ? `<label class="fld"><span>Seçenekler (her satıra bir tane)</span><textarea id="qL" rows="4">${esc(a.options.join('\n'))}</textarea></label>
       <label class="fld"><span>Varsayılan seçim</span><input type="text" id="qV" value="${esc(a.value)}" placeholder="boş bırakılabilir"></label>
-      ${ft === 'dropdown' ? `<label class="ck"><input type="checkbox" id="qE" ${a.editable ? 'checked' : ''}> Listede olmayan değer yazılabilsin</label>` : `<label class="ck"><input type="checkbox" id="qMS" ${a.multiSel ? 'checked' : ''}> Çoklu seçim</label>`}` : ''}
+      ${ft === 'dropdown' ? `<label class="ck"><input type="checkbox" id="qE" ${a.editable ? 'checked' : ''}> Listede olmayan değer yazılabilsin</label><label class="ck"><input type="checkbox" id="qNA" ${a.noArrow ? 'checked' : ''}> Ok gösterme (oksuz liste: Acrobat'ta tıklayınca menü açılır, Chrome/Edge'de seçenek yazılır). İşaretsizse gerçek liste: her yerde seçilir, ok ekranda görünür ama Acrobat'ta yazdırırken gizlenir</label>` : `<label class="ck"><input type="checkbox" id="qMS" ${a.multiSel ? 'checked' : ''}> Çoklu seçim</label>`}` : ''}
     ${ft === 'button' ? `<div class="row2"><label class="fld"><span>Düğme yazısı</span><input type="text" id="qLb" value="${esc(a.label)}"></label>
       <label class="fld"><span>Tıklanınca</span><select id="qAc"><option value="reset">Formu temizle</option><option value="print">Yazdır</option><option value="none">Hiçbir şey</option></select></label></div>` : ''}
     <label class="fld"><span>Açıklama (üzerine gelince görünür)</span><input type="text" id="qT" value="${esc(a.tip)}"></label>
@@ -1410,7 +1415,7 @@ function openFieldDlg(p, a) {
       if (ft === 'check') a.checked = v('qC').checked;
       if (isTxt) { a.value = v('qV').value; a.align = +v('qA').value; a.maxLen = Math.max(0, parseInt(v('qM').value) || 0); if (a.maxLen && a.value.length > a.maxLen) a.value = a.value.slice(0, a.maxLen); a.comb = ft === 'text' && v('qB').checked && a.maxLen > 0; }
       if (ft === 'date') a.fmt = v('qF').value;
-      if (isCh) { a.options = v('qL').value.split('\n').map(x => x.trim()).filter(Boolean); if (!a.options.length) { toast('En az bir seçenek gir', true); return; } a.value = v('qV').value.trim(); if (a.value && ft === 'list' && !a.options.includes(a.value)) a.value = ''; a.editable = ft === 'dropdown' && v('qE').checked; a.multiSel = ft === 'list' && v('qMS').checked; }
+      if (isCh) { a.options = v('qL').value.split('\n').map(x => x.trim()).filter(Boolean); if (!a.options.length) { toast('En az bir seçenek gir', true); return; } a.value = v('qV').value.trim(); if (a.value && ft === 'list' && !a.options.includes(a.value)) a.value = ''; a.editable = ft === 'dropdown' && v('qE').checked; a.noArrow = ft === 'dropdown' && v('qNA').checked; a.multiSel = ft === 'list' && v('qMS').checked; }
       if (ft === 'button') { a.label = v('qLb').value || 'Düğme'; a.action = v('qAc').value; }
       a.tip = v('qT').value;
       if (v('qR')) { a.required = v('qR').checked; a.readonly = v('qRO').checked; }
@@ -2875,7 +2880,18 @@ async function createFields(out, L, pages, geo, warn) {
       const ref = ctx.register(sd); page.node.addAnnot(ref); form.acroForm.addField(ref);
       made.set(name, { ft: 'sign' }); continue;
     }
-    if (a.ft === 'text' || a.ft === 'multi' || a.ft === 'date') {
+    if (a.ft === 'dropdown' && a.noArrow) {
+      // Gerçek açılır listede oku okuyucu çizer ve kaldırılamaz; bu yüzden yazı alanı + açılır menü (Acrobat/Reader)
+      const opts0 = a.options.length ? a.options : ['—'], jsx = c => ctx.obj({ Type: 'Action', S: 'JavaScript', JS: PDFHexString.fromText(c) });
+      if (!f) {
+        f = form.createTextField(name);
+        if (a.value) f.setText(a.value);
+        if (!a.editable) f.acroField.dict.set(PDFName.of('AA'), ctx.obj({ K: jsx(`var o=${JSON.stringify(opts0)};if(event.willCommit&&event.value!==""&&o.indexOf(event.value)<0){app.alert("Lütfen listedeki seçeneklerden birini yaz: "+o.join(", "));event.rc=false;}`) }));
+      }
+      f.addToPage(page, opts);
+      const ws = f.acroField.getWidgets(); const w = ws[ws.length - 1];
+      w.dict.set(PDFName.of('AA'), ctx.obj({ U: jsx(`var o=${JSON.stringify(opts0)};try{var c=app.popUpMenuEx.apply(app,o.map(function(s){return {cName:s,cReturn:s};}));if(c!=null&&c!==undefined)event.target.value=c;}catch(e){}`) }));
+    } else if (a.ft === 'text' || a.ft === 'multi' || a.ft === 'date') {
       if (!f) {
         f = form.createTextField(name);
         if (a.ft === 'multi') f.enableMultiline();
@@ -2919,6 +2935,14 @@ async function createFields(out, L, pages, geo, warn) {
     }
   }
   form.updateFieldAppearances(font);
+  // Gerçek açılır listelerin oku: Acrobat/Reader'da yazdırırken salt okunur yapılarak gizlenir, sonra geri alınır
+  if (list.some(x => x.a.ft === 'dropdown' && !x.a.noArrow) && !out.catalog.has(PDFName.of('AA'))) {
+    const jsx = c => ctx.obj({ Type: 'Action', S: 'JavaScript', JS: PDFHexString.fromText(c) });
+    out.catalog.set(PDFName.of('AA'), ctx.obj({
+      WP: jsx('var __okRO=[];for(var i=0;i<this.numFields;i++){var f=this.getField(this.getNthFieldName(i));if(f&&f.type=="combobox"&&!f.readonly){f.readonly=true;__okRO.push(f.name);}}'),
+      DP: jsx('if(typeof __okRO!="undefined"){for(var i=0;i<__okRO.length;i++){var f=this.getField(__okRO[i]);if(f)f.readonly=false;}__okRO=[];}')
+    }));
+  }
   return list.length;
 }
 // Erişilemeyen nesneleri sil: silinen/sansürlenen sayfaların içeriği dosyada kalmaz
