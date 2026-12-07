@@ -6,7 +6,8 @@
     <title>Document</title>
 </head>
 <body>
-    <div>
+    <input type="search" id="arama" placeholder="Ara..." autocomplete="off" autofocus>
+    <div id="liste">
         <p><a href="galtonboard.html">Galton Board</a></p>
         <p><a href="kamera.html">Kamera</a></p>
         <p><a href="servis/servis.html">Servis Takip</a></p>
@@ -77,5 +78,36 @@
         <p><a href="video_ses_donusturucu/video_ses_donusturucu.html">Video Ses Dönüştürücü</a></p>
         <p><a href="https://recinilt.github.io/mefeypublic/recinilt/index.html">Reciniltdiğer porjeler</a></p>
     </div>
+    <script>
+        // A-Z sıralama (Türkçe) + yazdıkça arama. Yeni link: <div id="liste"> içine
+        // <p><a href="adres">Yazı</a></p> satırını herhangi bir yere eklemeniz yeterli.
+        (function () {
+            var liste = document.getElementById('liste');
+            var arama = document.getElementById('arama');
+            var anahtar = function (p) {
+                return p.textContent.trim().replace(/^[^\p{L}\p{N}]+/u, '');
+            };
+            var sade = function (s) {
+                return s.toLocaleLowerCase('tr')
+                    .replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u')
+                    .replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c')
+                    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            };
+            var satirlar = Array.prototype.slice.call(liste.querySelectorAll(':scope > p'));
+            satirlar.sort(function (a, b) {
+                return anahtar(a).localeCompare(anahtar(b), 'tr', { sensitivity: 'base', numeric: true });
+            });
+            satirlar.forEach(function (p) {
+                p.dataset.ara = sade(p.textContent);
+                liste.appendChild(p);
+            });
+            arama.addEventListener('input', function () {
+                var q = sade(arama.value.trim());
+                satirlar.forEach(function (p) {
+                    p.hidden = q !== '' && p.dataset.ara.indexOf(q) === -1;
+                });
+            });
+        })();
+    </script>
 </body>
 </html>
