@@ -110,6 +110,8 @@ h4{margin:14px 0 4px;font-size:13px;color:var(--muted);text-transform:uppercase;
   <button id="metroBtn" class="btn" title="Metronom (çalarken)">🥁</button>
   <button id="playBtn" class="btn primary" title="Seçili yerden çal / durdur (Boşluk)">▶ Çal</button>
   <button id="pdfBtn" class="btn" title="PDF indir">PDF</button>
+  <button id="midiBtn" class="btn" title="MIDI indir (Ctrl+E)">MIDI</button>
+  <button id="mp3Btn" class="btn" title="MP3 indir, seçili enstrümanın sesiyle (Ctrl+Shift+E)">MP3</button>
   <span class="menuwrap">
     <button id="moreBtn" class="btn" aria-haspopup="true" title="Diğer">⋯</button>
     <div id="menu" class="menu" role="menu">
@@ -117,7 +119,8 @@ h4{margin:14px 0 4px;font-size:13px;color:var(--muted);text-transform:uppercase;
       <hr>
       <button data-act="saveJson">Parçayı kaydet (JSON) <kbd>Ctrl+S</kbd></button>
       <button data-act="openJson">Parça aç (JSON)</button>
-      <button data-act="midi">MIDI indir</button>
+      <button data-act="midi">MIDI indir <kbd>Ctrl+E</kbd></button>
+      <button data-act="mp3">MP3 indir <kbd>Ctrl+Shift+E</kbd></button>
       <button data-act="share">Paylaşım linkini kopyala</button>
       <hr>
       <button data-act="transUp">Transpoze +½ ses <kbd>Alt+↑</kbd></button>
@@ -203,6 +206,7 @@ const SOUNDFONTS = {
   MusyngKite:{url:"https://paulrosen.github.io/midi-js-soundfonts/MusyngKite/", label:"MusyngKite (daha gerçekçi, daha büyük)"},
   FluidR3_GM:{url:"https://paulrosen.github.io/midi-js-soundfonts/FluidR3_GM/", label:"FluidR3 (hafif, hızlı)"}
 };
+const LAME_URL = "https://cdn.jsdelivr.net/npm/@breezystack/lamejs@1.2.7/dist/lamejs.iife.js";
 const FONT_URL = "https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans.ttf";
 
 /* Kısayol eylemleri: [id, varsayılan tuş, açıklama, grup] */
@@ -234,7 +238,7 @@ const ACTIONS = [
   ["paste","Ctrl+v","Yapıştır","Düzenleme"],["undo","Ctrl+z","Geri al","Düzenleme"],["redo","Ctrl+y","İleri al","Düzenleme"],
   ["play","Space","Seçili yerden çal / durdur","Dosya ve ses"],["playAll","Shift+Space","Baştan çal","Dosya ve ses"],
   ["escape","Escape","Seçimi bırak / durdur","Dosya ve ses"],["pdf","Ctrl+p","PDF indir","Dosya ve ses"],
-  ["save","Ctrl+s","Parçayı kaydet (JSON)","Dosya ve ses"]
+  ["save","Ctrl+s","Parçayı kaydet (JSON)","Dosya ve ses"],["midi","Ctrl+e","MIDI indir","Dosya ve ses"],["mp3","Ctrl+Shift+e","MP3 indir","Dosya ve ses"]
 ];
 const ACTION_BY_ID = Object.fromEntries(ACTIONS.map(a=>[a[0],a]));
 
@@ -917,7 +921,8 @@ function previewEvent(e){
 let soundErrShown=false;
 function soundError(err){ console.warn("Ses hatası", err); if(!soundErrShown){ soundErrShown=true; toast("Ses yüklenemedi (internet bağlantısı gerekli)"); } }
 
-function buildSequence(fromIdx){
+function buildSequence(fromIdx, opts){
+  opts = opts||{};
   const L = computeLayout(); const ev = score.events;
   // tekrarlarla çalma sırası
   const order=[]; let m=0, guard=0; const done=new Set(); let repStart=0;
@@ -932,14 +937,21 @@ function buildSequence(fromIdx){
   const track=[{cmd:"program",channel:0,instrument:inst}];
   const metro=[{cmd:"program",channel:1,instrument:115}];
   const timeline=[]; // {t(ms), i}
+  const meta=[];     // MIDI için: {t(tam nota), type, ...}
+  let lastAt=null;
   let t=0; let started = fromIdx<=0; let dynVol = DYN_VOL.mf;
   let pending = null; // bağ zinciri: {notes:[obj], pitches:[]}
   const mpw = msPerWhole();
   for(const mi of order){
     const ms=L.measures[mi];
     // metronom
-    const metroOn = settings.metronome;
+    const metroOn = opts.metronome!==undefined? opts.metronome : settings.metronome;
     let measureStartT = t; let beatsAdded=false;
+    if(started || fromIdx<=0){
+      if(!lastAt || lastAt.t!==ms.at.t) meta.push({t, type:"time", v:ms.at.t});
+      if(!lastAt || lastAt.k!==ms.at.k) meta.push({t, type:"key", v:ms.at.k});
+      lastAt=ms.at;
+    }
     for(const p of ms.items){
       const e=ev[p.i];
       if(!started){ if(p.i>=fromIdx && !p.cont) started=true; else continue; }
@@ -954,6 +966,7 @@ function buildSequence(fromIdx){
       let dur = p.t/WHOLE;
       if(e.ar.fe && (p.cont || !p.tieNext)) dur*=1.8;
       if(!p.cont) timeline.push({t:t*mpw, i:p.i});
+      if(!p.cont && !e.r && e.ly && e.ly.trim()) meta.push({t, type:"lyric", v:e.ly.trim().replace(/-$/,"")+(/-$/.test(e.ly.trim())?"-":" ")});
       if(!e.r){
         if(!p.cont && e.dy) dynVol = DYN_VOL[e.dy]||dynVol;
         const pps = e._pp || [];
@@ -979,9 +992,10 @@ function buildSequence(fromIdx){
       t+=dur;
     }
   }
-  const tracks=[track]; if(settings.metronome && metro.length>1) tracks.push(metro);
-  return {seq:{tracks, totalDuration:t}, timeline, totalMs:t*mpw};
+  const tracks=[track]; if(metroOnAll(opts) && metro.length>1) tracks.push(metro);
+  return {seq:{tracks, totalDuration:t}, timeline, totalMs:t*mpw, meta};
 }
+function metroOnAll(opts){ return opts.metronome!==undefined? opts.metronome : settings.metronome; }
 function lastPieceOf(L,i){ let r=null; for(const p of L.pieces) if(p.i===i) r=p; return r; }
 
 async function startPlay(fromIdx){
@@ -1039,13 +1053,114 @@ document.getElementById("fileIn").onchange = async (ev)=>{
     snapshot(); sanitizeScore(data); score=data; ui.sel=-1; ui.anchor=-1; syncMeta(); commit(); toast("Parça açıldı: "+f.name);
   }catch(err){ toast("Açılamadı: "+err.message); }
 };
+/* MIDI: çalınan sesle aynı veriden (bağ, dinamik, staccato, fermata, süsleme, tekrar, koma) Standart MIDI Dosyası, format 1 */
+const MIDI_PPQ = 480;
+function vlq(n){ n=Math.max(0,Math.round(n)); const b=[n&0x7f]; n>>=7; while(n>0){ b.unshift((n&0x7f)|0x80); n>>=7; } return b; }
+function utf8(str){ return Array.from(new TextEncoder().encode(str)); }
+function metaEv(type, data){ return [0xff, type, ...vlq(data.length), ...data]; }
+function chunk(id, data){ const l=data.length; return [...id.split("").map(c=>c.charCodeAt(0)), (l>>>24)&255,(l>>>16)&255,(l>>>8)&255,l&255, ...data]; }
+function trackBytes(events){ // events: {tick, ord, bytes}
+  events.sort((a,b)=>a.tick-b.tick || a.ord-b.ord);
+  const out=[]; let last=0;
+  for(const e of events){ out.push(...vlq(e.tick-last), ...e.bytes); last=e.tick; }
+  out.push(0, 0xff, 0x2f, 0x00);
+  return out;
+}
+function buildMidiBytes(){
+  const {seq, meta} = buildSequence(0, {metronome:false});
+  const W = MIDI_PPQ*4; const tk = x=>Math.round(x*W);
+  const tempo = clamp(score.meta.tempo|0||100,20,300);
+  // izleme 0: başlık, tempo, ölçü, armür
+  const t0=[];
+  if(score.meta.title) t0.push({tick:0,ord:0,bytes:metaEv(0x03, utf8(score.meta.title))});
+  if(score.meta.composer) t0.push({tick:0,ord:0,bytes:metaEv(0x02, utf8(score.meta.composer))});
+  const us = Math.round(60000000/tempo);
+  t0.push({tick:0,ord:1,bytes:[0xff,0x51,0x03,(us>>16)&255,(us>>8)&255,us&255]});
+  for(const m of meta){
+    if(m.type==="time"){ const T=TIMES[m.v]||TIMES["4/4"]; const dd=Math.round(Math.log2(T.d)); const cc = T.d===8 && T.n%3===0 ? 36 : 24*4/T.d;
+      t0.push({tick:tk(m.t),ord:2,bytes:[0xff,0x58,0x04,T.n,dd,cc,8]}); }
+    if(m.type==="key"){ t0.push({tick:tk(m.t),ord:2,bytes:[0xff,0x59,0x02,(m.v+256)&255,0]}); }
+  }
+  // izleme 1: notalar. Pitch bend kanal başına olduğu için her farklı sent değeri ayrı kanala gider.
+  const notes = seq.tracks[0].filter(o=>o.cmd==="note");
+  const centsList = [0, ...Array.from(new Set(notes.map(o=>o.cents||0))).filter(c=>c!==0)];
+  const chans = [0,1,2,3,4,5,6,7,8,10,11,12,13,14,15];
+  const chOf = new Map(); centsList.forEach((c,i)=>{ if(i<chans.length) chOf.set(c, chans[i]); });
+  const pickCh = c=>{ if(chOf.has(c)) return chOf.get(c); let best=0,bd=1e9; for(const [cc,ch] of chOf){ if(Math.abs(cc-c)<bd){bd=Math.abs(cc-c);best=ch;} } return best; };
+  const inst = settings.instrument|0;
+  const t1=[];
+  const instName = (INSTR.find(x=>x[0]===inst)||[0,"Enstrüman"])[1];
+  t1.push({tick:0,ord:0,bytes:metaEv(0x03, utf8(instName))});
+  for(const [c,ch] of chOf){
+    t1.push({tick:0,ord:1,bytes:[0xc0|ch, inst&127]});
+    // RPN 0: pitch bend aralığı ±2 yarım ses, sonra RPN kapat
+    t1.push({tick:0,ord:1,bytes:[0xb0|ch,101,0, 0,0xb0|ch,100,0, 0,0xb0|ch,6,2, 0,0xb0|ch,38,0, 0,0xb0|ch,101,127, 0,0xb0|ch,100,127]});
+    const bend = clamp(8192 + Math.round(c/200*8192), 0, 16383);
+    t1.push({tick:0,ord:1,bytes:[0xe0|ch, bend&127, (bend>>7)&127]});
+  }
+  // RPN dizisi tek event içinde birden çok mesaj taşıyor: delta=0 ayırıcıları zaten içinde
+  for(const o of notes){
+    const ch = pickCh(o.cents||0); const on=tk(o.start); const off=Math.max(on+1, tk(o.start+o.duration));
+    const vel = clamp(o.volume|0,1,127);
+    t1.push({tick:on, ord:3, bytes:[0x90|ch, o.pitch&127, vel]});
+    t1.push({tick:off, ord:2, bytes:[0x80|ch, o.pitch&127, 0]});
+  }
+  for(const m of meta){ if(m.type==="lyric") t1.push({tick:tk(m.t), ord:2.5, bytes:metaEv(0x05, utf8(m.v))}); }
+  const header = chunk("MThd", [0,1, 0,2, (MIDI_PPQ>>8)&255, MIDI_PPQ&255]);
+  return new Uint8Array([...header, ...chunk("MTrk", trackBytes(t0)), ...chunk("MTrk", trackBytes(t1))]);
+}
 function exportMidi(){
   if(!score.events.length){ toast("Nota yok"); return; }
   try{
-    const res = ABCJS.synth.getMidiFile(buildAbc(true), {midiOutputType:"binary", chordsOff:true});
-    const bin = Array.isArray(res)? res[0] : res;
+    const bin = buildMidiBytes();
     download(fileBase()+".mid", new Blob([bin],{type:"audio/midi"})); toast("MIDI indirildi");
   }catch(err){ console.error(err); toast("MIDI oluşturulamadı: "+err.message); }
+}
+/* MP3: çalma motorunun sesini (seçili enstrüman, ses bankası) dosyaya çevirip LAME ile kodlar */
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=()=>rej(new Error("Kodlayıcı indirilemedi")); document.head.appendChild(s); }); }
+async function resampleTo(buf, rate){
+  const len = Math.ceil(buf.duration*rate);
+  const oc = new OfflineAudioContext(buf.numberOfChannels, len, rate);
+  const src = oc.createBufferSource(); src.buffer=buf; src.connect(oc.destination); src.start();
+  return await oc.startRendering();
+}
+let mp3Busy=false;
+async function exportMp3(){
+  if(mp3Busy) return;
+  if(!score.events.length){ toast("Nota yok"); return; }
+  if(!audioReady){ toast("Bu tarayıcı ses işlemeyi desteklemiyor"); return; }
+  stopPlay();
+  mp3Busy=true; const btn=document.getElementById("mp3Btn"); btn.disabled=true; btn.textContent="MP3…";
+  try{
+    if(!window.lamejs) await loadScript(LAME_URL);
+    updateStatus("MP3: sesler yükleniyor…");
+    const {seq} = buildSequence(0, {metronome:false});
+    const synth = new ABCJS.synth.CreateSynth();
+    await synth.init({sequence:seq, millisecondsPerMeasure:msPerWhole(), options:{soundFontUrl:sfUrl()}});
+    await synth.prime();
+    let buf = synth.getAudioBuffer();
+    if(!buf || !buf.length) throw new Error("Ses oluşturulamadı");
+    if(![32000,44100,48000].includes(buf.sampleRate)) buf = await resampleTo(buf, 44100);
+    const sr = buf.sampleRate, n = buf.length;
+    const L = buf.getChannelData(0), R = buf.numberOfChannels>1? buf.getChannelData(1) : L;
+    let peak=0; for(let i=0;i<n;i++){ const a=Math.abs(L[i]), b=Math.abs(R[i]); if(a>peak)peak=a; if(b>peak)peak=b; }
+    if(peak<1e-4) throw new Error("Ses boş çıktı (ses bankası yüklenemedi mi?)");
+    const gain = 0.89/peak; // tepe −1 dBFS
+    const toI16 = (src)=>{ const o=new Int16Array(n); for(let i=0;i<n;i++){ let v=src[i]*gain; v=v<-1?-1:v>1?1:v; o[i]= v<0? v*32768 : v*32767; } return o; };
+    const li=toI16(L), ri=toI16(R);
+    const enc = new lamejs.Mp3Encoder(2, sr, 192);
+    const parts=[]; const BLOCK=1152;
+    for(let i=0;i<n;i+=BLOCK){
+      const out = enc.encodeBuffer(li.subarray(i,i+BLOCK), ri.subarray(i,i+BLOCK));
+      if(out.length) parts.push(new Uint8Array(out));
+      if((i/BLOCK)%400===0){ updateStatus("MP3 kodlanıyor… %"+Math.round(i/n*100)); await new Promise(r=>setTimeout(r,0)); }
+    }
+    const end = enc.flush(); if(end.length) parts.push(new Uint8Array(end));
+    download(fileBase()+".mp3", new Blob(parts,{type:"audio/mpeg"}));
+    const instName=(INSTR.find(x=>x[0]===(settings.instrument|0))||[0,""])[1];
+    toast("MP3 indirildi ("+instName+", "+Math.round(n/sr)+" sn)");
+  }catch(err){ console.error(err); toast("MP3 oluşturulamadı: "+err.message); }
+  finally{ mp3Busy=false; btn.disabled=false; btn.textContent="MP3"; updateStatus(); }
 }
 async function shareLink(){
   try{
@@ -1204,6 +1319,8 @@ function runAction(id){
     case "escape": if(ui.playing) stopPlay(); hidePop(); ui.anchor=-1; ui.graceWait=false; if(!ui.playing){ ui.sel=-1; ui.entered=false; } paintSelection(); updateStatus(); break;
     case "pdf": exportPdf(); break;
     case "save": saveJsonFile(); break;
+    case "midi": exportMidi(); break;
+    case "mp3": exportMp3(); break;
   }
 }
 document.addEventListener("keydown", e=>{
@@ -1393,6 +1510,8 @@ document.getElementById("soundBtn").onclick=()=>{ settings.sound=!settings.sound
 document.getElementById("metroBtn").onclick=()=>{ settings.metronome=!settings.metronome; saveSettings(); syncTopbar(); toast(settings.metronome?"Metronom açık":"Metronom kapalı"); };
 document.getElementById("playBtn").onclick=()=>{ runAction("play"); };
 document.getElementById("pdfBtn").onclick=exportPdf;
+document.getElementById("midiBtn").onclick=exportMidi;
+document.getElementById("mp3Btn").onclick=exportMp3;
 const menu=document.getElementById("menu");
 document.getElementById("moreBtn").onclick=(e)=>{ e.stopPropagation(); menu.classList.toggle("open"); };
 document.addEventListener("click",(e)=>{ if(!menu.contains(e.target)) menu.classList.remove("open"); if(pop.classList.contains("open") && !pop.contains(e.target) && !e.target.closest("#paper")) hidePop(); });
@@ -1403,6 +1522,7 @@ menu.addEventListener("click",(e)=>{
     case "saveJson": saveJsonFile(); break;
     case "openJson": openJsonFile(); break;
     case "midi": exportMidi(); break;
+    case "mp3": exportMp3(); break;
     case "share": shareLink(); break;
     case "transUp": transpose(1); break;
     case "transDown": transpose(-1); break;
