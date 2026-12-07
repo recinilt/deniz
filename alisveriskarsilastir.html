@@ -181,6 +181,31 @@ footer{margin-top:40px;padding-top:18px;border-top:2px dashed #0a0a0a26;font-siz
   background-repeat:no-repeat;background-position:right 9px center
 }
 
+/* ---- SIRALAMA + KATEGORİ ---- */
+.list-tools{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;align-items:center}
+.list-tools select{
+  appearance:none;background:var(--card);border:1.5px solid var(--ink);border-radius:20px;
+  padding:6px 26px 6px 11px;font-size:12px;font-family:'JetBrains Mono',monospace;cursor:pointer;color:var(--ink);font-weight:500;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%230A0A0A' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center
+}
+.cat-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cat-chips .chip .n{opacity:.6;margin-left:4px}
+.p-merged{color:var(--green)}
+.res-note{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-align:center}
+.res-note.warn{color:var(--red)}
+
+/* ---- FAVORİ FİYAT DÜŞTÜ BANDI ---- */
+.fav-alert{margin-top:18px;background:#2A9D8F12;border:1.5px solid var(--green);border-radius:12px;padding:12px 14px;font-size:13px}
+.fav-alert .fa-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--green);margin-bottom:4px}
+.fav-alert .fa-x{cursor:pointer;color:#0a0a0a55;font-size:18px;line-height:1;background:none;border:none}
+.fav-alert .fa-x:hover{color:var(--red)}
+.fav-alert .fa-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px dashed #0a0a0a1a;flex-wrap:wrap}
+.fav-alert .fa-t{cursor:pointer;font-weight:600}
+.fav-alert .fa-t:hover{color:var(--green)}
+.fav-alert .fa-p{font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.fav-alert .fa-p s{color:var(--muted)}
+
 /* ---- SEKME ÇUBUĞU ---- */
 .tabs{display:flex;gap:4px;margin-top:18px;border-bottom:2px solid var(--ink)}
 .tab{
@@ -277,6 +302,17 @@ footer{margin-top:40px;padding-top:18px;border-top:2px dashed #0a0a0a26;font-siz
       <select id="brandFilter" aria-label="Marka filtresi"><option value="">🏷 Tüm markalar</option></select>
     </div>
 
+    <div class="list-tools" id="listTools" style="display:none">
+      <select id="sortSelect" aria-label="Sıralama">
+        <option value="price_asc">↑ Fiyat: ucuzdan pahalıya</option>
+        <option value="price_desc">↓ Fiyat: pahalıdan ucuza</option>
+        <option value="unit_asc">⚖ Birim fiyat (₺/kg, ₺/lt)</option>
+        <option value="brand">🏷 Marka (A→Z)</option>
+        <option value="name">🔤 İsim (A→Z)</option>
+      </select>
+      <div class="cat-chips" id="catChips"></div>
+    </div>
+
     <div class="tabs">
       <button class="tab on" data-tab="results">📊 Sonuçlar</button>
       <button class="tab" data-tab="trend">📈 Trend</button>
@@ -286,6 +322,7 @@ footer{margin-top:40px;padding-top:18px;border-top:2px dashed #0a0a0a26;font-siz
 
   <!-- SONUÇLAR -->
   <div class="panel on" id="panel-results">
+    <div class="fav-alert" id="favAlert" style="display:none"></div>
     <div class="results" id="results">
       <div class="state">
         <div class="big">🧾</div>
@@ -386,7 +423,11 @@ var state = {
   priceHistory:{},    // { "ürün adı": [ {t, p, m} ] }  t=tarih(ms), p=en ucuz fiyat, m=market
   basket:[],          // [ {id, title, imageUrl} ] (fiyatlar her zaman güncel konuma göre)
   recentSearches:[],  // son aramalar (max 8)
-  brandFilter:""      // seçili marka (oturumluk)
+  brandFilter:"",     // seçili marka (oturumluk)
+  catFilter:"",       // seçili kategori (oturumluk)
+  sortBy:"price_asc", // sıralama: price_asc | price_desc | unit_asc | brand | name
+  favSeen:{},         // { "favori ürün başlığı": {p, m, t} } son görülen en ucuz fiyat
+  lastMeta:null       // son aramanın kayıt/sayfa bilgisi
 };
 
 function loadStore(){
@@ -400,6 +441,8 @@ function loadStore(){
       if(d.priceHistory) state.priceHistory=d.priceHistory;
       if(Array.isArray(d.basket)) state.basket=d.basket;
       if(Array.isArray(d.recentSearches)) state.recentSearches=d.recentSearches;
+      if(d.sortBy) state.sortBy=d.sortBy;
+      if(d.favSeen) state.favSeen=d.favSeen;
     }
   }catch(e){/* bozuk veri -> sıfırdan */}
 }
@@ -407,7 +450,8 @@ function saveStore(){
   try{
     localStorage.setItem(STORE_KEY,JSON.stringify({
       favMarkets:state.favMarkets,favProducts:state.favProducts,loc:state.loc,
-      priceHistory:state.priceHistory,basket:state.basket,recentSearches:state.recentSearches
+      priceHistory:state.priceHistory,basket:state.basket,recentSearches:state.recentSearches,
+      sortBy:state.sortBy,favSeen:state.favSeen
     }));
   }catch(e){/* localStorage kapalı olabilir, sessiz geç */}
 }
@@ -421,7 +465,8 @@ var elResults=$("results"), elQ=$("q"), elGo=$("goBtn"),
     elLocStatus=$("locStatus"), elFilters=$("filters"), elFavOnly=$("favOnly"),
     elFavMarkets=$("favMarkets"), elFavProducts=$("favProducts"),
     elRecents=$("recents"), elBrandWrap=$("brandFilterWrap"), elBrand=$("brandFilter"),
-    elBasketCnt=$("basketCnt"), elTrendBody=$("trendBody"), elBasketBody=$("basketBody");
+    elBasketCnt=$("basketCnt"), elTrendBody=$("trendBody"), elBasketBody=$("basketBody"),
+    elListTools=$("listTools"), elSort=$("sortSelect"), elCatChips=$("catChips"), elFavAlert=$("favAlert");
 
 /* =========================================================
    SEKMELER
@@ -573,31 +618,28 @@ function doSearch(){
     // Yakın şube bulunduysa konuma göre filtrele; bulunmazsa konumsuz genel arama
     if(depots.length){ searchBody.depots=depots; }
 
-    return fetch(PROXY_SEARCH,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(searchBody)
-    });
+    // API sayfa başına en fazla ~24 kayıt verir: tüm sayfaları çek (en fazla MAX_PAGES)
+    return searchAll(searchBody);
   })
-  .then(function(r){
-    if(!r.ok) throw new Error("Sunucu "+r.status+" döndü");
-    return r.text();
-  })
-  .then(function(txt){
-    var data;
-    try{data=JSON.parse(txt);}
-    catch(e){throw new Error("Geçersiz yanıt (muhtemelen proxy/WAF engeli). Daha sonra tekrar dene.");}
-    var content=(data&&data.content)||[];
+  .then(function(data){
+    var raw=(data&&data.content)||[];
+    // aynı ürünün zincirlere göre ayrı kayıtlarını tek kartta birleştir
+    var content=groupProducts(raw);
     state.lastResults=content;
+    state.lastMeta={total:data.total, fetched:raw.length, failed:data.failed||0};
     state.brandFilter="";              // yeni aramada marka filtresini sıfırla
+    state.catFilter="";                // yeni aramada kategori filtresini sıfırla
     if(!content.length){
       elBrandWrap.style.display="none";
+      elListTools.style.display="none";
       setState('<div class="state"><div class="big">🔍</div><h4>"'+esc(kw)+'" bulunamadı</h4>'+
         '<p>Bu konuma yakın şubelerde bu ürün yok. Farklı yazım dene ya da konumu değiştir.</p></div>');
     }else{
       pushRecent(kw);                  // son aramalar
       recordHistory(kw, content);      // fiyat geçmişi (trend + düşüş notu için)
       buildBrandFilter(content);       // marka filtresi seçenekleri
+      buildCatChips(content);          // kategori çipleri + sıralama menüsü
+      updateFavSeen(content);          // favori ürünlerde fiyat düştü mü
       render();
     }
   })
@@ -641,6 +683,258 @@ function prevBest(kw){
 }
 
 /* =========================================================
+   TÜM SAYFALARI ÇEK
+   API size ne olursa olsun sayfa başına ~24-25 kayıt verir; numberOfFound kadar
+   sayfa (en fazla MAX_PAGES) çekilir. İlk sayfadan sonrakiler paralel istenir.
+========================================================= */
+var PAGE_SIZE=24, MAX_PAGES=4;
+function searchPage(body,page){
+  var b=Object.assign({},body,{pages:page,size:PAGE_SIZE});
+  return fetch(PROXY_SEARCH,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(b)
+  })
+  .then(function(r){
+    if(!r.ok) throw new Error("Sunucu "+r.status+" döndü");
+    return r.text();
+  })
+  .then(function(txt){
+    try{return JSON.parse(txt);}
+    catch(e){throw new Error("Geçersiz yanıt (muhtemelen proxy/WAF engeli). Daha sonra tekrar dene.");}
+  });
+}
+function searchAll(body,maxPages){
+  maxPages=maxPages||MAX_PAGES;
+  return searchPage(body,0).then(function(first){
+    var firstContent=(first&&first.content)||[];
+    var total=Number(first&&first.numberOfFound)||firstContent.length;
+    var pages=Math.min(maxPages,Math.ceil(total/PAGE_SIZE));
+    var jobs=[];
+    // ilk sayfa doluysa ve toplam daha fazlaysa kalan sayfaları iste
+    if(firstContent.length>=PAGE_SIZE){
+      for(var p=1;p<pages;p++){
+        jobs.push(searchPage(body,p).catch(function(e){return {_err:e};}));
+      }
+    }
+    return Promise.all(jobs).then(function(rest){
+      var seen={}, all=[], failed=0;
+      [first].concat(rest).forEach(function(d){
+        if(!d||d._err){failed++;return;}
+        (d.content||[]).forEach(function(p){
+          if(p && p.id && !seen[p.id]){seen[p.id]=1; all.push(p);}
+        });
+      });
+      return {content:all, total:total, failed:failed};
+    });
+  });
+}
+
+/* =========================================================
+   GRUPLAMA: API aynı ürünü her zincir için ayrı kayıtla döndürür
+   (örn. A101 "SuperFresh Dondurulmuş Klasik Pizza Tost 200 Gr",
+         BİM  "SuperFresh Dondurulmuş Pizza Tost 200 Gr").
+   Anahtar = marka | gramaj | başlığın sadeleştirilmiş kelime kümesi
+   (marka, gramaj ve genel kelimeler çıkarılır, kelime sırası önemsiz).
+   Çeşit adı (Cheddarlı, Karışık…) kümede kaldığı için çeşitler birleşmez.
+========================================================= */
+var GENEL_KELIMELER={"dondurulmuş":1,"donuk":1,"klasik":1,"orijinal":1,"original":1,"yeni":1,"ve":1,"ile":1};
+var SIZE_RE=/\b\d+(?:[.,]\d+)?\s*(?:gr|g|kg|ml|lt|l|cl)\b/g;
+function normTr(s){
+  return String(s==null?"":s).normalize("NFC").replace(/\u0307/g,"")
+    .toLocaleLowerCase("tr")
+    .replace(/[âà]/g,"a").replace(/[îì]/g,"i").replace(/[ûù]/g,"u").replace(/[éèê]/g,"e")
+    .replace(/[^0-9a-zçğıöşü\s']/g," ").replace(/\s+/g," ").trim();
+}
+function groupKey(p){
+  var brand=normTr(p.brand);
+  var brandTok=brand.split(" ").filter(Boolean);
+  var t=normTr(p.title);
+  var titleSizes=(t.match(SIZE_RE)||[]).map(function(x){return x.replace(/\s+/g,"");});
+  var size=normTr(p.refinedVolumeOrWeight).replace(/\s+/g,"") || titleSizes.join("+");
+  var words=t.replace(SIZE_RE," ").split(" ").filter(function(w){
+    return w && brandTok.indexOf(w)<0 && !GENEL_KELIMELER[w];
+  });
+  var uniq=words.filter(function(w,i){return words.indexOf(w)===i;}).sort();
+  if(!uniq.length && !brand) return "id:"+p.id;   // ayırt edici bilgi yoksa birleştirme
+  return brand+"|"+size+"|"+uniq.join(" ");
+}
+// tek ürünü yeniden bulmak için arama kelimesi: API tüm kelimeleri şart koşar (VE araması);
+// "Klasik", "Dondurulmuş", "200 Gr" gibi zincirden zincire değişen kelimeler atılır,
+// böylece aynı ürünün tüm zincir kayıtları sonuçlara girer.
+function searchKwFor(title){
+  var words=String(title||"").replace(/\b\d+(?:[.,]\d+)?\s*(?:gr|g|kg|ml|lt|l|cl)\b/gi," ")
+    .split(/\s+/).filter(function(w){ return w && !GENEL_KELIMELER[normTr(w)]; });
+  return words.slice(0,5).join(" ") || String(title||"").split(/\s+/).slice(0,5).join(" ");
+}
+function groupProducts(content){
+  var map={}, order=[];
+  content.forEach(function(p){
+    if(!p) return;
+    var k=groupKey(p);
+    var g=map[k];
+    if(!g){
+      g=map[k]={
+        gid:k, id:p.id, ids:[], titles:[], title:p.title||"", brand:p.brand, imageUrl:p.imageUrl,
+        refinedVolumeOrWeight:p.refinedVolumeOrWeight, main_category:p.main_category,
+        categories:p.categories, productDepotInfoList:[], _dep:{}
+      };
+      order.push(k);
+    }
+    g.ids.push(p.id);
+    if(p.title && g.titles.indexOf(p.title)<0) g.titles.push(p.title);
+    if(p.title && p.title.length<g.title.length) g.title=p.title;   // en sade (kısa) başlık
+    if(!g.imageUrl && p.imageUrl) g.imageUrl=p.imageUrl;
+    if(!g.main_category && p.main_category) g.main_category=p.main_category;
+    if(!g.refinedVolumeOrWeight && p.refinedVolumeOrWeight) g.refinedVolumeOrWeight=p.refinedVolumeOrWeight;
+    (p.productDepotInfoList||[]).forEach(function(d){
+      var dk=d.marketAdi+"|"+d.depotId;
+      var i=g._dep[dk];
+      if(i===undefined){ g._dep[dk]=g.productDepotInfoList.length; g.productDepotInfoList.push(d); }
+      else if(d.price<g.productDepotInfoList[i].price){ g.productDepotInfoList[i]=d; }
+    });
+  });
+  return order.map(function(k){ var g=map[k]; delete g._dep; return g; });
+}
+function findGroup(gid){
+  return state.lastResults.filter(function(g){return g.gid===gid;})[0];
+}
+// sepet kaydı bu gruba mı ait (eski kayıtlarda yalnız id vardır)
+function basketItemMatches(item,g){
+  var ids=item.ids||[item.id];
+  if(g.ids.some(function(id){return ids.indexOf(id)>-1;})) return true;
+  if(item.key && item.key===g.gid) return true;
+  return false;
+}
+
+/* =========================================================
+   SIRALAMA
+   Fiyat = grubun filtrelerden sonra görünen en ucuz şube fiyatı
+========================================================= */
+function sortRows(rows){
+  var s=state.sortBy||"price_asc";
+  function tr(a,b){
+    a=String(a||""); b=String(b||"");
+    if(!a && b) return 1; if(a && !b) return -1;      // boş değerler sona
+    return a.localeCompare(b,"tr",{sensitivity:"base"});
+  }
+  rows.sort(function(a,b){
+    if(s==="price_desc") return b.min-a.min;
+    if(s==="unit_asc"){
+      if(a.minUnit===null && b.minUnit===null) return a.min-b.min;
+      if(a.minUnit===null) return 1;
+      if(b.minUnit===null) return -1;
+      if(a.unitT!==b.unitT) return tr(a.unitT,b.unitT);  // kg, lt, adet karışmasın
+      return (a.minUnit-b.minUnit)||(a.min-b.min);
+    }
+    if(s==="brand") return tr(a.prod.brand,b.prod.brand)||(a.min-b.min);
+    if(s==="name")  return tr(a.prod.title,b.prod.title)||(a.min-b.min);
+    return a.min-b.min;
+  });
+}
+
+/* =========================================================
+   KATEGORİ ÇİPLERİ (API'nin main_category alanından)
+========================================================= */
+function buildCatChips(content){
+  elListTools.style.display="flex";
+  var cats={};
+  content.forEach(function(p){ var c=p.main_category||"Diğer"; cats[c]=(cats[c]||0)+1; });
+  var keys=Object.keys(cats).sort(function(a,b){return (cats[b]-cats[a])||a.localeCompare(b,"tr");});
+  if(keys.length<2){ elCatChips.innerHTML=""; return; }
+  elCatChips.innerHTML='<button class="chip'+(state.catFilter?'':' on')+'" data-cat="">Tümü</button>'+
+    keys.map(function(c){
+      return '<button class="chip'+(state.catFilter===c?' on':'')+'" data-cat="'+esc(c)+'">'+
+        esc(c)+'<span class="n">'+cats[c]+'</span></button>';
+    }).join("");
+  elCatChips.querySelectorAll(".chip").forEach(function(ch){
+    ch.addEventListener("click",function(){
+      state.catFilter=ch.getAttribute("data-cat");
+      elCatChips.querySelectorAll(".chip").forEach(function(x){x.classList.toggle("on",x===ch);});
+      render();
+    });
+  });
+}
+
+/* =========================================================
+   FAVORİ ÜRÜNLERDE FİYAT DÜŞTÜ (sunucusuz fiyat alarmı)
+   favSeen[başlık] = {p, m, t}: son görülen en ucuz fiyat
+   Sayfa açılınca favoriler arka planda kontrol edilir; her aramada da güncellenir.
+========================================================= */
+function groupBest(g){
+  var best=null;
+  (g.productDepotInfoList||[]).forEach(function(d){
+    if(typeof d.price==="number" && (best===null || d.price<best.price)) best=d;
+  });
+  return best;
+}
+function findFavTitle(g){
+  for(var i=0;i<g.titles.length;i++){ if(state.favProducts.indexOf(g.titles[i])>-1) return g.titles[i]; }
+  return null;
+}
+function rememberFavPrice(title,g){
+  var b=groupBest(g); if(!b) return;
+  state.favSeen[title]={p:b.price, m:b.marketAdi, t:Date.now()};
+}
+function updateFavSeen(groups){
+  var drops=[], changed=false;
+  groups.forEach(function(g){
+    var t=findFavTitle(g); if(!t) return;
+    var b=groupBest(g); if(!b) return;
+    var old=state.favSeen[t];
+    if(old && b.price<old.p-0.005) drops.push({title:t, old:old.p, now:b.price, m:b.marketAdi});
+    state.favSeen[t]={p:b.price, m:b.marketAdi, t:Date.now()};
+    changed=true;
+  });
+  if(drops.length) showFavDrops(drops);
+  if(changed) saveStore();
+}
+function showFavDrops(drops){
+  elFavAlert.innerHTML='<div class="fa-head"><span>⭐ Favori ürünlerinde fiyat düştü</span>'+
+    '<button class="fa-x" title="Kapat">×</button></div>'+
+    drops.map(function(d){
+      var info=MARKETS[d.m]||{ad:d.m};
+      return '<div class="fa-row"><span class="fa-t" data-go="'+esc(d.title)+'">'+esc(d.title)+'</span>'+
+        '<span class="fa-p"><s>₺'+fmt(d.old)+'</s> → <b>₺'+fmt(d.now)+'</b> · '+esc(info.ad)+'</span></div>';
+    }).join("");
+  elFavAlert.style.display="block";
+  elFavAlert.querySelector(".fa-x").addEventListener("click",function(){elFavAlert.style.display="none";});
+  elFavAlert.querySelectorAll(".fa-t").forEach(function(x){
+    x.addEventListener("click",function(){elQ.value=x.getAttribute("data-go");switchTab("results");doSearch();});
+  });
+}
+// açılışta favori ürünleri (en fazla 10) sırayla kontrol et
+function checkFavDrops(){
+  var favs=state.favProducts.slice(0,10);
+  if(!favs.length) return;
+  fetch(PROXY_NEAREST,{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({latitude:state.loc.lat, longitude:state.loc.lon, distance:7})
+  })
+  .then(function(r){return r.ok?r.text():"[]";})
+  .then(function(txt){
+    var near=[]; try{near=JSON.parse(txt);}catch(e){}
+    var depots=Array.isArray(near)?near.map(function(x){return x.id;}).filter(Boolean):[];
+    var found=[], fails=0, chain=Promise.resolve();
+    favs.forEach(function(t){
+      chain=chain.then(function(){
+        var body={keywords:searchKwFor(t), latitude:state.loc.lat, longitude:state.loc.lon, distance:7};
+        if(depots.length) body.depots=depots;
+        return searchAll(body,1).then(function(d){
+          var g=groupProducts(d.content||[]).filter(function(x){return x.titles.indexOf(t)>-1;})[0];
+          if(g) found.push(g);
+        }).catch(function(e){ fails++; console.warn("Favori fiyat kontrolü başarısız:",t,e); });
+      });
+    });
+    return chain.then(function(){
+      updateFavSeen(found);
+      if(fails) console.warn("Favori fiyat kontrolü: "+fails+"/"+favs.length+" ürün kontrol edilemedi.");
+    });
+  })
+  .catch(function(e){ console.warn("Favori fiyat kontrolü yapılamadı:",e); });
+}
+
+/* =========================================================
    MARKA FİLTRESİ
 ========================================================= */
 function buildBrandFilter(content){
@@ -667,6 +961,10 @@ function render(){
   if(state.brandFilter){
     content=content.filter(function(p){return p.brand===state.brandFilter;});
   }
+  // kategori filtresi uygula
+  if(state.catFilter){
+    content=content.filter(function(p){return (p.main_category||"Diğer")===state.catFilter;});
+  }
 
   // --- GLOBAL birim fiyat: aynı birim tipinde (Kg/Lt/Adet) en düşük unitPriceValue ---
   // birim tipi = unitPrice metninin "/" sonrası ("Kg","Lt","Adet")
@@ -686,7 +984,8 @@ function render(){
     });
   });
 
-  var cardsHtml="";
+  // 1) her grup için görünür şubeleri hesapla, 2) sırala, 3) kartları çiz
+  var rows=[];
   content.forEach(function(prod){
     var depots=(prod.productDepotInfoList||[]).slice();
 
@@ -702,10 +1001,22 @@ function render(){
     if(!depots.length) return;
 
     depots.sort(function(a,b){return a.price-b.price;});
-    var min=depots[0].price, max=depots[depots.length-1].price;
+    var minUnit=null, unitT="";
+    depots.forEach(function(d){
+      if(typeof d.unitPriceValue==="number" && d.unitPriceValue>0 && unitType(d.unitPrice) &&
+         (minUnit===null || d.unitPriceValue<minUnit)){ minUnit=d.unitPriceValue; unitT=unitType(d.unitPrice); }
+    });
+    rows.push({prod:prod, depots:depots, min:depots[0].price, max:depots[depots.length-1].price, minUnit:minUnit, unitT:unitT});
+  });
+  sortRows(rows);
 
-    var prodFav=state.favProducts.indexOf(prod.title)>-1;
-    var inBasket=state.basket.some(function(b){return b.id===prod.id;});
+  var cardsHtml="";
+  rows.forEach(function(row){
+    var prod=row.prod, depots=row.depots;
+    var min=row.min, max=row.max;
+
+    var prodFav=!!findFavTitle(prod);
+    var inBasket=state.basket.some(function(b){return basketItemMatches(b,prod);});
 
     var depotsHtml="";
     depots.forEach(function(d){
@@ -751,12 +1062,13 @@ function render(){
         '<div class="p-head">'+
           (prod.imageUrl?'<img class="p-img" src="'+esc(prod.imageUrl)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'')+
           '<div class="p-meta">'+
-            '<div class="p-title">'+esc(prod.title)+'</div>'+
-            (prod.refinedVolumeOrWeight?'<div class="p-vol">'+esc(prod.refinedVolumeOrWeight)+'</div>':'')+
+            '<div class="p-title"'+(prod.titles.length>1?' title="'+esc(prod.titles.join("\n"))+'"':'')+'>'+esc(prod.title)+'</div>'+
+            ((prod.refinedVolumeOrWeight||prod.ids.length>1)?'<div class="p-vol">'+esc(prod.refinedVolumeOrWeight||"")+
+              (prod.ids.length>1?' <span class="p-merged" title="'+esc(prod.titles.join("\n"))+'">· '+prod.ids.length+' kayıt birleşti</span>':'')+'</div>':'')+
           '</div>'+
           '<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">'+
-            '<button class="star '+(prodFav?"on":"")+'" title="Ürünü favorile" data-pf="'+esc(prod.title)+'">'+(prodFav?"★":"☆")+'</button>'+
-            '<button class="btn-add'+(inBasket?' in':'')+'" data-add="'+esc(prod.id)+'">'+(inBasket?'✓ Sepette':'+ Sepete')+'</button>'+
+            '<button class="star '+(prodFav?"on":"")+'" title="Ürünü favorile" data-pf="'+esc(prod.title)+'" data-gid="'+esc(prod.gid)+'">'+(prodFav?"★":"☆")+'</button>'+
+            '<button class="btn-add'+(inBasket?' in':'')+'" data-add="'+esc(prod.gid)+'">'+(inBasket?'✓ Sepette':'+ Sepete')+'</button>'+
           '</div>'+
         '</div>'+
         '<ul class="depots">'+depotsHtml+'</ul>'+
@@ -766,11 +1078,17 @@ function render(){
 
   if(!cardsHtml){
     setState('<div class="state"><div class="big">⭐</div><h4>Filtreye uyan sonuç yok</h4>'+
-      '<p>Market filtrelerini, markayı veya "sadece favori marketler" seçeneğini gevşet.</p></div>');
+      '<p>Market filtrelerini, markayı, kategoriyi veya "sadece favori marketler" seçeneğini gevşet.</p></div>');
     return;
   }
 
-  setState(cardsHtml);
+  // kayıt bilgisi: eksik/kesik sonuç sessiz kalmasın
+  var m=state.lastMeta, note="";
+  if(m){
+    if(m.failed) note+='<div class="res-note warn">⚠ Bazı sonuç sayfaları yüklenemedi; liste eksik olabilir.</div>';
+    if(m.total>m.fetched) note+='<div class="res-note">İlk '+m.fetched+' kayıt gösteriliyor (toplam '+m.total+'). Aramayı daraltabilirsin.</div>';
+  }
+  setState(note+cardsHtml);
   bindStars();
   bindBasketButtons();
 }
@@ -789,8 +1107,17 @@ function bindStars(){
   elResults.querySelectorAll(".star[data-pf]").forEach(function(b){
     b.addEventListener("click",function(){
       var t=b.getAttribute("data-pf");
-      var i=state.favProducts.indexOf(t);
-      if(i>-1) state.favProducts.splice(i,1); else state.favProducts.push(t);
+      var g=findGroup(b.getAttribute("data-gid"));
+      var titles=g?g.titles:[t];
+      // grubun herhangi bir başlığı favorideyse hepsini çıkar, değilse ekle
+      var had=titles.filter(function(x){return state.favProducts.indexOf(x)>-1;});
+      if(had.length){
+        state.favProducts=state.favProducts.filter(function(x){return had.indexOf(x)<0;});
+        had.forEach(function(x){delete state.favSeen[x];});
+      }else{
+        state.favProducts.push(t);
+        if(g) rememberFavPrice(t,g);   // fiyat düşüşü için başlangıç fiyatı
+      }
       saveStore(); render(); renderFavPanel();
     });
   });
@@ -800,15 +1127,15 @@ function bindStars(){
 function bindBasketButtons(){
   elResults.querySelectorAll(".btn-add").forEach(function(b){
     b.addEventListener("click",function(){
-      var id=b.getAttribute("data-add");
-      var prod=state.lastResults.filter(function(p){return p.id===id;})[0];
+      var prod=findGroup(b.getAttribute("data-add"));
       if(!prod) return;
-      var idx=state.basket.findIndex(function(x){return x.id===id;});
+      var idx=state.basket.findIndex(function(x){return basketItemMatches(x,prod);});
       if(idx>-1){
         state.basket.splice(idx,1);
       }else{
+        // ids: gruptaki tüm zincir kayıtları -> sepette tüm marketlerin fiyatı gelir
         state.basket.push({
-          id:prod.id, title:prod.title, imageUrl:prod.imageUrl||""
+          id:prod.id, ids:prod.ids.slice(), key:prod.gid, title:prod.title, imageUrl:prod.imageUrl||""
         });
       }
       saveStore(); updateBasketCount(); render();
@@ -859,6 +1186,7 @@ function renderFavPanel(){
       x.addEventListener("click",function(){
         var t=x.getAttribute("data-rmp");
         var i=state.favProducts.indexOf(t); if(i>-1) state.favProducts.splice(i,1);
+        delete state.favSeen[t];
         saveStore(); renderFavPanel(); render();
       });
     });
@@ -873,7 +1201,8 @@ function initBackup(){
     var data={
       _app:"Sepet Dedektifi", _v:2, tarih:new Date().toISOString(),
       favMarkets:state.favMarkets, favProducts:state.favProducts, loc:state.loc,
-      priceHistory:state.priceHistory, basket:state.basket, recentSearches:state.recentSearches
+      priceHistory:state.priceHistory, basket:state.basket, recentSearches:state.recentSearches,
+      favSeen:state.favSeen
     };
     downloadBlob(JSON.stringify(data,null,2), "sepet-dedektifi-yedek.json", "application/json");
   });
@@ -890,6 +1219,7 @@ function initBackup(){
         if(d.priceHistory) state.priceHistory=d.priceHistory;
         if(Array.isArray(d.basket)) state.basket=d.basket;
         if(Array.isArray(d.recentSearches)) state.recentSearches=d.recentSearches;
+        if(d.favSeen) state.favSeen=d.favSeen;
         saveStore(); renderFavPanel(); renderRecents(); updateBasketCount(); render();
         alert("Yedek yüklendi ✓");
       }catch(err){alert("Geçersiz yedek dosyası.");}
@@ -1028,22 +1358,18 @@ function fetchBasketItem(item){
   .then(function(txt){
     var near=[]; try{near=JSON.parse(txt);}catch(e){}
     var depots=Array.isArray(near)?near.map(function(x){return x.id;}).filter(Boolean):[];
-    // ürünün başlığıyla ara (ilk 4-5 kelime yeterli, isabeti artırır)
-    var kw=item.title.split(/\s+/).slice(0,5).join(" ");
+    // ürünün başlığıyla ara (gramaj ve genel kelimeler atılır ki tüm zincir kayıtları gelsin)
+    var kw=searchKwFor(item.title);
     var body={keywords:kw, pages:0, size:24, latitude:state.loc.lat, longitude:state.loc.lon, distance:7};
     if(depots.length) body.depots=depots;
-    return fetch(PROXY_SEARCH,{
-      method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(body)
-    });
+    return searchAll(body,1);
   })
-  .then(function(r){return r.ok?r.text():"";})
-  .then(function(txt){
-    var data; try{data=JSON.parse(txt);}catch(e){return {item:item, depots:[]};}
-    var content=(data&&data.content)||[];
-    // önce id ile birebir eşleşeni bul; bulunamazsa başlık birebir; yine yoksa ilk sonuç
-    var match=content.filter(function(p){return p.id===item.id;})[0]
-           || content.filter(function(p){return p.title===item.title;})[0]
+  .then(function(data){
+    // sonuçları grupla: aynı ürünün tüm zincir kayıtları tek grupta toplanır
+    var content=groupProducts((data&&data.content)||[]);
+    // önce id ile eşleşen grup; bulunamazsa grup anahtarı; sonra başlık; yine yoksa ilk sonuç
+    var match=content.filter(function(g){return basketItemMatches(item,g);})[0]
+           || content.filter(function(g){return g.titles.indexOf(item.title)>-1;})[0]
            || content[0];
     if(!match) return {item:item, depots:[]};
     var dl=(match.productDepotInfoList||[]).map(function(d){
@@ -1173,6 +1499,10 @@ renderFavPanel();
 renderRecents();
 updateBasketCount();
 elBrand.addEventListener("change",function(){state.brandFilter=elBrand.value;render();});
+if(!elSort.querySelector('option[value="'+state.sortBy+'"]')) state.sortBy="price_asc";
+elSort.value=state.sortBy;
+elSort.addEventListener("change",function(){state.sortBy=elSort.value;saveStore();render();});
+checkFavDrops();
 elGo.addEventListener("click",doSearch);
 elQ.addEventListener("keydown",function(e){if(e.key==="Enter")doSearch();});
 </script>

@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sepet Dedektifi — Market Fiyat Karşılaştırma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0A0A0A;
+  --paper:#FAF8F3;
+  --red:#E63946;
+  --green:#2A9D8F;
+  --amber:#F4A261;
+  --line:#1f1f1f1a;
+  --muted:#6b6b66;
+  --card:#fffefb;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.5;
+  /* fiş kağıdı ince doku */
+  background-image:repeating-linear-gradient(0deg,#0000 0 27px,#0a0a0a06 27px 28px);
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 80px}
+
+/* ---- ÜST BAŞLIK ---- */
+header{padding:28px 0 18px;border-bottom:2px dashed #0a0a0a26}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand h1{
+  font-family:'Space Grotesk',sans-serif;font-weight:700;
+  font-size:clamp(26px,6vw,40px);letter-spacing:-.02em;line-height:1
+}
+.brand .tag{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;letter-spacing:.02em}
+.sub{margin-top:6px;font-size:13px;color:var(--muted)}
+
+/* ---- KONUM ---- */
+.loc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.loc select,.loc button,.search input,.search button{font-family:'Inter',sans-serif}
+.loc select{
+  appearance:none;background:var(--card);border:1.5px solid var(--ink);
+  padding:9px 30px 9px 12px;border-radius:9px;font-size:14px;font-weight:500;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%230A0A0A' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center
+}
+.btn-gps{
+  background:var(--ink);color:var(--paper);border:1.5px solid var(--ink);
+  padding:9px 14px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:transform .1s
+}
+.btn-gps:hover{transform:translateY(-1px)}
+.btn-gps:active{transform:translateY(0)}
+.loc-status{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;width:100%}
+.loc-status b{color:var(--green)}
+
+/* ---- ARAMA ---- */
+.search{display:flex;gap:8px;margin-top:16px}
+.search input{
+  flex:1;background:var(--card);border:1.5px solid var(--ink);border-radius:11px;
+  padding:14px 16px;font-size:16px;font-weight:500
+}
+.search input:focus{outline:3px solid #2A9D8F44;border-color:var(--green)}
+.search button{
+  background:var(--red);color:#fff;border:1.5px solid var(--red);border-radius:11px;
+  padding:0 22px;font-size:16px;font-weight:700;cursor:pointer;transition:transform .1s
+}
+.search button:hover{transform:translateY(-1px)}
+.search button:disabled{opacity:.5;cursor:wait;transform:none}
+
+/* ---- FİLTRELER ---- */
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.chip{
+  font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;
+  padding:6px 11px;border-radius:20px;border:1.5px solid #0a0a0a33;
+  background:transparent;color:var(--muted);cursor:pointer;user-select:none;transition:all .12s
+}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.toggle-fav{
+  margin-left:auto;font-size:13px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  color:var(--muted);font-weight:500;user-select:none
+}
+.toggle-fav input{accent-color:var(--green);width:16px;height:16px}
+
+/* ---- SONUÇLAR ---- */
+.results{margin-top:26px;display:flex;flex-direction:column;gap:20px}
+.product{
+  background:var(--card);border:1.5px solid var(--ink);border-radius:14px;overflow:hidden;
+  box-shadow:3px 3px 0 #0a0a0a14
+}
+.p-head{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-bottom:1px dashed #0a0a0a26}
+.p-img{width:48px;height:48px;border-radius:8px;object-fit:contain;background:#fff;border:1px solid var(--line);flex-shrink:0}
+.p-meta{flex:1;min-width:0}
+.p-title{font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:15px;line-height:1.3}
+.p-vol{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:2px}
+.star{
+  background:none;border:none;cursor:pointer;font-size:20px;line-height:1;color:#0a0a0a33;
+  padding:2px;flex-shrink:0;transition:transform .12s,color .12s
+}
+.star:hover{transform:scale(1.2)}
+.star.on{color:var(--green)}
+
+.depots{list-style:none}
+.depot{
+  display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid #0a0a0a0f;
+  position:relative
+}
+.depot:last-child{border-bottom:none}
+.depot.fav{background:#2A9D8F0d}
+.depot.cheapest{background:#E639460a}
+.d-star{font-size:17px}
+.d-info{flex:1;min-width:0}
+.d-market{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;display:flex;align-items:center;gap:7px}
+.d-badge{
+  font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.04em;
+  background:var(--red);color:#fff;padding:2px 6px;border-radius:4px;transform:rotate(-3deg)
+}
+.d-depot{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-price{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px;text-align:right;white-space:nowrap}
+.d-price.low{color:var(--red)}
+.d-unit{font-size:10px;color:var(--muted);font-weight:400}
+.d-disc{font-size:10px;color:var(--green);font-weight:600;font-family:'JetBrains Mono',monospace}
+.p-foot{padding:10px 16px;font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.p-foot .save{color:var(--green);font-weight:600}
+
+/* ---- FAVORİLER PANELİ ---- */
+.fav-panel{
+  margin-top:30px;background:#fff;border:1.5px solid var(--ink);border-radius:14px;padding:16px;
+  box-shadow:3px 3px 0 #2A9D8F22
+}
+.fav-panel h3{font-family:'Space Grotesk',sans-serif;font-size:15px;display:flex;align-items:center;gap:7px;margin-bottom:12px}
+.fav-row{margin-bottom:12px}
+.fav-row:last-child{margin-bottom:0}
+.fav-row .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:6px}
+.fav-tags{display:flex;flex-wrap:wrap;gap:6px}
+.fav-tag{
+  font-size:13px;background:var(--paper);border:1.5px solid #0a0a0a26;border-radius:8px;
+  padding:5px 9px;display:inline-flex;align-items:center;gap:7px
+}
+.fav-tag .go{cursor:pointer;font-weight:600;color:var(--ink)}
+.fav-tag .go:hover{color:var(--green)}
+.fav-tag .rm{cursor:pointer;color:#0a0a0a55;font-size:15px;line-height:1}
+.fav-tag .rm:hover{color:var(--red)}
+.fav-empty{font-size:12px;color:var(--muted);font-style:italic}
+.fav-actions{margin-top:14px;padding-top:12px;border-top:1px dashed #0a0a0a26;display:flex;gap:8px;flex-wrap:wrap}
+.mini{
+  font-size:12px;font-weight:600;padding:7px 12px;border-radius:8px;cursor:pointer;
+  background:transparent;border:1.5px solid var(--ink);color:var(--ink);font-family:'Inter',sans-serif
+}
+.mini:hover{background:var(--ink);color:var(--paper)}
+
+/* ---- DURUMLAR ---- */
+.state{text-align:center;padding:48px 20px;color:var(--muted)}
+.state .big{font-size:40px;margin-bottom:10px}
+.state h4{font-family:'Space Grotesk',sans-serif;color:var(--ink);font-size:17px;margin-bottom:6px;font-weight:500}
+.state p{font-size:14px;max-width:380px;margin:0 auto}
+.spinner{width:34px;height:34px;border:3px solid #0a0a0a1a;border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{color:var(--red)}
+.err .mini{margin-top:14px;border-color:var(--red);color:var(--red)}
+.err .mini:hover{background:var(--red);color:#fff}
+
+footer{margin-top:40px;padding-top:18px;border-top:2px dashed #0a0a0a26;font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-align:center;line-height:1.7}
+
+/* ---- SON ARAMALAR ---- */
+.recents{margin-top:10px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.recents .rc{cursor:pointer;background:var(--card);border:1px solid #0a0a0a26;border-radius:14px;padding:3px 10px;color:var(--ink);font-weight:500}
+.recents .rc:hover{border-color:var(--green);color:var(--green)}
+
+/* ---- MARKA FİLTRESİ ---- */
+.brand-filter{position:relative}
+.brand-filter select{
+  appearance:none;background:var(--card);border:1.5px solid #0a0a0a33;border-radius:20px;
+  padding:6px 26px 6px 11px;font-size:12px;font-family:'JetBrains Mono',monospace;cursor:pointer;color:var(--ink);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%230A0A0A' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center
+}
+
+/* ---- SIRALAMA + KATEGORİ ---- */
+.list-tools{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;align-items:center}
+.list-tools select{
+  appearance:none;background:var(--card);border:1.5px solid var(--ink);border-radius:20px;
+  padding:6px 26px 6px 11px;font-size:12px;font-family:'JetBrains Mono',monospace;cursor:pointer;color:var(--ink);font-weight:500;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%230A0A0A' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center
+}
+.cat-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cat-chips .chip .n{opacity:.6;margin-left:4px}
+.p-merged{color:var(--green)}
+.res-note{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-align:center}
+.res-note.warn{color:var(--red)}
+
+/* ---- FAVORİ FİYAT DÜŞTÜ BANDI ---- */
+.fav-alert{margin-top:18px;background:#2A9D8F12;border:1.5px solid var(--green);border-radius:12px;padding:12px 14px;font-size:13px}
+.fav-alert .fa-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--green);margin-bottom:4px}
+.fav-alert .fa-x{cursor:pointer;color:#0a0a0a55;font-size:18px;line-height:1;background:none;border:none}
+.fav-alert .fa-x:hover{color:var(--red)}
+.fav-alert .fa-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px dashed #0a0a0a1a;flex-wrap:wrap}
+.fav-alert .fa-t{cursor:pointer;font-weight:600}
+.fav-alert .fa-t:hover{color:var(--green)}
+.fav-alert .fa-p{font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.fav-alert .fa-p s{color:var(--muted)}
+
+/* ---- SEKME ÇUBUĞU ---- */
+.tabs{display:flex;gap:4px;margin-top:18px;border-bottom:2px solid var(--ink)}
+.tab{
+  flex:1;font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:13px;
+  padding:10px 6px;border:1.5px solid var(--ink);border-bottom:none;border-radius:9px 9px 0 0;
+  background:transparent;color:var(--muted);cursor:pointer;transition:all .12s;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px
+}
+.tab.on{background:var(--ink);color:var(--paper)}
+.tab .cnt{font-family:'JetBrains Mono',monospace;font-size:10px;opacity:.8}
+.panel{display:none}
+.panel.on{display:block}
+
+/* depot ek bilgileri */
+.d-unit.best{color:var(--green);font-weight:700}
+.d-cheapunit{color:var(--green)}
+.d-disc2{font-size:10px;color:#fff;background:var(--green);padding:1px 5px;border-radius:4px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.d-drop{font-size:10.5px;color:var(--green);font-weight:600;font-family:'JetBrains Mono',monospace}
+.d-rise{font-size:10.5px;color:var(--amber);font-weight:600;font-family:'JetBrains Mono',monospace}
+.btn-add{
+  background:var(--green);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;
+  padding:6px 11px;cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap;transition:transform .1s
+}
+.btn-add:hover{transform:translateY(-1px)}
+.btn-add.in{background:var(--ink)}
+
+/* ---- TREND ---- */
+.trend-pick{width:100%;max-width:100%;margin-bottom:16px;background:var(--card);border:1.5px solid var(--ink);
+  border-radius:9px;padding:10px 12px;font-size:14px;font-weight:500;font-family:'Inter',sans-serif}
+.chart-wrap{background:var(--card);border:1.5px solid var(--ink);border-radius:12px;padding:16px;box-shadow:3px 3px 0 #0a0a0a14}
+.chart-svg{width:100%;height:auto;display:block}
+.chart-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--muted)}
+.chart-meta b{color:var(--ink)}
+.chart-stat{display:flex;gap:5px;align-items:center}
+.chart-stat .lo{color:var(--green)}
+.chart-stat .hi{color:var(--red)}
+
+/* ---- SEPET ---- */
+.basket-store{border:1.5px solid var(--ink);border-radius:12px;margin-bottom:14px;overflow:hidden;box-shadow:3px 3px 0 #0a0a0a14;background:var(--card)}
+.bs-head{display:flex;align-items:center;gap:9px;padding:11px 14px;border-bottom:1px dashed #0a0a0a26;font-family:'Space Grotesk',sans-serif;font-weight:700}
+.bs-head .loc{margin-left:auto;font-size:11px;color:var(--muted);font-weight:400;font-family:'JetBrains Mono',monospace}
+.bs-item{display:flex;align-items:center;gap:9px;padding:9px 14px;font-size:13px;border-bottom:1px solid #0a0a0a0d}
+.bs-item:last-child{border-bottom:none}
+.bs-item .x{margin-left:auto;cursor:pointer;color:#0a0a0a44;font-size:16px}
+.bs-item .x:hover{color:var(--red)}
+.bs-item .pr{font-family:'JetBrains Mono',monospace;font-weight:700}
+.bs-sub{padding:9px 14px;font-size:12px;font-family:'JetBrains Mono',monospace;text-align:right;background:#0a0a0a06;font-weight:700}
+.basket-totals{background:var(--card);border:1.5px solid var(--ink);border-radius:12px;padding:14px;margin-top:6px;box-shadow:3px 3px 0 #2A9D8F22}
+.bt-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;font-size:13px}
+.bt-row:not(:last-child){border-bottom:1px dashed #0a0a0a1a}
+.bt-row .v{font-family:'JetBrains Mono',monospace;font-weight:700}
+.bt-row.best .v{color:var(--green)}
+.bt-save{color:var(--green);font-weight:700;font-size:12px}
+.basket-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:480px){
+  .d-depot{max-width:110px}
+  .search button{padding:0 16px}
+  .tab{font-size:12px;padding:9px 4px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <h1>Sepet Dedektifi</h1>
+      <span class="tag">v1 · TÜBİTAK verisi</span>
+    </div>
+    <p class="sub">Bir ürünü ara, konumuna en yakın marketlerde kim daha ucuz gör. Favori market ve ürünlerini ⭐ ile sabitle.</p>
+
+    <div class="loc">
+      <select id="ilSelect" aria-label="İl seçin"></select>
+      <select id="ilceSelect" aria-label="İlçe seçin" style="display:none"></select>
+      <button class="btn-gps" id="gpsBtn">📍 Konumumu kullan</button>
+      <span class="loc-status" id="locStatus">Konum: İstanbul (varsayılan)</span>
+    </div>
+
+    <div class="search">
+      <input id="q" type="text" placeholder='Ürün ara… örn: clear şampuan, süt, kahve' autocomplete="off" enterkeyhint="search">
+      <button id="goBtn">Ara</button>
+    </div>
+
+    <div class="recents" id="recents" style="display:none"></div>
+
+    <div class="filters" id="filters">
+      <!-- market çipleri JS ile -->
+      <label class="toggle-fav"><input type="checkbox" id="favOnly"> ⭐ Sadece favori marketler</label>
+    </div>
+
+    <div class="brand-filter" id="brandFilterWrap" style="display:none;margin-top:10px">
+      <select id="brandFilter" aria-label="Marka filtresi"><option value="">🏷 Tüm markalar</option></select>
+    </div>
+
+    <div class="list-tools" id="listTools" style="display:none">
+      <select id="sortSelect" aria-label="Sıralama">
+        <option value="price_asc">↑ Fiyat: ucuzdan pahalıya</option>
+        <option value="price_desc">↓ Fiyat: pahalıdan ucuza</option>
+        <option value="unit_asc">⚖ Birim fiyat (₺/kg, ₺/lt)</option>
+        <option value="brand">🏷 Marka (A→Z)</option>
+        <option value="name">🔤 İsim (A→Z)</option>
+      </select>
+      <div class="cat-chips" id="catChips"></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" data-tab="results">📊 Sonuçlar</button>
+      <button class="tab" data-tab="trend">📈 Trend</button>
+      <button class="tab" data-tab="basket">🧺 Sepet <span class="cnt" id="basketCnt"></span></button>
+    </div>
+  </header>
+
+  <!-- SONUÇLAR -->
+  <div class="panel on" id="panel-results">
+    <div class="fav-alert" id="favAlert" style="display:none"></div>
+    <div class="results" id="results">
+      <div class="state">
+        <div class="big">🧾</div>
+        <h4>Aramaya hazır</h4>
+        <p>Yukarıdan bir ürün adı yaz. Sonuçlar konumuna göre en ucuzdan pahalıya sıralanır.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TREND -->
+  <div class="panel" id="panel-trend">
+    <div id="trendBody">
+      <div class="state">
+        <div class="big">📈</div>
+        <h4>Henüz veri yok</h4>
+        <p>Ürün arattıkça en ucuz fiyatları burada birikir. Birkaç arama sonra trend grafiği oluşur.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEPET -->
+  <div class="panel" id="panel-basket">
+    <div id="basketBody">
+      <div class="state">
+        <div class="big">🧺</div>
+        <h4>Sepetin boş</h4>
+        <p>Sonuçlarda bir ürünün yanındaki “+ Sepete” ile ekle. Sonra mağaza mağaza en ucuz dağılımı burada görürsün.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="fav-panel" id="favPanel">
+    <h3>⭐ Favorilerim</h3>
+    <div class="fav-row">
+      <div class="lbl">Marketler / Şubeler</div>
+      <div class="fav-tags" id="favMarkets"><span class="fav-empty">Henüz favori market yok. Sonuçlarda ☆ simgesine dokun.</span></div>
+    </div>
+    <div class="fav-row">
+      <div class="lbl">Ürünler</div>
+      <div class="fav-tags" id="favProducts"><span class="fav-empty">Henüz favori ürün yok. Ürün başlığındaki ☆ ile ekle.</span></div>
+    </div>
+    <div class="fav-actions">
+      <button class="mini" id="exportBtn">⬇ Yedek indir (JSON)</button>
+      <button class="mini" id="importBtn">⬆ Yedek yükle</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none">
+    </div>
+  </section>
+
+  <footer>
+    Veri kaynağı: marketfiyati.org.tr (TÜBİTAK BİLGEM) · 7 zincir: BİM, A101, ŞOK, Migros, CarrefourSA, Hakmar, Tarım Kredi<br>
+    Fiyatlar günlük güncellenir, şube rafıyla farklılık gösterebilir · Bu araç satış yapmaz, yalnızca kıyaslar
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   AYARLAR
+========================================================= */
+// marketfiyati API'sinin WAF'ı doğrudan/Cloudflare erişimini engelliyor.
+// Bu yüzden Deno Deploy üzerindeki özel proxy kullanılıyor (doğru header'ları o ekler).
+// Konum filtresi: önce /nearest ile yakın şubelerin ID'leri alınır,
+// sonra /search bu depot ID'leriyle çağrılır (API konumu yalnızca böyle dikkate alır).
+var PROXY_BASE   = "https://wide-kiwi-2894.recinilt.deno.net";
+var PROXY_SEARCH = PROXY_BASE + "/search";
+var PROXY_NEAREST= PROXY_BASE + "/nearest";
+
+// Market kimlik -> görünen ad + renk (logo yerine renkli rozet)
+var MARKETS = {
+  bim:         {ad:"BİM",         renk:"#ED1C24"},
+  a101:        {ad:"A101",        renk:"#003C8F"},
+  sok:         {ad:"ŞOK",         renk:"#F9A01B"},
+  migros:      {ad:"Migros",      renk:"#F37021"},
+  carrefour:   {ad:"CarrefourSA", renk:"#004B93"},
+  hakmar:      {ad:"Hakmar",      renk:"#E2001A"},
+  tarim_kredi: {ad:"Tarım Kredi", renk:"#1B7A3D"}
+};
+
+// İl + ilçe merkez koordinatları (yaygın iller; ilçe seçilince hassaslaşır)
+// 81 il + 973 ilçe, ilçe merkezi koordinatlı (Photon/OSM ile derlendi).
+// İlçe seçilince o ilçenin gerçek koordinatı kullanılır; GPS daha da hassastır.
+var KONUMLAR={"Adana":{"lat":37.00167,"lon":35.32889,"ilceler":{"Aladağ":[37.54525,35.39444],"Ceyhan":[37.02888,35.81244],"Çukurova":[37.04689,35.28233],"Feke":[37.81476,35.91165],"İmamoğlu":[37.25771,35.66134],"Karaisalı":[37.19136,34.93928],"Karataş":[36.5646,35.38414],"Kozan":[37.44779,35.81663],"Pozantı":[37.42291,34.87317],"Saimbeyli":[37.98456,36.08883],"Sarıçam":[37.06349,35.37505],"Seyhan":[36.98636,35.32529],"Tufanbeyli":[38.2603,36.22207],"Yumurtalık":[36.76759,35.79159],"Yüreğir":[36.98946,35.34088]}},"Adıyaman":{"lat":37.76472,"lon":38.27861,"ilceler":{"Besni":[37.69109,37.86227],"Çelikhan":[38.03331,38.24239],"Gerger":[38.02934,39.03332],"Gölbaşı":[37.7844,37.63956],"Kahta":[37.78607,38.62172],"Merkez":[37.7603,38.2773],"Samsat":[37.5785,38.48092],"Sincik":[38.02913,38.61943],"Tut":[37.79428,37.91491]}},"Afyonkarahisar":{"lat":38.75028,"lon":30.55667,"ilceler":{"Başmakçı":[37.89736,30.00978],"Bayat":[38.98442,30.92558],"Bolvadin":[38.71159,31.04549],"Çay":[38.62834,31.03555],"Çobanlar":[38.68823,30.73887],"Dazkırı":[37.90206,29.86247],"Dinar":[38.06559,30.15636],"Emirdağ":[39.0195,31.15026],"Evciler":[38.02705,29.92136],"Hocalar":[38.58081,29.96688],"İhsaniye":[39.01349,30.4032],"İscehisar":[38.86209,30.75097],"Kızılören":[38.25783,30.14916],"Merkez":[38.78411,30.46631],"Sandıklı":[38.45847,30.2608],"Sinanpaşa":[38.74519,30.24521],"Sultandağı":[38.54793,31.26824],"Şuhut":[38.53396,30.54613]}},"Ağrı":{"lat":39.71944,"lon":43.05056,"ilceler":{"Diyadin":[39.53977,43.6712],"Doğubayazıt":[39.54834,44.07936],"Eleşkirt":[39.79838,42.67547],"Hamur":[39.60933,42.9882],"Merkez":[39.71378,43.01978],"Patnos":[39.27272,42.89898],"Taşlıçay":[39.63333,43.37768],"Tutak":[39.53936,42.77275]}},"Amasya":{"lat":40.64972,"lon":35.83528,"ilceler":{"Göynücek":[40.39715,35.52369],"Gümüşhacıköy":[40.87362,35.2159],"Hamamözü":[40.7832,35.02421],"Merkez":[40.63397,35.81639],"Merzifon":[40.83835,35.52714],"Suluova":[40.83641,35.64556],"Taşova":[40.76035,36.32197]}},"Ankara":{"lat":39.92077,"lon":32.85411,"ilceler":{"Akyurt":[40.13075,33.08707],"Altındağ":[39.93624,32.84272],"Ayaş":[40.01514,32.33242],"Bala":[39.55336,33.12375],"Beypazarı":[40.16565,31.92046],"Çamlıdere":[40.38785,32.38277],"Çankaya":[39.92078,32.85405],"Çubuk":[40.13115,32.9512],"Elmadağ":[39.91732,33.23439],"Etimesgut":[39.95821,32.63237],"Evren":[39.02212,33.80786],"Gölbaşı":[39.79253,32.80667],"Güdül":[40.21046,32.24323],"Haymana":[39.43414,32.49879],"Kahramankazan":[40.20544,32.68131],"Kalecik":[40.0764,33.44504],"Keçiören":[39.97771,32.86698],"Kızılcahamam":[40.47009,32.65286],"Mamak":[39.93175,32.91087],"Nallıhan":[40.18882,31.35035],"Polatlı":[39.58567,32.14173],"Pursaklar":[40.03811,32.89691],"Sincan":[39.96454,32.58399],"Şereflikoçhisar":[38.93893,33.54388],"Yenimahalle":[39.93964,32.83786]}},"Antalya":{"lat":36.88414,"lon":30.70563,"ilceler":{"Akseki":[37.04564,31.78968],"Aksu":[36.92268,30.81272],"Alanya":[36.54365,32.00192],"Demre":[36.24457,29.98762],"Döşemealtı":[37.05256,30.62515],"Elmalı":[36.73838,29.91836],"Finike":[36.30461,30.14453],"Gazipaşa":[36.26827,32.31751],"Gündoğmuş":[36.81434,31.99833],"İbradı":[37.09694,31.59694],"Kaş":[36.19938,29.64134],"Kemer":[36.60138,30.56386],"Kepez":[36.91763,30.71499],"Konyaaltı":[36.87261,30.65036],"Korkuteli":[37.08147,30.16594],"Kumluca":[36.3669,30.28584],"Manavgat":[36.78701,31.44067],"Muratpaşa":[36.88657,30.70302],"Serik":[36.91687,31.10475]}},"Artvin":{"lat":41.18222,"lon":41.81889,"ilceler":{"Ardanuç":[41.12229,42.06818],"Arhavi":[41.35207,41.30935],"Borçka":[41.35003,41.68596],"Hopa":[41.38875,41.41816],"Kemalpaşa":[41.48108,41.52705],"Merkez":[41.36278,41.67671],"Murgul":[41.27968,41.56413],"Şavşat":[41.25249,42.35689],"Yusufeli":[40.93321,41.76907]}},"Aydın":{"lat":37.84444,"lon":27.84556,"ilceler":{"Bozdoğan":[37.57182,28.52484],"Buharkent":[37.96547,28.7435],"Çine":[37.49479,28.12803],"Didim":[37.36969,27.26848],"Efeler":[37.84838,27.84359],"Germencik":[37.87311,27.59579],"İncirliova":[37.85375,27.72509],"Karacasu":[37.78152,28.59562],"Karpuzlu":[37.55903,27.83609],"Koçarlı":[37.76222,27.70734],"Köşk":[37.85158,28.05152],"Kuşadası":[37.86324,27.26687],"Kuyucak":[37.90969,28.45948],"Nazilli":[37.91406,28.32709],"Söke":[37.75198,27.40563],"Sultanhisar":[37.88732,28.15573],"Yenipazar":[37.82329,28.19573]}},"Balıkesir":{"lat":39.64861,"lon":27.8825,"ilceler":{"Altıeylül":[39.64689,27.88856],"Ayvalık":[39.3181,26.69167],"Balya":[39.74986,27.57966],"Bandırma":[40.35547,27.96976],"Bigadiç":[39.53796,28.01176],"Burhaniye":[39.50302,26.98074],"Dursunbey":[39.54729,28.65299],"Edremit":[39.59384,27.01568],"Erdek":[40.39744,27.79099],"Gömeç":[39.39015,26.84116],"Gönen":[40.10441,27.6564],"Havran":[39.57452,27.17132],"İvrindi":[39.58202,27.48526],"Karesi":[39.64739,27.88798],"Kepsut":[39.68987,28.15288],"Manyas":[39.97445,27.78242],"Marmara":[39.54008,28.02288],"Savaştepe":[39.3827,27.65019],"Sındırgı":[39.23871,28.17491],"Susurluk":[39.91838,28.15319]}},"Bilecik":{"lat":40.14556,"lon":29.97917,"ilceler":{"Bozüyük":[39.88053,30.04266],"Gölpazarı":[40.28394,30.31654],"İnhisar":[40.05029,30.38485],"Merkez":[40.13914,29.97804],"Osmaneli":[40.36431,30.02744],"Pazaryeri":[39.99541,29.90313],"Söğüt":[40.01555,30.18143],"Yenipazar":[40.17668,30.51908]}},"Bingöl":{"lat":38.885,"lon":40.49861,"ilceler":{"Adaklı":[39.22853,40.48266],"Genç":[38.75185,40.55764],"Karlıova":[39.2946,41.01024],"Kiğı":[39.31037,40.34963],"Merkez":[39.22825,40.07035],"Solhan":[38.96594,41.05181],"Yayladere":[39.22751,40.06858],"Yedisu":[39.43396,40.54512]}},"Bitlis":{"lat":38.39528,"lon":42.12361,"ilceler":{"Adilcevaz":[38.80431,42.73464],"Ahlat":[38.75465,42.48333],"Güroymak":[38.57417,42.02533],"Hizan":[38.22501,42.42632],"Merkez":[38.45897,42.1498],"Mutki":[38.40897,41.92194],"Tatvan":[38.4932,42.28781]}},"Bolu":{"lat":40.73528,"lon":31.60639,"ilceler":{"Dörtdivan":[40.72064,32.0626],"Gerede":[40.79875,32.20091],"Göynük":[40.25198,30.81112],"Kıbrıscık":[40.40879,31.84872],"Mengen":[40.93966,32.07483],"Merkez":[40.73693,31.65735],"Mudurnu":[40.4657,31.21123],"Seben":[40.40851,31.57135],"Yeniçağa":[40.77039,32.03364]}},"Burdur":{"lat":37.72111,"lon":30.29056,"ilceler":{"Ağlasun":[37.64966,30.53319],"Altınyayla":[36.99618,29.54677],"Bucak":[37.491,30.56947],"Çavdır":[37.07263,29.72826],"Çeltikçi":[37.5338,30.48261],"Gölhisar":[37.15109,29.51072],"Karamanlı":[37.37093,29.8226],"Kemer":[37.3539,30.06113],"Merkez":[37.72524,30.29178],"Tefenni":[37.31325,29.77598],"Yeşilova":[37.50644,29.75524]}},"Bursa":{"lat":40.18222,"lon":29.06111,"ilceler":{"Büyükorhan":[39.79424,28.91915],"Gemlik":[40.43017,29.15707],"Gürsu":[40.21758,29.19356],"Harmancık":[39.67722,29.15382],"İnegöl":[40.08004,29.50965],"İznik":[40.43034,29.72237],"Karacabey":[40.21598,28.35906],"Keles":[39.91289,29.23417],"Kestel":[40.20075,29.21287],"Mudanya":[40.37526,28.88379],"Mustafakemalpaşa":[40.03505,28.41327],"Nilüfer":[40.23897,28.86975],"Orhaneli":[39.90266,28.98669],"Orhangazi":[40.49554,29.31083],"Osmangazi":[40.18257,29.0675],"Yenişehir":[40.25823,29.56497],"Yıldırım":[40.18751,29.08243]}},"Çanakkale":{"lat":40.15556,"lon":26.41444,"ilceler":{"Ayvacık":[39.60285,26.45173],"Bayramiç":[39.82286,26.66686],"Biga":[40.40238,27.30336],"Bozcaada":[39.81705,26.03955],"Çan":[40.02895,27.05116],"Eceabat":[40.18521,26.3591],"Ezine":[39.80194,26.30425],"Gelibolu":[40.40541,26.67225],"Gökçeada":[40.20039,25.90846],"Lapseki":[40.33891,26.6381],"Merkez":[40.06989,26.37227],"Yenice":[39.92975,27.25554]}},"Çankırı":{"lat":40.6,"lon":33.61667,"ilceler":{"Atkaracalar":[40.79809,33.08299],"Bayramören":[40.94307,33.20396],"Çerkeş":[40.81139,32.88444],"Eldivan":[40.53068,33.49662],"Ilgaz":[40.92489,33.62534],"Kızılırmak":[40.34598,33.98724],"Korgun":[40.73484,33.51849],"Kurşunlu":[40.84072,33.26135],"Merkez":[40.59256,33.61909],"Orta":[40.62703,33.10775],"Şabanözü":[40.48316,33.28262],"Yapraklı":[40.75709,33.77877]}},"Çorum":{"lat":40.55056,"lon":34.95556,"ilceler":{"Alaca":[40.23452,34.6951],"Bayat":[40.57897,34.92649],"Boğazkale":[40.02154,34.60923],"Dodurga":[40.85531,34.81033],"İskilip":[40.73069,34.47101],"Kargı":[41.13275,34.49122],"Laçin":[40.7738,34.88435],"Mecitözü":[40.52059,35.29534],"Merkez":[40.57174,34.99126],"Oğuzlar":[40.75337,34.70433],"Ortaköy":[40.35172,34.40288],"Osmancık":[40.97148,34.80104],"Sungurlu":[40.16382,34.37534],"Uğurludağ":[40.44631,34.45249]}},"Denizli":{"lat":37.77639,"lon":29.08611,"ilceler":{"Acıpayam":[37.42738,29.35051],"Babadağ":[37.80771,28.85638],"Baklan":[37.97668,29.60697],"Bekilli":[38.22949,29.42082],"Beyağaç":[37.23568,28.89603],"Bozkurt":[37.82738,29.61265],"Buldan":[38.15764,28.84406],"Çal":[38.08135,29.39729],"Çameli":[37.07611,29.34472],"Çardak":[37.78603,29.69734],"Çivril":[38.30059,29.73738],"Güney":[38.15393,29.06522],"Honaz":[37.75239,29.2697],"Kale":[37.44379,28.84631],"Merkezefendi":[37.78698,29.09097],"Pamukkale":[37.78279,29.09665],"Sarayköy":[37.92443,28.92308],"Serinhisar":[37.58013,29.26389],"Tavas":[37.57293,29.07126]}},"Diyarbakır":{"lat":37.91417,"lon":40.23056,"ilceler":{"Bağlar":[37.91365,40.21574],"Bismil":[37.85277,40.66199],"Çermik":[38.13549,39.44968],"Çınar":[37.72368,40.41511],"Çüngüş":[38.21174,39.28817],"Dicle":[37.90448,40.27499],"Eğil":[38.25755,40.08452],"Ergani":[38.23294,39.75502],"Hani":[38.41157,40.39514],"Hazro":[38.25383,40.78085],"Kayapınar":[37.94378,40.18458],"Kocaköy":[38.29057,40.50435],"Kulp":[38.50043,41.012],"Lice":[38.46031,40.64769],"Silvan":[38.14115,41.00561],"Sur":[37.91622,40.23635],"Yenişehir":[37.91362,40.21608]}},"Edirne":{"lat":41.67083,"lon":26.55556,"ilceler":{"Enez":[40.72503,26.08457],"Havsa":[41.5493,26.82056],"İpsala":[40.92171,26.38398],"Keşan":[40.85488,26.63031],"Lalapaşa":[41.83904,26.7361],"Meriç":[41.66019,26.56487],"Merkez":[41.67821,26.56885],"Süloğlu":[41.82075,26.92974],"Uzunköprü":[41.29601,26.68962]}},"Elazığ":{"lat":38.68056,"lon":39.22639,"ilceler":{"Ağın":[38.94391,38.71398],"Alacakaya":[38.46217,39.86252],"Arıcak":[38.56343,40.1345],"Baskil":[38.56777,38.82376],"Karakoçan":[38.95645,40.03803],"Keban":[38.80803,38.75661],"Kovancılar":[38.71893,39.86591],"Maden":[38.4013,39.66905],"Merkez":[38.59571,39.25495],"Palu":[38.69348,39.92888],"Sivrice":[38.44869,39.30686]}},"Erzincan":{"lat":39.75,"lon":39.5,"ilceler":{"Çayırlı":[39.80408,40.03718],"İliç":[39.47217,38.55653],"Kemah":[39.60363,39.03369],"Kemaliye":[39.2621,38.49653],"Merkez":[39.74776,39.46829],"Otlukbeli":[39.97195,40.02168],"Refahiye":[39.90275,38.76817],"Tercan":[39.75576,40.40172],"Üzümlü":[39.71011,39.70103]}},"Erzurum":{"lat":39.90861,"lon":41.27694,"ilceler":{"Aşkale":[39.92185,40.68268],"Aziziye":[39.94895,41.17156],"Çat":[39.65728,41.02173],"Hınıs":[39.35849,41.70033],"Horasan":[40.0408,42.16245],"İspir":[40.48338,40.99996],"Karaçoban":[39.35049,42.11163],"Karayazı":[39.70167,42.14312],"Köprüköy":[39.96847,41.86819],"Narman":[40.3452,41.87114],"Oltu":[40.54594,41.99598],"Olur":[40.82682,42.13324],"Palandöken":[39.94541,41.3592],"Pasinler":[39.97731,41.67449],"Pazaryolu":[40.40475,40.77748],"Şenkaya":[40.56114,42.34525],"Tekman":[39.64675,41.50938],"Tortum":[40.35266,41.51081],"Uzundere":[40.53268,41.54833],"Yakutiye":[39.90632,41.27277]}},"Eskişehir":{"lat":39.77639,"lon":30.52056,"ilceler":{"Alpu":[39.76802,30.95411],"Beylikova":[39.72677,31.2053],"Çifteler":[39.37622,31.04029],"Günyüzü":[39.38427,31.80968],"Han":[39.15843,30.86344],"İnönü":[39.81604,30.14275],"Mahmudiye":[39.4947,30.98755],"Mihalgazi":[40.02639,30.57823],"Mihalıççık":[39.86664,31.49607],"Odunpazarı":[39.77439,30.51912],"Sarıcakaya":[40.03895,30.61895],"Seyitgazi":[39.44432,30.69602],"Sivrihisar":[39.45103,31.5368],"Tepebaşı":[39.77962,30.50497]}},"Gaziantep":{"lat":37.06667,"lon":37.38333,"ilceler":{"Araban":[37.42529,37.68942],"İslahiye":[37.03068,36.63666],"Karkamış":[36.83083,37.99979],"Nizip":[37.00125,37.78895],"Nurdağı":[37.17791,36.74094],"Oğuzeli":[36.94849,37.47147],"Şahinbey":[37.06283,37.37926],"Şehitkamil":[37.07363,37.38268],"Yavuzeli":[37.31787,37.56694]}},"Giresun":{"lat":40.91667,"lon":38.4,"ilceler":{"Alucra":[40.31967,38.76518],"Bulancak":[40.93892,38.23188],"Çamoluk":[40.13517,38.73398],"Çanakçı":[40.91699,39.00932],"Dereli":[40.73904,38.44913],"Doğankent":[40.80992,38.91473],"Espiye":[40.94832,38.71172],"Eynesil":[41.06469,39.1434],"Görele":[41.03352,38.99862],"Güce":[40.89403,38.80803],"Keşap":[40.91515,38.51386],"Merkez":[40.80857,38.91717],"Piraziz":[40.95257,38.12476],"Şebinkarahisar":[40.2886,38.42361],"Tirebolu":[41.0072,38.81463],"Yağlıdere":[40.86054,38.62516]}},"Gümüşhane":{"lat":40.45,"lon":39.48333,"ilceler":{"Kelkit":[40.12444,39.43699],"Köse":[40.23324,39.63063],"Kürtün":[40.68212,39.12703],"Merkez":[40.55827,39.29301],"Şiran":[40.18983,39.12523],"Torul":[40.63568,39.23083]}},"Hakkari":{"lat":37.58333,"lon":43.73333,"ilceler":{"Çukurca":[37.24682,43.61104],"Derecik":[37.08128,44.31193],"Merkez":[37.56327,43.76632],"Şemdinli":[37.30676,44.57251],"Yüksekova":[37.55183,44.2331]}},"Hatay":{"lat":36.2,"lon":36.16667,"ilceler":{"Altınözü":[36.11434,36.24956],"Antakya":[36.20255,36.16029],"Arsuz":[36.41963,35.99052],"Belen":[36.49167,36.19445],"Defne":[36.19519,36.14766],"Dörtyol":[36.83531,36.22741],"Erzin":[36.97459,36.13049],"Hassa":[36.80011,36.51722],"İskenderun":[36.59023,36.17104],"Kırıkhan":[36.49896,36.36217],"Kumlu":[36.36479,36.45409],"Payas":[36.75593,36.2152],"Reyhanlı":[36.26845,36.56723],"Samandağ":[36.08516,35.97994],"Yayladağı":[35.94529,36.06039]}},"Isparta":{"lat":37.76667,"lon":30.55,"ilceler":{"Aksu":[37.79889,31.07111],"Atabey":[37.95093,30.63741],"Eğirdir":[37.87413,30.84904],"Gelendost":[38.12147,31.01371],"Gönen":[37.85602,30.3673],"Keçiborlu":[37.94773,30.30704],"Merkez":[37.76195,30.60205],"Senirkent":[38.1078,30.55035],"Sütçüler":[37.49499,30.98056],"Şarkikaraağaç":[38.08071,31.36609],"Uluborlu":[38.0592,30.41396],"Yalvaç":[38.30497,31.18848],"Yenişarbademli":[37.70727,31.38784]}},"Mersin":{"lat":36.8,"lon":34.63333,"ilceler":{"Akdeniz":[36.79784,34.62984],"Anamur":[36.08032,32.83121],"Aydıncık":[36.1452,33.32242],"Bozyazı":[36.10482,32.97429],"Çamlıyayla":[37.16654,34.59344],"Erdemli":[36.60571,34.31029],"Gülnar":[36.33866,33.39901],"Mezitli":[36.74953,34.5307],"Mut":[36.64342,33.43726],"Silifke":[36.15691,33.69101],"Tarsus":[36.91648,34.89515],"Toroslar":[36.82082,34.61046],"Yenişehir":[36.78134,34.60011]}},"İstanbul":{"lat":41.01384,"lon":28.94966,"ilceler":{"Adalar":[40.87417,29.12933],"Arnavutköy":[41.1843,28.7406],"Ataşehir":[40.99294,29.11352],"Avcılar":[40.97994,28.72167],"Bağcılar":[41.03455,28.85676],"Bahçelievler":[41.00305,28.86577],"Bakırköy":[40.97824,28.82632],"Başakşehir":[41.10758,28.79507],"Bayrampaşa":[41.03455,28.91184],"Beşiktaş":[41.04285,29.00753],"Beykoz":[41.1343,29.09204],"Beylikdüzü":[41.00375,28.63726],"Beyoğlu":[41.02842,28.97368],"Büyükçekmece":[41.02165,28.57976],"Çatalca":[41.14368,28.46052],"Çekmeköy":[41.03516,29.17391],"Esenler":[41.03762,28.88245],"Esenyurt":[41.02038,28.68734],"Eyüpsultan":[41.03675,28.93935],"Fatih":[41.00638,28.97587],"Gaziosmanpaşa":[41.05783,28.91225],"Güngören":[41.02528,28.87265],"Kadıköy":[40.9913,29.02456],"Kağıthane":[41.0817,28.9784],"Kartal":[40.88858,29.18565],"Küçükçekmece":[40.98854,28.77296],"Maltepe":[40.92475,29.13108],"Pendik":[40.87687,29.23497],"Sancaktepe":[41.00012,29.2096],"Sarıyer":[41.16953,29.05552],"Silivri":[41.07425,28.24817],"Sultanbeyli":[40.96702,29.26713],"Sultangazi":[41.10433,28.86144],"Şile":[41.17441,29.61252],"Şişli":[41.06379,28.98316],"Tuzla":[40.95721,29.41282],"Ümraniye":[41.02564,29.0963],"Üsküdar":[41.02655,29.01513],"Zeytinburnu":[41.00282,28.92103]}},"İzmir":{"lat":38.41885,"lon":27.12872,"ilceler":{"Aliağa":[38.80343,26.97137],"Balçova":[38.37369,27.0386],"Bayındır":[38.21282,27.64956],"Bayraklı":[38.4639,27.17047],"Bergama":[39.11633,27.17572],"Beydağ":[38.10519,28.21441],"Bornova":[38.46619,27.21919],"Buca":[38.38349,27.16865],"Çeşme":[38.3244,26.30296],"Çiğli":[38.49166,27.06343],"Dikili":[39.07794,26.89135],"Foça":[38.66892,26.75477],"Gaziemir":[38.32628,27.13997],"Güzelbahçe":[38.37552,26.87555],"Karabağlar":[38.39814,27.1278],"Karaburun":[38.63544,26.5098],"Karşıyaka":[38.50345,27.11346],"Kemalpaşa":[38.46946,27.40021],"Kınık":[39.0876,27.38048],"Kiraz":[38.23037,28.20158],"Konak":[38.41925,27.12847],"Menderes":[38.25516,27.13814],"Menemen":[38.60336,27.07643],"Narlıdere":[38.39544,27.0011],"Ödemiş":[38.22208,27.96545],"Seferihisar":[38.21556,26.87655],"Selçuk":[37.94796,27.3685],"Tire":[38.09249,27.7278],"Torbalı":[38.17012,27.34734],"Urla":[38.32282,26.7673]}},"Kars":{"lat":40.60833,"lon":43.08333,"ilceler":{"Akyaka":[40.73985,43.62341],"Arpaçay":[40.84643,43.32901],"Digor":[40.37651,43.41195],"Kağızman":[40.14068,43.12046],"Merkez":[40.61088,43.10159],"Sarıkamış":[40.33589,42.57694],"Selim":[40.43357,42.80411],"Susuz":[40.77923,43.12869]}},"Kastamonu":{"lat":41.38889,"lon":33.78222,"ilceler":{"Abana":[41.9785,34.00772],"Ağlı":[41.68715,33.55379],"Araç":[41.2412,33.32493],"Azdavay":[41.64208,33.30094],"Bozkurt":[41.9588,34.01263],"Cide":[41.89157,33.00371],"Çatalzeytin":[41.95311,34.22268],"Daday":[41.47516,33.46375],"Devrekani":[41.60256,33.83709],"Doğanyurt":[42.0056,33.46046],"Hanönü":[41.62557,34.468],"İhsangazi":[41.20401,33.55592],"İnebolu":[41.97858,33.7599],"Küre":[41.80588,33.71026],"Merkez":[41.81212,33.23434],"Pınarbaşı":[41.6036,33.11088],"Seydiler":[41.61885,33.71863],"Şenpazar":[41.8086,33.23287],"Taşköprü":[41.50748,34.21283],"Tosya":[41.0165,34.03861]}},"Kayseri":{"lat":38.73111,"lon":35.47889,"ilceler":{"Akkışla":[39.00146,36.17099],"Bünyan":[38.84582,35.85774],"Develi":[38.38793,35.4901],"Felahiye":[39.09071,35.56749],"Hacılar":[38.64427,35.44977],"İncesu":[38.62881,35.19649],"Kocasinan":[38.73068,35.47772],"Melikgazi":[38.7219,35.48732],"Özvatan":[39.10593,35.69921],"Pınarbaşı":[38.72145,36.39413],"Sarıoğlan":[39.07706,35.96725],"Sarız":[38.48024,36.49703],"Talas":[38.7132,35.5532],"Tomarza":[38.44769,35.80091],"Yahyalı":[38.10034,35.3541],"Yeşilhisar":[38.36531,35.08437]}},"Kırklareli":{"lat":41.73333,"lon":27.21667,"ilceler":{"Babaeski":[41.43026,27.09178],"Demirköy":[41.82415,27.76515],"Kofçaz":[41.94496,27.15785],"Lüleburgaz":[41.40414,27.35547],"Merkez":[41.6562,27.1716],"Pehlivanköy":[41.34602,26.91816],"Pınarhisar":[41.6255,27.51578],"Vize":[41.57287,27.76704]}},"Kırşehir":{"lat":39.14222,"lon":34.17056,"ilceler":{"Akçakent":[39.62502,34.09622],"Akpınar":[39.44797,33.96393],"Boztepe":[39.27161,34.26399],"Çiçekdağı":[39.6036,34.4158],"Kaman":[39.3589,33.7244],"Merkez":[39.28483,34.11452],"Mucur":[39.05987,34.38001]}},"Kocaeli":{"lat":40.76667,"lon":29.91667,"ilceler":{"Başiskele":[40.71293,29.9287],"Çayırova":[40.81053,29.34737],"Darıca":[40.7914,29.39191],"Derince":[40.75745,29.83076],"Dilovası":[40.77561,29.5261],"Gebze":[40.80067,29.43177],"Gölcük":[40.71692,29.81959],"İzmit":[40.76539,29.94074],"Kandıra":[41.07039,30.15233],"Karamürsel":[40.69125,29.61659],"Kartepe":[40.74544,30.01128],"Körfez":[40.76076,29.78394]}},"Konya":{"lat":37.86667,"lon":32.48333,"ilceler":{"Ahırlı":[37.23871,32.11895],"Akören":[37.45233,32.37252],"Akşehir":[38.35885,31.4202],"Altınekin":[38.30731,32.86915],"Beyşehir":[37.68023,31.72284],"Bozkır":[37.18987,32.2472],"Cihanbeyli":[38.65899,32.92373],"Çeltik":[39.0234,31.79062],"Çumra":[37.57201,32.7846],"Derbent":[38.01375,32.01725],"Derebucak":[37.36409,31.54198],"Doğanhisar":[38.14602,31.67686],"Emirgazi":[37.90355,33.83595],"Ereğli":[37.51407,34.04734],"Güneysınır":[37.29807,32.72114],"Hadim":[36.98609,32.4558],"Halkapınar":[37.4335,34.18661],"Hüyük":[37.95478,31.59733],"Ilgın":[38.28177,31.91787],"Kadınhanı":[38.24005,32.21221],"Karapınar":[37.71776,33.54763],"Karatay":[37.87104,32.50304],"Kulu":[39.09031,33.08053],"Meram":[37.86534,32.4759],"Sarayönü":[38.25588,32.40401],"Selçuklu":[37.87273,32.49244],"Seydişehir":[37.41937,31.84833],"Taşkent":[36.92392,32.49262],"Tuzlukçu":[38.47292,31.62706],"Yalıhüyük":[37.30057,32.08542],"Yunak":[38.81086,31.73801]}},"Kütahya":{"lat":39.41667,"lon":29.98333,"ilceler":{"Altıntaş":[39.10902,30.13713],"Aslanapa":[39.21522,29.86963],"Çavdarhisar":[39.19439,29.61952],"Domaniç":[39.8014,29.61185],"Dumlupınar":[39.39241,30.03985],"Emet":[39.34146,29.25859],"Gediz":[38.98984,29.39396],"Hisarcık":[39.25051,29.23129],"Merkez":[39.48159,30.30355],"Pazarlar":[38.99463,29.12312],"Simav":[39.08867,28.98001],"Şaphane":[39.02541,29.21995],"Tavşanlı":[39.54022,29.48634]}},"Malatya":{"lat":38.355,"lon":38.305,"ilceler":{"Akçadağ":[38.29088,38.04446],"Arapgir":[39.04224,38.48983],"Arguvan":[38.78206,38.26429],"Battalgazi":[38.34872,38.31907],"Darende":[38.55731,37.49265],"Doğanşehir":[38.09341,37.87844],"Doğanyol":[38.30995,39.03808],"Hekimhan":[38.81072,37.92777],"Kale":[38.4175,38.76871],"Kuluncak":[38.88486,37.67074],"Pütürge":[38.19734,38.87023],"Yazıhan":[38.59576,38.18169],"Yeşilyurt":[38.3523,38.28346]}},"Manisa":{"lat":38.61361,"lon":27.42694,"ilceler":{"Ahmetli":[38.51622,27.93594],"Akhisar":[38.92405,27.84019],"Alaşehir":[38.35075,28.51657],"Demirci":[39.04742,28.65837],"Gölmarmara":[38.71219,27.9157],"Gördes":[38.93304,28.28865],"Kırkağaç":[39.1155,27.68598],"Köprübaşı":[38.74802,28.40295],"Kula":[38.54689,28.64743],"Salihli":[38.48294,28.1309],"Sarıgöl":[38.23823,28.69658],"Saruhanlı":[38.73274,27.57739],"Selendi":[38.74343,28.87021],"Soma":[39.19872,27.62418],"Şehzadeler":[38.61258,27.4334],"Turgutlu":[38.50005,27.70842],"Yunusemre":[38.679,27.30879]}},"Kahramanmaraş":{"lat":37.58333,"lon":36.93333,"ilceler":{"Afşin":[38.24385,36.91529],"Andırın":[37.57502,36.35525],"Çağlayancerit":[37.74997,37.29278],"Dulkadiroğlu":[37.58127,36.92751],"Ekinözü":[38.06067,37.18941],"Elbistan":[38.20223,37.1903],"Göksun":[38.02131,36.49456],"Nurhak":[37.96615,37.44219],"Onikişubat":[37.57776,36.92374],"Pazarcık":[37.49085,37.28997],"Türkoğlu":[37.37544,36.862]}},"Mardin":{"lat":37.31111,"lon":40.74361,"ilceler":{"Artuklu":[37.31326,40.73544],"Dargeçit":[37.54595,41.7206],"Derik":[37.3647,40.26988],"Kızıltepe":[37.19166,40.5848],"Mazıdağı":[37.47732,40.48649],"Midyat":[37.41527,41.37331],"Nusaybin":[37.06674,41.21662],"Ömerli":[37.40213,40.95388],"Savur":[37.53684,40.88737],"Yeşilli":[37.33961,40.82301]}},"Muğla":{"lat":37.21667,"lon":28.36667,"ilceler":{"Bodrum":[37.0344,27.43065],"Dalaman":[36.71183,28.78578],"Datça":[36.72634,27.68739],"Fethiye":[36.62212,29.11534],"Kavaklıdere":[37.44563,28.36492],"Köyceğiz":[36.9585,28.68894],"Marmaris":[36.85225,28.27427],"Menteşe":[37.21518,28.36373],"Milas":[37.31697,27.78985],"Ortaca":[36.83876,28.76637],"Seydikemer":[36.64816,29.36218],"Ula":[37.10292,28.41637],"Yatağan":[37.34167,28.13951]}},"Muş":{"lat":38.74444,"lon":41.49611,"ilceler":{"Bulanık":[39.09239,42.27083],"Hasköy":[38.68262,41.68853],"Korkut":[38.7388,41.783],"Malazgirt":[39.14614,42.54095],"Merkez":[38.7611,41.50741],"Varto":[39.17209,41.45466]}},"Nevşehir":{"lat":38.62444,"lon":34.72306,"ilceler":{"Acıgöl":[38.54065,34.61728],"Avanos":[38.71874,34.84687],"Derinkuyu":[38.37439,34.73362],"Gülşehir":[38.74263,34.61926],"Hacıbektaş":[38.6782,34.73699],"Kozaklı":[39.21474,34.85321],"Merkez":[38.58716,34.71966],"Ürgüp":[38.63005,34.9116]}},"Niğde":{"lat":37.96667,"lon":34.68333,"ilceler":{"Altunhisar":[37.98081,34.39232],"Bor":[37.88761,34.5625],"Çamardı":[37.83441,34.98639],"Çiftlik":[38.17497,34.4848],"Merkez":[37.9859,34.71648],"Ulukışla":[37.54571,34.48036]}},"Ordu":{"lat":40.98333,"lon":37.88333,"ilceler":{"Akkuş":[40.7925,37.01774],"Altınordu":[40.98523,37.87977],"Aybastı":[40.68462,37.39881],"Çamaş":[40.90256,37.52811],"Çatalpınar":[40.87899,37.45318],"Çaybaşı":[41.01719,37.09866],"Fatsa":[41.03202,37.49784],"Gölköy":[40.68735,37.6156],"Gülyalı":[40.96625,38.05858],"Gürgentepe":[40.78862,37.60086],"İkizce":[41.05443,37.0778],"Kabadüz":[40.85981,37.89089],"Kabataş":[40.75239,37.44993],"Korgan":[40.82956,37.34414],"Kumru":[40.87198,37.26182],"Mesudiye":[40.46356,37.77357],"Perşembe":[41.06695,37.77363],"Ulubey":[40.87303,37.75854],"Ünye":[41.12624,37.28536]}},"Rize":{"lat":41.02083,"lon":40.52361,"ilceler":{"Ardeşen":[41.19188,40.98942],"Çamlıhemşin":[41.04557,41.0057],"Çayeli":[41.08783,40.7237],"Derepazarı":[41.02433,40.42158],"Fındıklı":[41.27123,41.14142],"Güneysu":[40.97715,40.61359],"Hemşin":[41.04752,40.8988],"İkizdere":[40.77799,40.55957],"İyidere":[41.01198,40.36097],"Kalkandere":[40.92795,40.44251],"Merkez":[41.19235,40.99261],"Pazar":[41.18026,40.88685]}},"Sakarya":{"lat":40.76667,"lon":30.41667,"ilceler":{"Adapazarı":[40.77263,30.40386],"Akyazı":[40.68142,30.62461],"Arifiye":[40.71314,30.35584],"Erenler":[40.75636,30.41089],"Ferizli":[40.94018,30.48462],"Geyve":[40.50905,30.29025],"Hendek":[40.7955,30.74527],"Karapürçek":[40.64218,30.53752],"Karasu":[41.09561,30.69246],"Kaynarca":[41.03405,30.30554],"Kocaali":[41.05428,30.85074],"Pamukova":[40.49819,30.18689],"Sapanca":[40.69306,30.27342],"Serdivan":[40.74213,30.33101],"Söğütlü":[40.90392,30.47166],"Taraklı":[40.39658,30.49216]}},"Samsun":{"lat":41.28639,"lon":36.33139,"ilceler":{"19 Mayıs":[41.45921,36.03076],"Alaçam":[41.60686,35.59733],"Asarcık":[41.03603,36.23482],"Atakum":[41.33226,36.27047],"Ayvacık":[40.98906,36.63049],"Bafra":[41.5666,35.90248],"Canik":[41.2315,36.36973],"Çarşamba":[41.25764,36.55536],"Havza":[40.96571,35.6671],"İlkadım":[41.29461,36.33206],"Kavak":[41.06854,36.02688],"Ladik":[41.01927,35.87199],"Salıpazarı":[41.08129,36.82574],"Tekkeköy":[41.2135,36.4578],"Terme":[41.20904,36.97217],"Vezirköprü":[41.14339,35.46047],"Yakakent":[41.63295,35.53159]}},"Siirt":{"lat":37.94444,"lon":41.93333,"ilceler":{"Baykan":[38.16287,41.78569],"Eruh":[37.7506,42.18084],"Kurtalan":[37.92842,41.69736],"Merkez":[37.93518,41.92835],"Pervari":[37.9325,42.54799],"Şirvan":[38.06179,42.02993],"Tillo":[37.95006,42.01252]}},"Sinop":{"lat":42.02361,"lon":35.15306,"ilceler":{"Ayancık":[41.94607,34.58831],"Boyabat":[41.46897,34.76723],"Dikmen":[41.65162,35.26506],"Durağan":[41.41797,35.05581],"Erfelek":[41.86881,34.77667],"Gerze":[41.80327,35.19962],"Merkez":[41.41961,35.05447],"Saraydüzü":[41.33591,34.72203],"Türkeli":[41.9483,34.33959]}},"Sivas":{"lat":39.74722,"lon":37.0175,"ilceler":{"Akıncılar":[40.07872,38.34684],"Altınyayla":[39.27167,36.75155],"Divriği":[39.37117,38.11554],"Doğanşar":[40.21423,37.53651],"Gemerek":[39.18312,36.0711],"Gölova":[40.06129,38.60843],"Gürün":[38.72133,37.27094],"Hafik":[39.85459,37.38896],"İmranlı":[39.88026,38.16697],"Kangal":[39.27603,37.45086],"Koyulhisar":[40.30132,37.83228],"Merkez":[39.79126,36.38121],"Suşehri":[40.16273,38.08557],"Şarkışla":[39.36409,36.40316],"Ulaş":[39.44319,37.03539],"Yıldızeli":[39.85892,36.56232],"Zara":[39.8972,37.75907]}},"Tekirdağ":{"lat":40.98333,"lon":27.51667,"ilceler":{"Çerkezköy":[41.28625,27.99947],"Çorlu":[41.12693,27.90873],"Ergene":[41.18774,27.76778],"Hayrabolu":[41.21467,27.10818],"Kapaklı":[41.32686,27.97615],"Malkara":[40.89308,26.90238],"Marmaraereğlisi":[40.96937,27.955],"Muratlı":[41.17141,27.50174],"Saray":[41.44332,27.91409],"Süleymanpaşa":[40.97812,27.51078],"Şarköy":[40.61487,27.11219]}},"Tokat":{"lat":40.31667,"lon":36.55,"ilceler":{"Almus":[40.40734,36.90207],"Artova":[40.11407,36.30079],"Başçiftlik":[40.54691,37.16832],"Erbaa":[40.6728,36.57151],"Merkez":[40.32335,36.55216],"Niksar":[40.52806,36.88892],"Pazar":[40.27578,36.28229],"Reşadiye":[40.39207,37.33832],"Sulusaray":[39.9975,36.08361],"Turhal":[40.38959,36.07804],"Yeşilyurt":[40.00736,36.21674],"Zile":[40.28146,35.93141]}},"Trabzon":{"lat":41,"lon":39.73333,"ilceler":{"Akçaabat":[41.02163,39.57067],"Araklı":[40.93582,40.05804],"Arsin":[40.95373,39.93259],"Beşikdüzü":[41.05273,39.22804],"Çarşıbaşı":[41.08258,39.37849],"Çaykara":[40.74786,40.24204],"Dernekpazarı":[40.79963,40.24789],"Düzköy":[40.87383,39.42611],"Hayrat":[40.88917,40.36805],"Köprübaşı":[40.80721,40.12424],"Maçka":[40.81204,39.61272],"Of":[40.94764,40.26941],"Ortahisar":[41.00546,39.73015],"Sürmene":[40.91277,40.11348],"Şalpazarı":[40.94181,39.19384],"Tonya":[40.88635,39.29081],"Vakfıkebir":[41.04724,39.27619],"Yomra":[40.95462,39.85942]}},"Tunceli":{"lat":39.11667,"lon":39.53333,"ilceler":{"Çemişgezek":[39.06286,38.91043],"Hozat":[39.10759,39.21939],"Mazgirt":[39.01955,39.60591],"Merkez":[39.13658,39.53342],"Nazımiye":[39.17943,39.82883],"Ovacık":[39.35838,39.21445],"Pertek":[38.86556,39.32765],"Pülümür":[39.48761,39.89907]}},"Şanlıurfa":{"lat":37.15,"lon":38.8,"ilceler":{"Akçakale":[36.70829,38.94868],"Birecik":[37.03153,37.98003],"Bozova":[37.15,38.8],"Ceylanpınar":[36.84332,40.05141],"Eyyübiye":[37.14554,38.78398],"Halfeti":[37.23092,37.94574],"Haliliye":[37.15962,38.79193],"Harran":[36.87101,39.02514],"Hilvan":[37.58617,38.95469],"Karaköprü":[37.44529,38.90431],"Siverek":[37.75409,39.31774],"Suruç":[36.97518,38.4243],"Viranşehir":[37.23289,39.76201]}},"Uşak":{"lat":38.68333,"lon":29.41667,"ilceler":{"Banaz":[38.73997,29.75319],"Eşme":[38.39838,28.96896],"Karahallı":[38.32063,29.53134],"Merkez":[38.67875,29.40466],"Sivaslı":[38.50003,29.68395],"Ulubey":[38.41931,29.29095]}},"Van":{"lat":38.5,"lon":43.4,"ilceler":{"Bahçesaray":[38.12372,42.80773],"Başkale":[38.04491,44.01627],"Çaldıran":[39.13552,43.90294],"Çatak":[38.00691,43.0592],"Edremit":[38.46819,43.33129],"Erciş":[39.02899,43.35911],"Gevaş":[38.29529,43.10827],"Gürpınar":[38.32326,43.4079],"İpekyolu":[38.50088,43.39461],"Muradiye":[38.9903,43.76117],"Özalp":[38.65335,43.98973],"Saray":[38.64935,44.16955],"Tuşba":[38.52167,43.3827]}},"Yozgat":{"lat":39.81667,"lon":34.81667,"ilceler":{"Akdağmadeni":[39.78215,35.89209],"Aydıncık":[40.13025,35.28516],"Boğazlıyan":[39.19126,35.24628],"Çandır":[39.2446,35.51386],"Çayıralan":[39.3048,35.64637],"Çekerek":[40.04443,35.54973],"Kadışehri":[39.99747,35.79176],"Merkez":[39.75645,34.78383],"Saraykent":[39.6937,35.5102],"Sarıkaya":[39.49359,35.37551],"Sorgun":[39.82669,35.15859],"Şefaatli":[39.49854,34.74969],"Yenifakılı":[39.21277,35.00244],"Yerköy":[39.6871,34.46574]}},"Zonguldak":{"lat":41.45,"lon":31.8,"ilceler":{"Alaplı":[41.18037,31.38618],"Çaycuma":[41.50684,32.09049],"Devrek":[41.21888,31.95583],"Ereğli":[41.27955,31.42297],"Gökçebey":[41.30675,32.13847],"Kilimli":[41.48695,31.83842],"Kozlu":[41.42043,31.80247],"Merkez":[41.43695,31.79149]}},"Aksaray":{"lat":38.36667,"lon":34.03333,"ilceler":{"Ağaçören":[38.86897,33.91558],"Eskil":[38.4017,33.41282],"Gülağaç":[38.39409,34.34605],"Güzelyurt":[38.27787,34.37142],"Merkez":[38.4001,33.41292],"Ortaköy":[38.73662,34.04122],"Sarıyahşi":[38.98493,33.84554],"Sultanhanı":[38.24784,33.54628]}},"Bayburt":{"lat":40.25,"lon":40.21667,"ilceler":{"Aydıntepe":[40.38899,40.14739],"Demirözü":[40.13007,39.89944],"Merkez":[40.79535,40.24445]}},"Karaman":{"lat":37.18333,"lon":33.21667,"ilceler":{"Ayrancı":[37.37106,33.66626],"Başyayla":[36.782,32.65152],"Ermenek":[36.56836,32.9679],"Kazımkarabekir":[37.24921,32.95172],"Merkez":[37.35566,33.70886],"Sarıveliler":[36.69853,32.61822]}},"Kırıkkale":{"lat":39.85,"lon":33.51667,"ilceler":{"Bahşılı":[39.81325,33.47179],"Balışeyh":[39.90972,33.71834],"Çelebi":[39.4637,33.52441],"Delice":[39.94552,34.0313],"Karakeçili":[39.59321,33.378],"Keskin":[39.67399,33.61517],"Merkez":[39.84813,33.51066],"Sulakyurt":[40.15768,33.71567],"Yahşihan":[39.84975,33.45242]}},"Batman":{"lat":37.88333,"lon":41.13333,"ilceler":{"Beşiri":[37.91625,41.29277],"Gercüş":[37.56831,41.38524],"Hasankeyf":[37.73047,41.41609],"Kozluk":[38.19259,41.48829],"Merkez":[37.90429,41.12975],"Sason":[38.33395,41.42023]}},"Şırnak":{"lat":37.51667,"lon":42.46667,"ilceler":{"Beytüşşebap":[37.57095,43.17022],"Cizre":[37.33244,42.18547],"Güçlükonak":[37.47116,41.91113],"İdil":[37.36455,42.05571],"Merkez":[37.54872,42.36188],"Silopi":[37.31074,42.59583],"Uludere":[37.42625,42.8025]}},"Bartın":{"lat":41.63333,"lon":32.33333,"ilceler":{"Amasra":[41.74892,32.3867],"Kurucaşile":[41.84056,32.71928],"Merkez":[41.47721,32.33409],"Ulus":[41.58394,32.64102]}},"Ardahan":{"lat":41.10833,"lon":42.7,"ilceler":{"Çıldır":[41.12658,43.1346],"Damal":[41.34233,42.841],"Göle":[40.79305,42.60784],"Hanak":[41.23677,42.8449],"Merkez":[41.1103,42.70356],"Posof":[41.50838,42.72795]}},"Iğdır":{"lat":39.91667,"lon":44.03333,"ilceler":{"Aralık":[39.93949,44.34751],"Karakoyunlu":[39.97115,44.17366],"Merkez":[39.93346,44.04917],"Tuzluca":[40.04022,43.66379]}},"Yalova":{"lat":40.65,"lon":29.26667,"ilceler":{"Altınova":[40.69635,29.50994],"Armutlu":[40.51962,28.82801],"Çınarcık":[40.6434,29.1193],"Çiftlikköy":[40.66452,29.32292],"Merkez":[40.65929,29.30041],"Termal":[40.60251,29.17416]}},"Karabük":{"lat":41.2,"lon":32.63333,"ilceler":{"Eflani":[41.42294,32.95819],"Eskipazar":[40.95676,32.5335],"Merkez":[41.20725,32.65838],"Ovacık":[41.07589,32.92001],"Safranbolu":[41.24567,32.69296],"Yenice":[41.20067,32.32793]}},"Kilis":{"lat":36.71667,"lon":37.11667,"ilceler":{"Elbeyli":[36.67504,37.46687],"Merkez":[36.72212,37.15419],"Musabeyli":[36.88613,36.91559],"Polateli":[36.84084,37.14288]}},"Osmaniye":{"lat":37.06667,"lon":36.25,"ilceler":{"Bahçe":[37.18707,36.55891],"Düziçi":[37.24012,36.45341],"Hasanbeyli":[37.13093,36.55554],"Kadirli":[37.37396,36.09745],"Merkez":[37.09425,36.24755],"Sumbas":[37.45362,36.02476],"Toprakkale":[37.06664,36.14555]}},"Düzce":{"lat":40.83333,"lon":31.16667,"ilceler":{"Akçakoca":[41.08823,31.12398],"Cumayeri":[40.87469,30.95041],"Çilimli":[40.89325,31.04663],"Gölyaka":[40.77672,30.99644],"Gümüşova":[40.84658,30.9386],"Kaynaşlı":[40.7721,31.3192],"Merkez":[40.84998,31.12291],"Yığılca":[40.96,31.44467]}}};
+
+/* =========================================================
+   DURUM (favoriler)
+   favMarkets: { "marketKey|depotId": {market, depot} }
+   favProducts: [ "ürün adı" ]
+========================================================= */
+var STORE_KEY = "sepet_dedektifi_v1";
+var state = {
+  favMarkets:{},      // anahtar: market key + "|" + depotId
+  favProducts:[],     // ürün başlıkları
+  loc:{ad:"İstanbul",lat:41.0082,lon:28.9784},
+  marketFilter:{},    // her market açık mı (chip)
+  favOnly:false,
+  lastResults:[],
+  priceHistory:{},    // { "ürün adı": [ {t, p, m} ] }  t=tarih(ms), p=en ucuz fiyat, m=market
+  basket:[],          // [ {id, title, imageUrl} ] (fiyatlar her zaman güncel konuma göre)
+  recentSearches:[],  // son aramalar (max 8)
+  brandFilter:"",     // seçili marka (oturumluk)
+  catFilter:"",       // seçili kategori (oturumluk)
+  sortBy:"price_asc", // sıralama: price_asc | price_desc | unit_asc | brand | name
+  favSeen:{},         // { "favori ürün başlığı": {p, m, t} } son görülen en ucuz fiyat
+  lastMeta:null       // son aramanın kayıt/sayfa bilgisi
+};
+
+function loadStore(){
+  try{
+    var raw=localStorage.getItem(STORE_KEY);
+    if(raw){
+      var d=JSON.parse(raw);
+      if(d.favMarkets) state.favMarkets=d.favMarkets;
+      if(Array.isArray(d.favProducts)) state.favProducts=d.favProducts;
+      if(d.loc) state.loc=d.loc;
+      if(d.priceHistory) state.priceHistory=d.priceHistory;
+      if(Array.isArray(d.basket)) state.basket=d.basket;
+      if(Array.isArray(d.recentSearches)) state.recentSearches=d.recentSearches;
+      if(d.sortBy) state.sortBy=d.sortBy;
+      if(d.favSeen) state.favSeen=d.favSeen;
+    }
+  }catch(e){/* bozuk veri -> sıfırdan */}
+}
+function saveStore(){
+  try{
+    localStorage.setItem(STORE_KEY,JSON.stringify({
+      favMarkets:state.favMarkets,favProducts:state.favProducts,loc:state.loc,
+      priceHistory:state.priceHistory,basket:state.basket,recentSearches:state.recentSearches,
+      sortBy:state.sortBy,favSeen:state.favSeen
+    }));
+  }catch(e){/* localStorage kapalı olabilir, sessiz geç */}
+}
+
+/* =========================================================
+   DOM kısayolları
+========================================================= */
+function $(id){return document.getElementById(id);}
+var elResults=$("results"), elQ=$("q"), elGo=$("goBtn"),
+    elIl=$("ilSelect"), elIlce=$("ilceSelect"), elGps=$("gpsBtn"),
+    elLocStatus=$("locStatus"), elFilters=$("filters"), elFavOnly=$("favOnly"),
+    elFavMarkets=$("favMarkets"), elFavProducts=$("favProducts"),
+    elRecents=$("recents"), elBrandWrap=$("brandFilterWrap"), elBrand=$("brandFilter"),
+    elBasketCnt=$("basketCnt"), elTrendBody=$("trendBody"), elBasketBody=$("basketBody"),
+    elListTools=$("listTools"), elSort=$("sortSelect"), elCatChips=$("catChips"), elFavAlert=$("favAlert");
+
+/* =========================================================
+   SEKMELER
+========================================================= */
+function initTabs(){
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.addEventListener("click",function(){
+      var name=t.getAttribute("data-tab");
+      document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("on",x===t);});
+      document.querySelectorAll(".panel").forEach(function(p){
+        p.classList.toggle("on", p.id==="panel-"+name);
+      });
+      if(name==="trend") renderTrend();
+      if(name==="basket") renderBasket();
+    });
+  });
+}
+function switchTab(name){
+  var t=document.querySelector('.tab[data-tab="'+name+'"]');
+  if(t) t.click();
+}
+
+/* =========================================================
+   SON ARAMALAR
+========================================================= */
+function pushRecent(kw){
+  kw=kw.trim(); if(!kw) return;
+  state.recentSearches=state.recentSearches.filter(function(x){return x.toLowerCase()!==kw.toLowerCase();});
+  state.recentSearches.unshift(kw);
+  if(state.recentSearches.length>8) state.recentSearches=state.recentSearches.slice(0,8);
+  saveStore(); renderRecents();
+}
+function renderRecents(){
+  if(!state.recentSearches.length){elRecents.style.display="none";return;}
+  elRecents.style.display="flex";
+  elRecents.innerHTML='<span style="opacity:.7">Son:</span>'+
+    state.recentSearches.map(function(s){return '<span class="rc" data-rc="'+esc(s)+'">'+esc(s)+'</span>';}).join("");
+  elRecents.querySelectorAll(".rc").forEach(function(b){
+    b.addEventListener("click",function(){elQ.value=b.getAttribute("data-rc");switchTab("results");doSearch();});
+  });
+}
+
+/* =========================================================
+   KONUM kurulumu
+========================================================= */
+function initLoc(){
+  var iller=Object.keys(KONUMLAR);
+  elIl.innerHTML=iller.map(function(i){return '<option value="'+i+'">'+i+'</option>';}).join("");
+  elIl.value = KONUMLAR[state.loc.ad] ? state.loc.ad : "İstanbul";
+  fillIlce(elIl.value);
+  applyIlIlce();
+
+  elIl.addEventListener("change",function(){fillIlce(elIl.value);applyIlIlce();});
+  elIlce.addEventListener("change",applyIlIlce);
+  elGps.addEventListener("click",useGps);
+}
+function fillIlce(il){
+  var ilceler=KONUMLAR[il].ilceler||{};
+  var keys=Object.keys(ilceler);
+  if(keys.length){
+    elIlce.style.display="";
+    elIlce.innerHTML='<option value="">Tüm il (merkez)</option>'+
+      keys.map(function(k){return '<option value="'+k+'">'+k+'</option>';}).join("");
+  }else{elIlce.style.display="none";elIlce.innerHTML="";}
+}
+function applyIlIlce(){
+  var il=elIl.value, ilce=elIlce.value;
+  var c=KONUMLAR[il];
+  if(ilce && c.ilceler[ilce]){
+    state.loc={ad:il+" / "+ilce,lat:c.ilceler[ilce][0],lon:c.ilceler[ilce][1]};
+  }else{
+    state.loc={ad:il,lat:c.lat,lon:c.lon};
+  }
+  elLocStatus.innerHTML="Konum: <b>"+state.loc.ad+"</b>";
+  saveStore();
+}
+function useGps(){
+  if(!navigator.geolocation){elLocStatus.textContent="Bu tarayıcı konum desteklemiyor.";return;}
+  elLocStatus.textContent="Konum alınıyor…";
+  navigator.geolocation.getCurrentPosition(function(p){
+    state.loc={ad:"Konumum (GPS)",lat:p.coords.latitude,lon:p.coords.longitude};
+    elLocStatus.innerHTML="Konum: <b>GPS ("+state.loc.lat.toFixed(3)+", "+state.loc.lon.toFixed(3)+")</b>";
+    saveStore();
+  },function(){
+    elLocStatus.textContent="Konum izni verilmedi. İl/ilçe seçebilirsin.";
+  },{timeout:10000,enableHighAccuracy:true});
+}
+
+/* =========================================================
+   MARKET FİLTRE çipleri
+========================================================= */
+function initFilters(){
+  var html="";
+  Object.keys(MARKETS).forEach(function(k){
+    state.marketFilter[k]=true;
+    html+='<button class="chip on" data-m="'+k+'">'+MARKETS[k].ad+'</button>';
+  });
+  // çipleri favOnly toggle'dan ÖNCE ekle
+  elFilters.insertAdjacentHTML("afterbegin",html);
+  elFilters.querySelectorAll(".chip").forEach(function(ch){
+    ch.addEventListener("click",function(){
+      var k=ch.getAttribute("data-m");
+      state.marketFilter[k]=!state.marketFilter[k];
+      ch.classList.toggle("on",state.marketFilter[k]);
+      render();
+    });
+  });
+  elFavOnly.addEventListener("change",function(){state.favOnly=elFavOnly.checked;render();});
+}
+
+/* =========================================================
+   ARAMA / API
+========================================================= */
+function setState(html){elResults.innerHTML=html;}
+function loading(){
+  setState('<div class="state"><div class="spinner"></div><h4>Aranıyor…</h4><p>'+
+    state.loc.ad+' çevresindeki marketler taranıyor.</p></div>');
+}
+function errorState(msg){
+  setState('<div class="state err"><div class="big">⚠️</div><h4>Sonuç alınamadı</h4><p>'+msg+
+    '</p><button class="mini" id="retry">Tekrar dene</button></div>');
+  var r=$("retry"); if(r) r.addEventListener("click",doSearch);
+}
+
+function doSearch(){
+  var kw=elQ.value.trim();
+  if(!kw){elQ.focus();return;}
+  loading(); elGo.disabled=true;
+
+  // 1) Konuma yakın şubeleri bul (/nearest), 2) o şube ID'leriyle ara (/search)
+  fetch(PROXY_NEAREST,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({latitude:state.loc.lat, longitude:state.loc.lon, distance:7})
+  })
+  .then(function(r){
+    if(!r.ok) throw new Error("Konum servisi "+r.status+" döndü");
+    return r.text();
+  })
+  .then(function(txt){
+    var near;
+    try{near=JSON.parse(txt);}catch(e){near=[];}
+    var depots=Array.isArray(near)?near.map(function(x){return x.id;}).filter(Boolean):[];
+
+    var searchBody={
+      keywords:kw, pages:0, size:24,
+      latitude:state.loc.lat, longitude:state.loc.lon, distance:7
+    };
+    // Yakın şube bulunduysa konuma göre filtrele; bulunmazsa konumsuz genel arama
+    if(depots.length){ searchBody.depots=depots; }
+
+    // API sayfa başına en fazla ~24 kayıt verir: tüm sayfaları çek (en fazla MAX_PAGES)
+    return searchAll(searchBody);
+  })
+  .then(function(data){
+    var raw=(data&&data.content)||[];
+    // aynı ürünün zincirlere göre ayrı kayıtlarını tek kartta birleştir
+    var content=groupProducts(raw);
+    state.lastResults=content;
+    state.lastMeta={total:data.total, fetched:raw.length, failed:data.failed||0};
+    state.brandFilter="";              // yeni aramada marka filtresini sıfırla
+    state.catFilter="";                // yeni aramada kategori filtresini sıfırla
+    if(!content.length){
+      elBrandWrap.style.display="none";
+      elListTools.style.display="none";
+      setState('<div class="state"><div class="big">🔍</div><h4>"'+esc(kw)+'" bulunamadı</h4>'+
+        '<p>Bu konuma yakın şubelerde bu ürün yok. Farklı yazım dene ya da konumu değiştir.</p></div>');
+    }else{
+      pushRecent(kw);                  // son aramalar
+      recordHistory(kw, content);      // fiyat geçmişi (trend + düşüş notu için)
+      buildBrandFilter(content);       // marka filtresi seçenekleri
+      buildCatChips(content);          // kategori çipleri + sıralama menüsü
+      updateFavSeen(content);          // favori ürünlerde fiyat düştü mü
+      render();
+    }
+  })
+  .catch(function(e){ errorState(esc(e.message||"Bağlantı hatası")); })
+  .finally(function(){ elGo.disabled=false; });
+}
+
+/* =========================================================
+   FİYAT GEÇMİŞİ (trend + fiyat düşüş notu)
+   priceHistory[arama kelimesi] = [ {t, p, m} ]
+========================================================= */
+function recordHistory(kw, content){
+  // bu aramadaki genel en ucuz fiyatı bul
+  var best=null, bestM="";
+  content.forEach(function(prod){
+    (prod.productDepotInfoList||[]).forEach(function(d){
+      if(best===null || d.price<best){best=d.price; bestM=d.marketAdi;}
+    });
+  });
+  if(best===null) return;
+  var key=kw.toLowerCase().trim();
+  if(!state.priceHistory[key]) state.priceHistory[key]=[];
+  var arr=state.priceHistory[key];
+  var last=arr[arr.length-1];
+  // aynı gün ikinci kez aranırsa son kaydı güncelle, değilse yeni nokta ekle
+  var today=new Date(); today.setHours(0,0,0,0);
+  var lastDay=last?new Date(last.t):null; if(lastDay) lastDay.setHours(0,0,0,0);
+  if(last && lastDay && lastDay.getTime()===today.getTime()){
+    if(best<last.p){last.p=best; last.m=bestM;} // gün içinde daha ucuzu yakala
+  }else{
+    arr.push({t:Date.now(), p:best, m:bestM});
+  }
+  if(arr.length>60) state.priceHistory[key]=arr.slice(-60); // son 60 nokta
+  saveStore();
+}
+// bir önceki aramaya göre fark (fiyat düşüş notu için), bu aramayı saymadan
+function prevBest(kw){
+  var arr=state.priceHistory[kw.toLowerCase().trim()];
+  if(!arr||arr.length<2) return null;
+  return arr[arr.length-2].p; // sondan bir önceki
+}
+
+/* =========================================================
+   TÜM SAYFALARI ÇEK
+   API size ne olursa olsun sayfa başına ~24-25 kayıt verir; numberOfFound kadar
+   sayfa (en fazla MAX_PAGES) çekilir. İlk sayfadan sonrakiler paralel istenir.
+========================================================= */
+var PAGE_SIZE=24, MAX_PAGES=4;
+function searchPage(body,page){
+  var b=Object.assign({},body,{pages:page,size:PAGE_SIZE});
+  return fetch(PROXY_SEARCH,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(b)
+  })
+  .then(function(r){
+    if(!r.ok) throw new Error("Sunucu "+r.status+" döndü");
+    return r.text();
+  })
+  .then(function(txt){
+    try{return JSON.parse(txt);}
+    catch(e){throw new Error("Geçersiz yanıt (muhtemelen proxy/WAF engeli). Daha sonra tekrar dene.");}
+  });
+}
+function searchAll(body,maxPages){
+  maxPages=maxPages||MAX_PAGES;
+  return searchPage(body,0).then(function(first){
+    var firstContent=(first&&first.content)||[];
+    var total=Number(first&&first.numberOfFound)||firstContent.length;
+    var pages=Math.min(maxPages,Math.ceil(total/PAGE_SIZE));
+    var jobs=[];
+    // ilk sayfa doluysa ve toplam daha fazlaysa kalan sayfaları iste
+    if(firstContent.length>=PAGE_SIZE){
+      for(var p=1;p<pages;p++){
+        jobs.push(searchPage(body,p).catch(function(e){return {_err:e};}));
+      }
+    }
+    return Promise.all(jobs).then(function(rest){
+      var seen={}, all=[], failed=0;
+      [first].concat(rest).forEach(function(d){
+        if(!d||d._err){failed++;return;}
+        (d.content||[]).forEach(function(p){
+          if(p && p.id && !seen[p.id]){seen[p.id]=1; all.push(p);}
+        });
+      });
+      return {content:all, total:total, failed:failed};
+    });
+  });
+}
+
+/* =========================================================
+   GRUPLAMA: API aynı ürünü her zincir için ayrı kayıtla döndürür
+   (örn. A101 "SuperFresh Dondurulmuş Klasik Pizza Tost 200 Gr",
+         BİM  "SuperFresh Dondurulmuş Pizza Tost 200 Gr").
+   Anahtar = marka | gramaj | başlığın sadeleştirilmiş kelime kümesi
+   (marka, gramaj ve genel kelimeler çıkarılır, kelime sırası önemsiz).
+   Çeşit adı (Cheddarlı, Karışık…) kümede kaldığı için çeşitler birleşmez.
+========================================================= */
+var GENEL_KELIMELER={"dondurulmuş":1,"donuk":1,"klasik":1,"orijinal":1,"original":1,"yeni":1,"ve":1,"ile":1};
+var SIZE_RE=/\b\d+(?:[.,]\d+)?\s*(?:gr|g|kg|ml|lt|l|cl)\b/g;
+function normTr(s){
+  return String(s==null?"":s).normalize("NFC").replace(/\u0307/g,"")
+    .toLocaleLowerCase("tr")
+    .replace(/[âà]/g,"a").replace(/[îì]/g,"i").replace(/[ûù]/g,"u").replace(/[éèê]/g,"e")
+    .replace(/[^0-9a-zçğıöşü\s']/g," ").replace(/\s+/g," ").trim();
+}
+function groupKey(p){
+  var brand=normTr(p.brand);
+  var brandTok=brand.split(" ").filter(Boolean);
+  var t=normTr(p.title);
+  var titleSizes=(t.match(SIZE_RE)||[]).map(function(x){return x.replace(/\s+/g,"");});
+  var size=normTr(p.refinedVolumeOrWeight).replace(/\s+/g,"") || titleSizes.join("+");
+  var words=t.replace(SIZE_RE," ").split(" ").filter(function(w){
+    return w && brandTok.indexOf(w)<0 && !GENEL_KELIMELER[w];
+  });
+  var uniq=words.filter(function(w,i){return words.indexOf(w)===i;}).sort();
+  if(!uniq.length && !brand) return "id:"+p.id;   // ayırt edici bilgi yoksa birleştirme
+  return brand+"|"+size+"|"+uniq.join(" ");
+}
+// tek ürünü yeniden bulmak için arama kelimesi: API tüm kelimeleri şart koşar (VE araması);
+// "Klasik", "Dondurulmuş", "200 Gr" gibi zincirden zincire değişen kelimeler atılır,
+// böylece aynı ürünün tüm zincir kayıtları sonuçlara girer.
+function searchKwFor(title){
+  var words=String(title||"").replace(/\b\d+(?:[.,]\d+)?\s*(?:gr|g|kg|ml|lt|l|cl)\b/gi," ")
+    .split(/\s+/).filter(function(w){ return w && !GENEL_KELIMELER[normTr(w)]; });
+  return words.slice(0,5).join(" ") || String(title||"").split(/\s+/).slice(0,5).join(" ");
+}
+function groupProducts(content){
+  var map={}, order=[];
+  content.forEach(function(p){
+    if(!p) return;
+    var k=groupKey(p);
+    var g=map[k];
+    if(!g){
+      g=map[k]={
+        gid:k, id:p.id, ids:[], titles:[], title:p.title||"", brand:p.brand, imageUrl:p.imageUrl,
+        refinedVolumeOrWeight:p.refinedVolumeOrWeight, main_category:p.main_category,
+        categories:p.categories, productDepotInfoList:[], _dep:{}
+      };
+      order.push(k);
+    }
+    g.ids.push(p.id);
+    if(p.title && g.titles.indexOf(p.title)<0) g.titles.push(p.title);
+    if(p.title && p.title.length<g.title.length) g.title=p.title;   // en sade (kısa) başlık
+    if(!g.imageUrl && p.imageUrl) g.imageUrl=p.imageUrl;
+    if(!g.main_category && p.main_category) g.main_category=p.main_category;
+    if(!g.refinedVolumeOrWeight && p.refinedVolumeOrWeight) g.refinedVolumeOrWeight=p.refinedVolumeOrWeight;
+    (p.productDepotInfoList||[]).forEach(function(d){
+      var dk=d.marketAdi+"|"+d.depotId;
+      var i=g._dep[dk];
+      if(i===undefined){ g._dep[dk]=g.productDepotInfoList.length; g.productDepotInfoList.push(d); }
+      else if(d.price<g.productDepotInfoList[i].price){ g.productDepotInfoList[i]=d; }
+    });
+  });
+  return order.map(function(k){ var g=map[k]; delete g._dep; return g; });
+}
+function findGroup(gid){
+  return state.lastResults.filter(function(g){return g.gid===gid;})[0];
+}
+// sepet kaydı bu gruba mı ait (eski kayıtlarda yalnız id vardır)
+function basketItemMatches(item,g){
+  var ids=item.ids||[item.id];
+  if(g.ids.some(function(id){return ids.indexOf(id)>-1;})) return true;
+  if(item.key && item.key===g.gid) return true;
+  return false;
+}
+
+/* =========================================================
+   SIRALAMA
+   Fiyat = grubun filtrelerden sonra görünen en ucuz şube fiyatı
+========================================================= */
+function sortRows(rows){
+  var s=state.sortBy||"price_asc";
+  function tr(a,b){
+    a=String(a||""); b=String(b||"");
+    if(!a && b) return 1; if(a && !b) return -1;      // boş değerler sona
+    return a.localeCompare(b,"tr",{sensitivity:"base"});
+  }
+  rows.sort(function(a,b){
+    if(s==="price_desc") return b.min-a.min;
+    if(s==="unit_asc"){
+      if(a.minUnit===null && b.minUnit===null) return a.min-b.min;
+      if(a.minUnit===null) return 1;
+      if(b.minUnit===null) return -1;
+      if(a.unitT!==b.unitT) return tr(a.unitT,b.unitT);  // kg, lt, adet karışmasın
+      return (a.minUnit-b.minUnit)||(a.min-b.min);
+    }
+    if(s==="brand") return tr(a.prod.brand,b.prod.brand)||(a.min-b.min);
+    if(s==="name")  return tr(a.prod.title,b.prod.title)||(a.min-b.min);
+    return a.min-b.min;
+  });
+}
+
+/* =========================================================
+   KATEGORİ ÇİPLERİ (API'nin main_category alanından)
+========================================================= */
+function buildCatChips(content){
+  elListTools.style.display="flex";
+  var cats={};
+  content.forEach(function(p){ var c=p.main_category||"Diğer"; cats[c]=(cats[c]||0)+1; });
+  var keys=Object.keys(cats).sort(function(a,b){return (cats[b]-cats[a])||a.localeCompare(b,"tr");});
+  if(keys.length<2){ elCatChips.innerHTML=""; return; }
+  elCatChips.innerHTML='<button class="chip'+(state.catFilter?'':' on')+'" data-cat="">Tümü</button>'+
+    keys.map(function(c){
+      return '<button class="chip'+(state.catFilter===c?' on':'')+'" data-cat="'+esc(c)+'">'+
+        esc(c)+'<span class="n">'+cats[c]+'</span></button>';
+    }).join("");
+  elCatChips.querySelectorAll(".chip").forEach(function(ch){
+    ch.addEventListener("click",function(){
+      state.catFilter=ch.getAttribute("data-cat");
+      elCatChips.querySelectorAll(".chip").forEach(function(x){x.classList.toggle("on",x===ch);});
+      render();
+    });
+  });
+}
+
+/* =========================================================
+   FAVORİ ÜRÜNLERDE FİYAT DÜŞTÜ (sunucusuz fiyat alarmı)
+   favSeen[başlık] = {p, m, t}: son görülen en ucuz fiyat
+   Sayfa açılınca favoriler arka planda kontrol edilir; her aramada da güncellenir.
+========================================================= */
+function groupBest(g){
+  var best=null;
+  (g.productDepotInfoList||[]).forEach(function(d){
+    if(typeof d.price==="number" && (best===null || d.price<best.price)) best=d;
+  });
+  return best;
+}
+function findFavTitle(g){
+  for(var i=0;i<g.titles.length;i++){ if(state.favProducts.indexOf(g.titles[i])>-1) return g.titles[i]; }
+  return null;
+}
+function rememberFavPrice(title,g){
+  var b=groupBest(g); if(!b) return;
+  state.favSeen[title]={p:b.price, m:b.marketAdi, t:Date.now()};
+}
+function updateFavSeen(groups){
+  var drops=[], changed=false;
+  groups.forEach(function(g){
+    var t=findFavTitle(g); if(!t) return;
+    var b=groupBest(g); if(!b) return;
+    var old=state.favSeen[t];
+    if(old && b.price<old.p-0.005) drops.push({title:t, old:old.p, now:b.price, m:b.marketAdi});
+    state.favSeen[t]={p:b.price, m:b.marketAdi, t:Date.now()};
+    changed=true;
+  });
+  if(drops.length) showFavDrops(drops);
+  if(changed) saveStore();
+}
+function showFavDrops(drops){
+  elFavAlert.innerHTML='<div class="fa-head"><span>⭐ Favori ürünlerinde fiyat düştü</span>'+
+    '<button class="fa-x" title="Kapat">×</button></div>'+
+    drops.map(function(d){
+      var info=MARKETS[d.m]||{ad:d.m};
+      return '<div class="fa-row"><span class="fa-t" data-go="'+esc(d.title)+'">'+esc(d.title)+'</span>'+
+        '<span class="fa-p"><s>₺'+fmt(d.old)+'</s> → <b>₺'+fmt(d.now)+'</b> · '+esc(info.ad)+'</span></div>';
+    }).join("");
+  elFavAlert.style.display="block";
+  elFavAlert.querySelector(".fa-x").addEventListener("click",function(){elFavAlert.style.display="none";});
+  elFavAlert.querySelectorAll(".fa-t").forEach(function(x){
+    x.addEventListener("click",function(){elQ.value=x.getAttribute("data-go");switchTab("results");doSearch();});
+  });
+}
+// açılışta favori ürünleri (en fazla 10) sırayla kontrol et
+function checkFavDrops(){
+  var favs=state.favProducts.slice(0,10);
+  if(!favs.length) return;
+  fetch(PROXY_NEAREST,{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({latitude:state.loc.lat, longitude:state.loc.lon, distance:7})
+  })
+  .then(function(r){return r.ok?r.text():"[]";})
+  .then(function(txt){
+    var near=[]; try{near=JSON.parse(txt);}catch(e){}
+    var depots=Array.isArray(near)?near.map(function(x){return x.id;}).filter(Boolean):[];
+    var found=[], fails=0, chain=Promise.resolve();
+    favs.forEach(function(t){
+      chain=chain.then(function(){
+        var body={keywords:searchKwFor(t), latitude:state.loc.lat, longitude:state.loc.lon, distance:7};
+        if(depots.length) body.depots=depots;
+        return searchAll(body,1).then(function(d){
+          var g=groupProducts(d.content||[]).filter(function(x){return x.titles.indexOf(t)>-1;})[0];
+          if(g) found.push(g);
+        }).catch(function(e){ fails++; console.warn("Favori fiyat kontrolü başarısız:",t,e); });
+      });
+    });
+    return chain.then(function(){
+      updateFavSeen(found);
+      if(fails) console.warn("Favori fiyat kontrolü: "+fails+"/"+favs.length+" ürün kontrol edilemedi.");
+    });
+  })
+  .catch(function(e){ console.warn("Favori fiyat kontrolü yapılamadı:",e); });
+}
+
+/* =========================================================
+   MARKA FİLTRESİ
+========================================================= */
+function buildBrandFilter(content){
+  var brands={};
+  content.forEach(function(p){ if(p.brand) brands[p.brand]=true; });
+  var keys=Object.keys(brands).sort(function(a,b){return a.localeCompare(b,"tr");});
+  if(keys.length<2){elBrandWrap.style.display="none";return;}
+  elBrandWrap.style.display="block";
+  elBrand.innerHTML='<option value="">🏷 Tüm markalar ('+keys.length+')</option>'+
+    keys.map(function(b){return '<option value="'+esc(b)+'">'+esc(b)+'</option>';}).join("");
+  elBrand.value="";
+}
+
+/* =========================================================
+   RENDER (filtre + favori + sıralama uygulanır)
+========================================================= */
+function depotKey(marketKey,depotId){return marketKey+"|"+depotId;}
+
+function render(){
+  var content=state.lastResults;
+  if(!content.length) return;
+
+  // marka filtresi uygula
+  if(state.brandFilter){
+    content=content.filter(function(p){return p.brand===state.brandFilter;});
+  }
+  // kategori filtresi uygula
+  if(state.catFilter){
+    content=content.filter(function(p){return (p.main_category||"Diğer")===state.catFilter;});
+  }
+
+  // --- GLOBAL birim fiyat: aynı birim tipinde (Kg/Lt/Adet) en düşük unitPriceValue ---
+  // birim tipi = unitPrice metninin "/" sonrası ("Kg","Lt","Adet")
+  function unitType(up){
+    if(!up || up.indexOf("/")<0) return "";
+    return up.split("/").pop().trim().toLowerCase();
+  }
+  var globalMinUnit={};  // { "kg": 90.66, "lt": 347.15, ... } görünür kartlardaki en düşük
+  content.forEach(function(prod){
+    (prod.productDepotInfoList||[]).forEach(function(d){
+      // market/favori filtresi render içinde tekrar uygulanıyor; burada ham en düşüğü alıyoruz
+      if(typeof d.unitPriceValue==="number" && d.unitPriceValue>0){
+        var t=unitType(d.unitPrice);
+        if(!t) return;
+        if(globalMinUnit[t]===undefined || d.unitPriceValue<globalMinUnit[t]) globalMinUnit[t]=d.unitPriceValue;
+      }
+    });
+  });
+
+  // 1) her grup için görünür şubeleri hesapla, 2) sırala, 3) kartları çiz
+  var rows=[];
+  content.forEach(function(prod){
+    var depots=(prod.productDepotInfoList||[]).slice();
+
+    // market filtresi
+    depots=depots.filter(function(d){
+      var k=d.marketAdi;
+      if(!(k in state.marketFilter)) return true;
+      return state.marketFilter[k]!==false;
+    });
+    if(state.favOnly){
+      depots=depots.filter(function(d){return !!state.favMarkets[depotKey(d.marketAdi,d.depotId)];});
+    }
+    if(!depots.length) return;
+
+    depots.sort(function(a,b){return a.price-b.price;});
+    var minUnit=null, unitT="";
+    depots.forEach(function(d){
+      if(typeof d.unitPriceValue==="number" && d.unitPriceValue>0 && unitType(d.unitPrice) &&
+         (minUnit===null || d.unitPriceValue<minUnit)){ minUnit=d.unitPriceValue; unitT=unitType(d.unitPrice); }
+    });
+    rows.push({prod:prod, depots:depots, min:depots[0].price, max:depots[depots.length-1].price, minUnit:minUnit, unitT:unitT});
+  });
+  sortRows(rows);
+
+  var cardsHtml="";
+  rows.forEach(function(row){
+    var prod=row.prod, depots=row.depots;
+    var min=row.min, max=row.max;
+
+    var prodFav=!!findFavTitle(prod);
+    var inBasket=state.basket.some(function(b){return basketItemMatches(b,prod);});
+
+    var depotsHtml="";
+    depots.forEach(function(d){
+      var key=depotKey(d.marketAdi,d.depotId);
+      var fav=!!state.favMarkets[key];
+      var info=MARKETS[d.marketAdi]||{ad:d.marketAdi,renk:"#0A0A0A"};
+      var cheapest=(d.price===min);
+      // GLOBAL birim fiyatta en ucuz mu: kendi birim tipinin global en düşüğüne eşitse
+      var ut=unitType(d.unitPrice);
+      var cheapUnit=(ut && typeof d.unitPriceValue==="number" &&
+                     globalMinUnit[ut]!==undefined &&
+                     Math.abs(d.unitPriceValue-globalMinUnit[ut])<0.005);
+      var cls="depot"+(fav?" fav":"")+(cheapest?" cheapest":"");
+      // indirim oranı (6)
+      var discHtml="";
+      if(d.discount){
+        var ratio=d.discountRatio||d.percentage;
+        discHtml = ratio ? '<span class="d-disc2">↓%'+Math.round(Math.abs(ratio))+'</span>' : '<div class="d-disc">↓ indirimli</div>';
+      }
+      depotsHtml+=
+        '<li class="'+cls+'">'+
+          '<button class="star d-star '+(fav?"on":"")+'" title="Marketi favorile" '+
+            'data-fk="'+esc(key)+'" data-m="'+esc(d.marketAdi)+'" data-dn="'+esc(d.depotName)+'">'+(fav?"★":"☆")+'</button>'+
+          '<div class="d-info">'+
+            '<div class="d-market"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+info.renk+'"></span>'+
+              esc(info.ad)+(cheapest?' <span class="d-badge">EN UCUZ</span>':'')+
+              (discHtml.indexOf("d-disc2")>-1?' '+discHtml:'')+'</div>'+
+            '<div class="d-depot">'+esc(d.depotName)+'</div>'+
+            (discHtml.indexOf("d-disc2")===-1?discHtml:'')+
+          '</div>'+
+          '<div class="d-price'+(cheapest?' low':'')+'">₺ '+fmt(d.price)+
+            '<div class="d-unit'+(cheapUnit?' best':'')+'">'+
+              (cheapUnit?'🟢 ':'')+esc(d.unitPrice||"")+'</div></div>'+
+        '</li>';
+    });
+
+    var saving=(max-min);
+    var foot='<span>'+depots.length+' şube</span>'+
+      (saving>0?'<span class="save">en pahalıdan ₺'+fmt(saving)+' tasarruf</span>':'');
+
+    cardsHtml+=
+      '<article class="product">'+
+        '<div class="p-head">'+
+          (prod.imageUrl?'<img class="p-img" src="'+esc(prod.imageUrl)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'')+
+          '<div class="p-meta">'+
+            '<div class="p-title"'+(prod.titles.length>1?' title="'+esc(prod.titles.join("\n"))+'"':'')+'>'+esc(prod.title)+'</div>'+
+            ((prod.refinedVolumeOrWeight||prod.ids.length>1)?'<div class="p-vol">'+esc(prod.refinedVolumeOrWeight||"")+
+              (prod.ids.length>1?' <span class="p-merged" title="'+esc(prod.titles.join("\n"))+'">· '+prod.ids.length+' kayıt birleşti</span>':'')+'</div>':'')+
+          '</div>'+
+          '<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">'+
+            '<button class="star '+(prodFav?"on":"")+'" title="Ürünü favorile" data-pf="'+esc(prod.title)+'" data-gid="'+esc(prod.gid)+'">'+(prodFav?"★":"☆")+'</button>'+
+            '<button class="btn-add'+(inBasket?' in':'')+'" data-add="'+esc(prod.gid)+'">'+(inBasket?'✓ Sepette':'+ Sepete')+'</button>'+
+          '</div>'+
+        '</div>'+
+        '<ul class="depots">'+depotsHtml+'</ul>'+
+        '<div class="p-foot">'+foot+'</div>'+
+      '</article>';
+  });
+
+  if(!cardsHtml){
+    setState('<div class="state"><div class="big">⭐</div><h4>Filtreye uyan sonuç yok</h4>'+
+      '<p>Market filtrelerini, markayı, kategoriyi veya "sadece favori marketler" seçeneğini gevşet.</p></div>');
+    return;
+  }
+
+  // kayıt bilgisi: eksik/kesik sonuç sessiz kalmasın
+  var m=state.lastMeta, note="";
+  if(m){
+    if(m.failed) note+='<div class="res-note warn">⚠ Bazı sonuç sayfaları yüklenemedi; liste eksik olabilir.</div>';
+    if(m.total>m.fetched) note+='<div class="res-note">İlk '+m.fetched+' kayıt gösteriliyor (toplam '+m.total+'). Aramayı daraltabilirsin.</div>';
+  }
+  setState(note+cardsHtml);
+  bindStars();
+  bindBasketButtons();
+}
+
+function bindStars(){
+  // market yıldızları
+  elResults.querySelectorAll(".d-star").forEach(function(b){
+    b.addEventListener("click",function(){
+      var key=b.getAttribute("data-fk");
+      if(state.favMarkets[key]){delete state.favMarkets[key];}
+      else{state.favMarkets[key]={market:b.getAttribute("data-m"),depot:b.getAttribute("data-dn")};}
+      saveStore(); render(); renderFavPanel();
+    });
+  });
+  // ürün yıldızları
+  elResults.querySelectorAll(".star[data-pf]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var t=b.getAttribute("data-pf");
+      var g=findGroup(b.getAttribute("data-gid"));
+      var titles=g?g.titles:[t];
+      // grubun herhangi bir başlığı favorideyse hepsini çıkar, değilse ekle
+      var had=titles.filter(function(x){return state.favProducts.indexOf(x)>-1;});
+      if(had.length){
+        state.favProducts=state.favProducts.filter(function(x){return had.indexOf(x)<0;});
+        had.forEach(function(x){delete state.favSeen[x];});
+      }else{
+        state.favProducts.push(t);
+        if(g) rememberFavPrice(t,g);   // fiyat düşüşü için başlangıç fiyatı
+      }
+      saveStore(); render(); renderFavPanel();
+    });
+  });
+}
+
+// sepete ekle/çıkar butonları (8)
+function bindBasketButtons(){
+  elResults.querySelectorAll(".btn-add").forEach(function(b){
+    b.addEventListener("click",function(){
+      var prod=findGroup(b.getAttribute("data-add"));
+      if(!prod) return;
+      var idx=state.basket.findIndex(function(x){return basketItemMatches(x,prod);});
+      if(idx>-1){
+        state.basket.splice(idx,1);
+      }else{
+        // ids: gruptaki tüm zincir kayıtları -> sepette tüm marketlerin fiyatı gelir
+        state.basket.push({
+          id:prod.id, ids:prod.ids.slice(), key:prod.gid, title:prod.title, imageUrl:prod.imageUrl||""
+        });
+      }
+      saveStore(); updateBasketCount(); render();
+    });
+  });
+}
+function updateBasketCount(){
+  elBasketCnt.textContent = state.basket.length ? "("+state.basket.length+")" : "";
+}
+
+/* =========================================================
+   FAVORİLER paneli
+========================================================= */
+function renderFavPanel(){
+  // marketler
+  var mKeys=Object.keys(state.favMarkets);
+  if(!mKeys.length){
+    elFavMarkets.innerHTML='<span class="fav-empty">Henüz favori market yok. Sonuçlarda ☆ simgesine dokun.</span>';
+  }else{
+    elFavMarkets.innerHTML=mKeys.map(function(k){
+      var f=state.favMarkets[k];
+      var info=MARKETS[f.market]||{ad:f.market};
+      return '<span class="fav-tag">★ '+esc(info.ad)+' · '+esc(f.depot)+
+        ' <span class="rm" data-rmm="'+esc(k)+'" title="Kaldır">×</span></span>';
+    }).join("");
+    elFavMarkets.querySelectorAll(".rm").forEach(function(x){
+      x.addEventListener("click",function(){
+        delete state.favMarkets[x.getAttribute("data-rmm")];
+        saveStore(); renderFavPanel(); render();
+      });
+    });
+  }
+  // ürünler
+  if(!state.favProducts.length){
+    elFavProducts.innerHTML='<span class="fav-empty">Henüz favori ürün yok. Ürün başlığındaki ☆ ile ekle.</span>';
+  }else{
+    elFavProducts.innerHTML=state.favProducts.map(function(t){
+      return '<span class="fav-tag"><span class="go" data-go="'+esc(t)+'">★ '+esc(t)+'</span>'+
+        ' <span class="rm" data-rmp="'+esc(t)+'" title="Kaldır">×</span></span>';
+    }).join("");
+    elFavProducts.querySelectorAll(".go").forEach(function(g){
+      g.addEventListener("click",function(){
+        elQ.value=g.getAttribute("data-go"); doSearch();
+        window.scrollTo({top:0,behavior:"smooth"});
+      });
+    });
+    elFavProducts.querySelectorAll(".rm").forEach(function(x){
+      x.addEventListener("click",function(){
+        var t=x.getAttribute("data-rmp");
+        var i=state.favProducts.indexOf(t); if(i>-1) state.favProducts.splice(i,1);
+        delete state.favSeen[t];
+        saveStore(); renderFavPanel(); render();
+      });
+    });
+  }
+}
+
+/* =========================================================
+   YEDEK (export / import)
+========================================================= */
+function initBackup(){
+  $("exportBtn").addEventListener("click",function(){
+    var data={
+      _app:"Sepet Dedektifi", _v:2, tarih:new Date().toISOString(),
+      favMarkets:state.favMarkets, favProducts:state.favProducts, loc:state.loc,
+      priceHistory:state.priceHistory, basket:state.basket, recentSearches:state.recentSearches,
+      favSeen:state.favSeen
+    };
+    downloadBlob(JSON.stringify(data,null,2), "sepet-dedektifi-yedek.json", "application/json");
+  });
+  $("importBtn").addEventListener("click",function(){$("importFile").click();});
+  $("importFile").addEventListener("change",function(e){
+    var f=e.target.files[0]; if(!f) return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var d=JSON.parse(rd.result);
+        if(d.favMarkets) state.favMarkets=d.favMarkets;
+        if(Array.isArray(d.favProducts)) state.favProducts=d.favProducts;
+        if(d.loc){state.loc=d.loc; elLocStatus.innerHTML="Konum: <b>"+esc(state.loc.ad)+"</b>";}
+        if(d.priceHistory) state.priceHistory=d.priceHistory;
+        if(Array.isArray(d.basket)) state.basket=d.basket;
+        if(Array.isArray(d.recentSearches)) state.recentSearches=d.recentSearches;
+        if(d.favSeen) state.favSeen=d.favSeen;
+        saveStore(); renderFavPanel(); renderRecents(); updateBasketCount(); render();
+        alert("Yedek yüklendi ✓");
+      }catch(err){alert("Geçersiz yedek dosyası.");}
+      e.target.value="";
+    };
+    rd.readAsText(f);
+  });
+}
+
+/* =========================================================
+   TREND (2): fiyat geçmişi grafiği + CSV/JSON (9)
+========================================================= */
+function renderTrend(){
+  var keys=Object.keys(state.priceHistory).filter(function(k){return state.priceHistory[k].length>=1;});
+  if(!keys.length){
+    elTrendBody.innerHTML='<div class="state"><div class="big">📈</div><h4>Henüz veri yok</h4>'+
+      '<p>Ürün arattıkça en ucuz fiyatları burada birikir. Birkaç arama sonra trend grafiği oluşur.</p></div>';
+    return;
+  }
+  keys.sort();
+  // seçili ürün (varsa korunmuş, yoksa ilk)
+  if(!state._trendKey || keys.indexOf(state._trendKey)<0) state._trendKey=keys[0];
+  var sel=state._trendKey;
+  var html='<select class="trend-pick" id="trendPick">'+
+    keys.map(function(k){return '<option value="'+esc(k)+'"'+(k===sel?' selected':'')+'>'+esc(k)+' ('+state.priceHistory[k].length+' kayıt)</option>';}).join("")+
+    '</select>';
+  html+=drawChart(state.priceHistory[sel]);
+  html+='<div class="basket-actions">'+
+    '<button class="mini" id="trendCsv">⬇ CSV indir</button>'+
+    '<button class="mini" id="trendJson">⬇ JSON indir</button>'+
+    '<button class="mini" id="trendClear">🗑 Bu ürünün geçmişini sil</button></div>';
+  elTrendBody.innerHTML=html;
+
+  $("trendPick").addEventListener("change",function(){state._trendKey=this.value;renderTrend();});
+  $("trendCsv").addEventListener("click",function(){exportTrendCsv(sel);});
+  $("trendJson").addEventListener("click",function(){exportTrendJson(sel);});
+  $("trendClear").addEventListener("click",function(){
+    delete state.priceHistory[sel]; state._trendKey=null; saveStore(); renderTrend();
+  });
+}
+
+// basit SVG çizgi grafik (kütüphanesiz)
+function drawChart(points){
+  if(!points.length) return '<div class="chart-wrap">Veri yok</div>';
+  var W=600, H=220, pad=36;
+  var prices=points.map(function(p){return p.p;});
+  var minP=Math.min.apply(null,prices), maxP=Math.max.apply(null,prices);
+  var range=(maxP-minP)||1;
+  var n=points.length;
+  function x(i){return n===1?W/2:pad+(W-2*pad)*i/(n-1);}
+  function y(p){return H-pad-(H-2*pad)*(p-minP)/range;}
+
+  var path="", dots="", area="";
+  points.forEach(function(p,i){
+    var px=x(i), py=y(p.p);
+    path+=(i===0?"M":"L")+px.toFixed(1)+" "+py.toFixed(1)+" ";
+    dots+='<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="3.5" fill="#E63946"/>';
+  });
+  area="M"+x(0).toFixed(1)+" "+(H-pad)+" "+path.replace(/^M/,"L")+"L"+x(n-1).toFixed(1)+" "+(H-pad)+" Z";
+
+  // eksen etiketleri (ilk/orta/son tarih)
+  function dstr(t){var d=new Date(t);return d.getDate()+"."+(d.getMonth()+1);}
+  var xlabels='';
+  [0, Math.floor((n-1)/2), n-1].forEach(function(i){
+    if(i<0||i>=n) return;
+    xlabels+='<text x="'+x(i).toFixed(1)+'" y="'+(H-pad+16)+'" text-anchor="middle" font-size="10" fill="#6b6b66" font-family="monospace">'+dstr(points[i].t)+'</text>';
+  });
+  var ylabels='<text x="'+(pad-6)+'" y="'+(y(maxP)+4)+'" text-anchor="end" font-size="10" fill="#6b6b66" font-family="monospace">'+fmt(maxP)+'</text>'+
+    '<text x="'+(pad-6)+'" y="'+(y(minP)+4)+'" text-anchor="end" font-size="10" fill="#6b6b66" font-family="monospace">'+fmt(minP)+'</text>';
+
+  var first=points[0].p, last=points[n-1].p, diff=last-first;
+  var trend = diff<-0.01 ? '<span class="lo">↓ ₺'+fmt(-diff)+' düştü</span>' :
+              diff>0.01  ? '<span class="hi">↑ ₺'+fmt(diff)+' arttı</span>' : 'değişim yok';
+  var loIdx=prices.indexOf(minP);
+
+  return '<div class="chart-wrap"><svg class="chart-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'+
+    '<path d="'+area+'" fill="#E6394611"/>'+
+    '<path d="'+path+'" fill="none" stroke="#E63946" stroke-width="2.5" stroke-linejoin="round"/>'+
+    dots+xlabels+ylabels+
+    '</svg>'+
+    '<div class="chart-meta">'+
+      '<span class="chart-stat">En düşük: <b class="lo">₺'+fmt(minP)+'</b> ('+dstr(points[loIdx].t)+', '+esc((MARKETS[points[loIdx].m]||{}).ad||points[loIdx].m)+')</span>'+
+      '<span class="chart-stat">En son: <b>₺'+fmt(last)+'</b></span>'+
+      '<span class="chart-stat">Trend: '+trend+'</span>'+
+    '</div></div>';
+}
+
+function exportTrendCsv(key){
+  var arr=state.priceHistory[key]||[];
+  var rows=[["tarih","en_ucuz_fiyat","market"]];
+  arr.forEach(function(p){
+    var d=new Date(p.t);
+    rows.push([d.toISOString().slice(0,10), String(p.p).replace(".",","), (MARKETS[p.m]||{}).ad||p.m]);
+  });
+  var csv="\uFEFF"+rows.map(function(r){return r.join(";");}).join("\n");
+  downloadBlob(csv, "trend-"+key+".csv", "text/csv");
+}
+function exportTrendJson(key){
+  downloadBlob(JSON.stringify({urun:key, kayitlar:state.priceHistory[key]},null,2), "trend-"+key+".json", "application/json");
+}
+
+/* =========================================================
+   SEPET (8): mağaza mağaza en ucuz dağılım
+========================================================= */
+function renderBasket(){
+  updateBasketCount();
+  if(!state.basket.length){
+    elBasketBody.innerHTML='<div class="state"><div class="big">🧺</div><h4>Sepetin boş</h4>'+
+      '<p>Sonuçlarda bir ürünün yanındaki “+ Sepete” ile ekle. Sonra mağaza mağaza en ucuz dağılımı burada görürsün.</p></div>';
+    return;
+  }
+  elBasketBody.innerHTML='<div class="state"><div class="spinner"></div><h4>Sepet fiyatları güncelleniyor…</h4>'+
+    '<p>'+state.basket.length+' ürün için marketler taranıyor.</p></div>';
+
+  // her ürünü kendi eklendiği konumdan, güncel fiyatıyla çek
+  var jobs=state.basket.map(function(item){ return fetchBasketItem(item); });
+  Promise.all(jobs).then(function(results){
+    // results: her biri {item, depots:[{market,depot,price,unitPrice}]} veya null
+    drawBasket(results.filter(Boolean));
+  }).catch(function(){
+    elBasketBody.innerHTML='<div class="state err"><div class="big">⚠️</div><h4>Sepet güncellenemedi</h4>'+
+      '<p>Bağlantı sorunu olabilir.</p><button class="mini" id="bRetry">Tekrar dene</button></div>';
+    var r=$("bRetry"); if(r) r.addEventListener("click",renderBasket);
+  });
+}
+
+// tek sepet ürününü konumuna göre güncel fiyatlandır
+// (searchByIdentity WAF'a takıldığı için: başlıkla search + id eşleştirme — güvenilir yol)
+// Fiyatlar her zaman şu anki seçili konuma göre hesaplanır.
+function fetchBasketItem(item){
+  return fetch(PROXY_NEAREST,{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({latitude:state.loc.lat, longitude:state.loc.lon, distance:7})
+  })
+  .then(function(r){return r.ok?r.text():"[]";})
+  .then(function(txt){
+    var near=[]; try{near=JSON.parse(txt);}catch(e){}
+    var depots=Array.isArray(near)?near.map(function(x){return x.id;}).filter(Boolean):[];
+    // ürünün başlığıyla ara (gramaj ve genel kelimeler atılır ki tüm zincir kayıtları gelsin)
+    var kw=searchKwFor(item.title);
+    var body={keywords:kw, pages:0, size:24, latitude:state.loc.lat, longitude:state.loc.lon, distance:7};
+    if(depots.length) body.depots=depots;
+    return searchAll(body,1);
+  })
+  .then(function(data){
+    // sonuçları grupla: aynı ürünün tüm zincir kayıtları tek grupta toplanır
+    var content=groupProducts((data&&data.content)||[]);
+    // önce id ile eşleşen grup; bulunamazsa grup anahtarı; sonra başlık; yine yoksa ilk sonuç
+    var match=content.filter(function(g){return basketItemMatches(item,g);})[0]
+           || content.filter(function(g){return g.titles.indexOf(item.title)>-1;})[0]
+           || content[0];
+    if(!match) return {item:item, depots:[]};
+    var dl=(match.productDepotInfoList||[]).map(function(d){
+      return {market:d.marketAdi, depot:d.depotName, price:d.price, unitPrice:d.unitPrice};
+    });
+    return {item:item, depots:dl};
+  })
+  .catch(function(){return {item:item, depots:[]};});
+}
+
+function drawBasket(results){
+  // best-per-item: her ürünün en ucuz market+fiyatı (hepsi şu anki konuma göre)
+  var perItem=[]; // {title, market, depot, price, id, ok}
+  results.forEach(function(r){
+    if(!r.depots.length){ perItem.push({title:r.item.title, id:r.item.id, ok:false}); return; }
+    var best=r.depots.slice().sort(function(a,b){return a.price-b.price;})[0];
+    perItem.push({title:r.item.title, id:r.item.id, ok:true, market:best.market, depot:best.depot, price:best.price});
+  });
+
+  // mağazaya göre grupla (best-per-item)
+  var byStore={};
+  perItem.forEach(function(p){
+    if(!p.ok) return;
+    var k=p.market;
+    if(!byStore[k]) byStore[k]={items:[], sum:0};
+    byStore[k].items.push(p); byStore[k].sum+=p.price;
+  });
+
+  var storeHtml="";
+  Object.keys(byStore).sort(function(a,b){return byStore[b].sum-byStore[a].sum;}).forEach(function(k){
+    var info=MARKETS[k]||{ad:k,renk:"#0A0A0A"};
+    var g=byStore[k];
+    var itemsHtml=g.items.map(function(p){
+      return '<div class="bs-item">'+
+        '<span>• '+esc(p.title)+'</span>'+
+        '<span class="pr">₺ '+fmt(p.price)+'</span>'+
+        '<span class="x" data-rmid="'+esc(p.id)+'" title="Sepetten çıkar">×</span>'+
+      '</div>';
+    }).join("");
+    storeHtml+='<div class="basket-store">'+
+      '<div class="bs-head"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:'+info.renk+'"></span>'+
+        esc(info.ad)+'<span class="loc">'+esc(state.loc.ad)+'</span></div>'+
+      itemsHtml+
+      '<div class="bs-sub">Ara toplam: ₺ '+fmt(g.sum)+'</div>'+
+    '</div>';
+  });
+
+  // bulunamayanlar
+  var missing=perItem.filter(function(p){return !p.ok;});
+  if(missing.length){
+    storeHtml+='<div class="basket-store"><div class="bs-head" style="color:var(--muted)">⚠ Fiyat bulunamadı</div>'+
+      missing.map(function(p){return '<div class="bs-item"><span>• '+esc(p.title)+'</span>'+
+        '<span class="x" data-rmid="'+esc(p.id)+'">×</span></div>';}).join("")+'</div>';
+  }
+
+  // best-per-item toplam
+  var bestPerItemTotal=perItem.reduce(function(s,p){return s+(p.ok?p.price:0);},0);
+
+  // single-store: her ürünü sunan ve toplamı en düşük tek market
+  var allMarkets={};
+  results.forEach(function(r){ r.depots.forEach(function(d){ allMarkets[d.market]=true; }); });
+  var singleBest=null;
+  Object.keys(allMarkets).forEach(function(m){
+    var total=0, complete=true;
+    results.forEach(function(r){
+      var found=r.depots.filter(function(d){return d.market===m;}).sort(function(a,b){return a.price-b.price;})[0];
+      if(found) total+=found.price; else complete=false;
+    });
+    if(complete){ if(singleBest===null||total<singleBest.total) singleBest={market:m,total:total}; }
+  });
+
+  var totalsHtml='<div class="basket-totals">';
+  totalsHtml+='<div class="bt-row best"><span>✂ Mağaza mağaza en ucuz (yukarıdaki dağılım)</span><span class="v">₺ '+fmt(bestPerItemTotal)+'</span></div>';
+  if(singleBest){
+    var sm=MARKETS[singleBest.market]||{ad:singleBest.market};
+    var save=singleBest.total-bestPerItemTotal;
+    totalsHtml+='<div class="bt-row"><span>💡 Tek mağazadan al: <b>'+esc(sm.ad)+'</b></span><span class="v">₺ '+fmt(singleBest.total)+'</span></div>';
+    if(save>0.01) totalsHtml+='<div class="bt-row"><span class="bt-save">Mağaza mağaza gezersen ₺'+fmt(save)+' tasarruf</span><span></span></div>';
+    else totalsHtml+='<div class="bt-row"><span class="bt-save">Tek mağaza zaten en ucuz — gezmene gerek yok</span><span></span></div>';
+  }else{
+    totalsHtml+='<div class="bt-row"><span style="color:var(--muted);font-size:12px">Hiçbir tek mağaza tüm ürünleri sunmuyor; mağaza mağaza dağılım en iyisi.</span><span></span></div>';
+  }
+  totalsHtml+='</div>';
+
+  var actions='<div class="basket-actions">'+
+    '<button class="mini" id="basketRefresh">🔄 Fiyatları güncelle</button>'+
+    '<button class="mini" id="basketClear">🗑 Sepeti boşalt</button></div>';
+
+  elBasketBody.innerHTML='<div style="font-family:\'Space Grotesk\';font-weight:700;font-size:15px;margin-bottom:12px">🧺 Sepetim ('+state.basket.length+' ürün)</div>'+
+    storeHtml+totalsHtml+actions;
+
+  elBasketBody.querySelectorAll(".x[data-rmid]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-rmid");
+      state.basket=state.basket.filter(function(x){return x.id!==id;});
+      saveStore(); updateBasketCount(); renderBasket(); render();
+    });
+  });
+  $("basketRefresh").addEventListener("click",renderBasket);
+  $("basketClear").addEventListener("click",function(){
+    state.basket=[]; saveStore(); updateBasketCount(); renderBasket(); render();
+  });
+}
+
+/* =========================================================
+   YARDIMCI
+========================================================= */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fmt(n){return Number(n).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function downloadBlob(text, filename, type){
+  var blob=new Blob([text],{type:type});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+/* =========================================================
+   BAŞLAT
+========================================================= */
+loadStore();
+initLoc();
+initFilters();
+initTabs();
+initBackup();
+renderFavPanel();
+renderRecents();
+updateBasketCount();
+elBrand.addEventListener("change",function(){state.brandFilter=elBrand.value;render();});
+if(!elSort.querySelector('option[value="'+state.sortBy+'"]')) state.sortBy="price_asc";
+elSort.value=state.sortBy;
+elSort.addEventListener("change",function(){state.sortBy=elSort.value;saveStore();render();});
+checkFavDrops();
+elGo.addEventListener("click",doSearch);
+elQ.addEventListener("keydown",function(e){if(e.key==="Enter")doSearch();});
+</script>
+</body>
+</html>
