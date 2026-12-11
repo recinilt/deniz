@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kitap Okuyucu — yükle, dinle, kaldığın yerden devam et</title>
+<meta name="description" content="PDF, Word (DOCX), TXT ya da sayfa fotoğrafını yükle; sesli okusun, kaldığın yeri hatırlasın.">
+<meta name="theme-color" content="#0F1E1C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#0F1E1C; --ground2:#142825; --surface:#1B3330; --surface2:#22403C;
+  --paper:#F4EFE3; --paper-ink:#15211F; --paper-dim:#6E7B77;
+  --amber:#E9B04A; --sea:#74B3A4; --muted:#8FA8A2; --warn:#D08A62;
+  --line:rgba(244,239,227,.13);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(120% 60% at 50% -10%, #1B3330 0%, transparent 60%), var(--ground);
+  color:var(--paper);font-family:"Literata",Georgia,serif;-webkit-font-smoothing:antialiased;
+  min-height:100vh;padding-bottom:calc(104px + env(safe-area-inset-bottom))
+}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 0}
+button,select,input,label.btn,textarea{font-family:"Bricolage Grotesque",sans-serif}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);
+  background:var(--surface);color:var(--paper);border-radius:999px;padding:13px 20px;font-size:15px;
+  font-weight:500;cursor:pointer;transition:background .15s,transform .1s;min-height:48px;text-decoration:none}
+.btn:hover{background:var(--surface2)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--amber);color:#241A05;border-color:transparent;font-weight:700}
+.btn.primary:hover{background:#F2BE60}
+.btn.ghost{background:transparent}
+.btn.small{padding:8px 14px;min-height:38px;font-size:13.5px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* ---- giriş / kitaplık ---- */
+.brand{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--sea);margin:0 0 6px}
+h1{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif;font-weight:700;font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0 0 18px;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--amber)}
+.drop{border:1.5px dashed rgba(233,176,74,.45);border-radius:16px;padding:26px 18px;text-align:center;background:rgba(27,51,48,.45);transition:background .15s,border-color .15s}
+.drop.over{background:rgba(233,176,74,.12);border-color:var(--amber)}
+.drop .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.drop p{color:var(--muted);font-size:13.5px;margin:14px 0 0;line-height:1.5}
+.pastebox{margin:14px 0 0;text-align:left}
+.pastebox textarea{display:block;width:100%;min-height:140px;max-height:50vh;resize:vertical;font:400 16px/1.55 "Literata",Georgia,serif;
+  color:var(--paper);background:var(--ground2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.pastebox textarea:focus{border-color:rgba(233,176,74,.6);outline:none}
+.pastebox .row{justify-content:flex-end;margin-top:10px}
+.drop .pastebox p{margin:8px 0 0;text-align:left;color:var(--warn)}
+.lib{margin:26px 0 0}
+.lib h2{font-family:"Bricolage Grotesque",sans-serif;font-size:15px;color:var(--muted);font-weight:500;margin:0 0 10px}
+.book{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;background:var(--ground2);padding:12px 12px 12px 14px;margin:0 0 8px;cursor:pointer}
+.book:hover{background:var(--surface)}
+.book .ic{font-size:22px;flex:none}
+.book .t{flex:1;min-width:0}
+.book .t b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book .t small{display:block;color:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:11px;margin-top:4px}
+.bar{height:3px;border-radius:2px;background:rgba(244,239,227,.1);margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--amber)}
+.book .x{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:8px;border-radius:50%;min-height:0}
+.book .x:hover{color:var(--warn)}
+
+/* ---- okuma ekranı ---- */
+.top{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.top .title{flex:1;min-width:0;font-family:"Bricolage Grotesque",sans-serif;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.status{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);min-height:18px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--sea);flex:none}
+.dot.work{background:var(--amber);animation:pulse 1.1s infinite}
+.dot.wait{background:var(--warn);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px}
+.pg{flex:none;width:62px;border:1px solid var(--line);border-radius:6px;background:var(--ground2);padding:4px;cursor:pointer;position:relative;text-align:center;color:var(--paper)}
+.pg img{width:100%;height:74px;object-fit:cover;border-radius:3px;display:block;filter:saturate(.2)}
+.pg span{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--muted);display:block;margin-top:4px}
+.pg.now{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.pg.now img{filter:none}
+.pg.busy::after{content:"";position:absolute;inset:4px;border-radius:3px;background:linear-gradient(transparent,rgba(233,176,74,.35));animation:pulse 1.1s infinite}
+.paper{position:relative;background:var(--paper);color:var(--paper-ink);border-radius:6px;padding:22px 22px 30px;overflow:hidden;box-shadow:0 18px 40px -20px #000}
+.lamp{position:absolute;left:-10%;right:-10%;height:200px;top:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(233,176,74,.30),rgba(233,176,74,0) 68%);
+  transform:translateY(-999px);transition:transform .45s cubic-bezier(.22,1,.36,1);mix-blend-mode:multiply}
+.pagehead{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--paper-dim);border-bottom:1px solid rgba(21,33,31,.14);padding-bottom:8px;margin:0 0 16px;
+  display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pagehead .nav{display:flex;align-items:center;gap:6px}
+.pagehead button{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:none;border:1px solid rgba(21,33,31,.2);
+  color:var(--paper-dim);border-radius:999px;padding:5px 10px;cursor:pointer;min-height:0}
+.pagehead button:hover{background:rgba(21,33,31,.06)}
+.pagehead input{width:58px;font:500 12px "IBM Plex Mono",monospace;text-align:center;border:1px solid rgba(21,33,31,.2);border-radius:6px;padding:4px;background:#FBF8F1;color:var(--paper-ink)}
+.body p{font-size:19px;line-height:1.72;margin:0 0 1em}
+.s{cursor:pointer;border-radius:3px;transition:opacity .3s,background .2s}
+.focusmode .s{opacity:.32}
+.focusmode .s.act{opacity:1}
+.s.act{background:rgba(233,176,74,.34);box-shadow:0 0 0 3px rgba(233,176,74,.34)}
+.s:hover{background:rgba(116,179,164,.22)}
+textarea.edit{width:100%;min-height:260px;font:400 17px/1.65 "Literata",serif;color:var(--paper-ink);background:#FBF8F1;border:1px solid rgba(21,33,31,.2);border-radius:4px;padding:12px}
+.empty{text-align:center;padding:34px 10px}
+.empty h2{font-family:"Bricolage Grotesque",sans-serif;font-size:20px;margin:0 0 8px;color:var(--paper-ink)}
+.empty p{color:var(--paper-dim);font-size:15px;line-height:1.6;margin:0 auto;max-width:36ch}
+
+/* ---- alt kontrol ---- */
+.deck{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(15,30,28,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.deck .inner{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:14px}
+.deck .round{width:52px;height:52px;border-radius:50%;padding:0;flex:none;font-size:18px;background:var(--surface);border:1px solid var(--line);color:var(--paper);cursor:pointer}
+.deck .play{width:66px;height:66px;background:var(--amber);color:#241A05;border:none;font-size:24px}
+.deck .gear{position:absolute;right:max(14px,calc(50% - 366px))}
+.athome .deck .round:not(.gear){visibility:hidden}
+
+/* ---- ayarlar paneli ---- */
+.sheet-bg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:86vh;overflow-y:auto;background:var(--ground);border-top:1px solid var(--line);
+  border-radius:18px 18px 0 0;padding:6px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet .in{max-width:760px;margin:0 auto}
+.sheet header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--ground);padding:12px 0 10px;z-index:1}
+.sheet header b{font-family:"Bricolage Grotesque",sans-serif;font-size:18px}
+.grp{border:1px solid var(--line);border-radius:12px;background:var(--ground2);margin:0 0 12px;padding:14px 14px 4px}
+.grp>h3{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--sea);margin:0 0 12px}
+details.grp>summary{cursor:pointer;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--sea);margin:0 0 12px}
+.opt{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.45;margin:0 0 13px}
+.opt>span{flex:1}
+.opt input[type=checkbox]{width:20px;height:20px;accent-color:var(--amber);flex:none;margin-top:1px}
+.opt small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.5}
+.opt select,.opt input[type=text],.opt input[type=password]{background:var(--surface);color:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:14px;width:100%;margin-top:5px}
+.rate{display:flex;align-items:center;gap:10px;margin-top:6px}
+.rate input{flex:1;accent-color:var(--amber)}
+.rate b{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:500;color:var(--muted);width:40px;text-align:right}
+.warnbox{border:1px solid rgba(208,138,98,.5);background:rgba(208,138,98,.09);border-radius:8px;padding:11px 13px;font-size:12.5px;line-height:1.55;color:#EBC6AE;font-family:"Literata",serif;margin:0 0 13px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+footer{color:var(--muted);font-size:11.5px;line-height:1.6;padding:8px 0 4px;text-align:center;font-family:"IBM Plex Mono",monospace}
+
+/* ---- kırpma editörü ---- */
+.editor{position:fixed;inset:0;z-index:60;background:#080F0E;display:none;flex-direction:column;touch-action:none}
+.editor.on{display:flex}
+.ed-top{padding:calc(10px + env(safe-area-inset-top)) 14px 8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ed-title{font-family:"Bricolage Grotesque",sans-serif;font-size:15px}
+.ed-title small{display:block;color:var(--muted);font-size:11.5px;font-family:"IBM Plex Mono",monospace;margin-top:3px}
+.ed-stage{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#edCanvas{max-width:100%;max-height:100%;touch-action:none;display:block}
+.loupe{position:absolute;width:118px;height:118px;border-radius:50%;border:2px solid var(--amber);
+  box-shadow:0 6px 24px rgba(0,0,0,.6);pointer-events:none;display:none;overflow:hidden;background:#000}
+.loupe.on{display:block}
+.ed-bar{padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line)}
+.ed-bar .btn{padding:11px 16px;min-height:44px;font-size:14px}
+.ed-bar .grow{flex:1}
+</style>
+</head>
+<body>
+<input id="file" type="file" accept=".pdf,.docx,.txt,.md,.text,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*" multiple>
+<input id="cam" type="file" accept="image/*" capture="environment" multiple>
+<input id="gal" type="file" accept="image/*" multiple>
+
+<div class="wrap">
+  <!-- giriş + kitaplık -->
+  <section id="home">
+    <p class="brand">Kitap Okuyucu</p>
+    <h1>Yükle, <em>dinle,</em> kaldığın yerden devam et.</h1>
+    <div class="drop" id="drop">
+      <div class="row">
+        <label class="btn primary" for="file">📂 Dosya aç</label>
+        <label class="btn" for="cam">📷 Sayfa çek</label>
+        <button class="btn" id="pasteBtn" type="button">📋 Yapıştır</button>
+      </div>
+      <div class="pastebox" id="pasteBox" hidden>
+        <textarea id="pasteTa" placeholder="Metni buraya yapıştır…" aria-label="Yapıştırılacak metin"></textarea>
+        <p id="pasteHint" hidden></p>
+        <div class="row">
+          <button class="btn small ghost" id="pasteCancel" type="button">Vazgeç</button>
+          <button class="btn small primary" id="pasteOk" type="button">▶ Oku</button>
+        </div>
+      </div>
+      <p>PDF, Word (.docx), TXT ya da panodaki metin/görsel. Dosyayı buraya da sürükleyebilirsin.<br>Dosyalar cihazından çıkmaz; kaldığın yer otomatik kaydedilir.</p>
+    </div>
+    <div class="lib" id="lib"></div>
+  </section>
+
+  <!-- okuma -->
+  <section id="reader" hidden>
+    <div class="top">
+      <button class="btn small ghost" id="backBtn" title="Kitaplık">← Kitaplık</button>
+      <span class="title" id="bookTitle"></span>
+      <label class="btn small ghost" for="cam" title="Sayfa fotoğrafı ekle">📷</label>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="statusText">Hazır.</span></p>
+    <div class="strip" id="strip"></div>
+    <div class="paper" id="paper">
+      <div class="lamp" id="lamp"></div>
+      <div id="content"></div>
+    </div>
+  </section>
+</div>
+
+<div class="deck">
+  <div class="inner">
+    <button class="round" id="prevBtn" title="Önceki cümle (←)" aria-label="Önceki cümle">⏮</button>
+    <button class="round play" id="playBtn" title="Oku / Duraklat (boşluk)" aria-label="Okumayı başlat">▶</button>
+    <button class="round" id="nextBtn" title="Sonraki cümle (→)" aria-label="Sonraki cümle">⏭</button>
+    <button class="round gear" id="setBtn" title="Ayarlar" aria-label="Ayarlar">⚙</button>
+  </div>
+</div>
+
+<!-- ayarlar -->
+<div class="sheet-bg" id="sheetBg" hidden></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-label="Ayarlar">
+ <div class="in">
+  <header><b>Ayarlar</b><button class="btn small ghost" id="sheetClose">Kapat</button></header>
+
+  <div class="grp">
+    <h3>Ses</h3>
+    <label class="opt"><span>Okuyan ses<select id="voiceSel" aria-label="Ses"></select></span></label>
+    <label class="opt"><span>Hız<span class="rate"><input type="range" id="rate" min="0.6" max="2" step="0.05" value="1" aria-label="Okuma hızı" data-keep><b id="rateVal">1.0×</b></span></span></label>
+    <label class="opt"><input type="checkbox" id="optKeepAudio" checked data-keep><span>Arka planda ve kulaklıkta kesintisiz oku<small>Okurken duyulmayacak kadar kısık bir ses akışı açık kalır: Bluetooth kulaklık cümle arasında uyuyup ilk kelimeyi kesmez, ekranı kapatınca ya da başka uygulamaya geçince okuma sürer, kilit ekranında ⏯ ⏮ ⏭ çıkar.</small></span></label>
+    <label class="opt"><input type="checkbox" id="optScreen" checked data-keep><span>Ekran kapanmasın<small>Kitap açıkken telefon/bilgisayar ekranı kendiliğinden kararmaz.</small></span></label>
+  </div>
+
+  <div class="grp">
+    <h3>Okuma</h3>
+    <label class="opt"><input type="checkbox" id="optFocus" checked data-keep><span>Okunan cümleyi öne çıkar<small>Diğer satırlar soluklaşır.</small></span></label>
+    <label class="opt"><input type="checkbox" id="optContinuous" checked data-keep><span>Çekilen sayfalar bitince bekle<small>Fotoğrafla okurken durmaz; yeni sayfa hazır olunca kaldığı cümleden devam eder.</small></span></label>
+    <label class="opt"><input type="checkbox" id="optChime" checked data-keep><span>Sayfalar bitince uyar<small>Kısa bir ses çalar.</small></span></label>
+    <div class="btnrow">
+      <button class="btn small" id="exportBtn" disabled>⬇ Metni indir</button>
+      <button class="btn small" id="galBtn">🖼 Galeriden sayfa ekle</button>
+      <button class="btn small ghost" id="clearBtn" disabled>Bu kitabı kaldır</button>
+    </div>
+  </div>
+
+  <details class="grp">
+    <summary>PDF ve fotoğraf</summary>
+    <label class="opt"><input type="checkbox" id="optPdfOcr" checked data-keep><span>Taranmış PDF sayfalarını da oku<small>Metni seçilemeyen (resim) sayfalar metin tanımayla okunur. İlk seferde dil verisi indirilir.</small></span></label>
+    <label class="opt"><input type="checkbox" id="optCrop" checked data-keep><span>Her fotoğraftan sonra kırpma ekranını aç<small>Kapatırsan fotoğraf olduğu gibi işlenir.</small></span></label>
+    <label class="opt"><input type="checkbox" id="optAuto" checked data-keep><span>Yazı çerçevesini otomatik bul<small>Eğikliği ölçer, metnin sol ve sağ kenarlarına doğru çizgi oturtur. Yanlışsa köşelerden düzeltirsin.</small></span></label>
+    <label class="opt"><input type="checkbox" id="optClean" checked data-keep><span>Işık ve gölge düzelt<small>Uyarlamalı eşikleme. Tesseract için açık kalsın; görsel model motoru zaten ham görüntüyle daha iyi çalışır, orada uygulanmaz.</small></span></label>
+  </details>
+
+  <details class="grp">
+    <summary>Metin tanıma motoru</summary>
+    <label class="opt"><span>Motor<select id="optEngine" data-keep>
+      <option value="tess" selected>Tesseract — cihazda, ücretsiz, çevrimdışı</option>
+      <option value="vlm">Görsel dil modeli — daha doğru, API anahtarı ister</option>
+    </select><small>Tesseract temiz baskıda gayet iyi; eski, soluk, bulanık ya da iki sütunlu sayfalarda görsel modele geç.</small></span></label>
+
+    <div id="tessOpts">
+      <label class="opt"><span>Diller<select id="optLang" data-keep>
+        <option value="tur+eng" selected>Türkçe + İngilizce</option>
+        <option value="tur">Yalnız Türkçe</option>
+        <option value="eng">Yalnız İngilizce</option>
+        <option value="tur+eng+deu+fra">Türkçe + İng + Alm + Fra</option>
+      </select></span></label>
+      <label class="opt"><span>Sayfa düzeni<select id="optPsm" data-keep>
+        <option value="3" selected>Otomatik (normal kitap sayfası)</option>
+        <option value="6">Tek blok (şiir, tablo, dar sütun)</option>
+        <option value="4">Çok sütunlu (dergi, gazete)</option>
+      </select></span></label>
+    </div>
+
+    <div id="vlmOpts" style="display:none">
+      <label class="opt"><span>Sağlayıcı<select id="optProvider" data-keep>
+        <option value="anthropic">Anthropic (Claude)</option>
+        <option value="openai">OpenAI</option>
+        <option value="gemini">Google Gemini</option>
+        <option value="custom">OpenAI uyumlu özel adres</option>
+      </select></span></label>
+      <label class="opt" id="baseRow" style="display:none"><span>Adres<input type="text" id="optBase" placeholder="https://sunucum/v1" data-keep></span></label>
+      <label class="opt"><span>Model<input type="text" id="optModel" data-keep><small>Model adları sık değişiyor. 404 alırsan sağlayıcının güncel adını buraya yaz.</small></span></label>
+      <label class="opt"><span>API anahtarı<input type="password" id="optKey" placeholder="sk-…" autocomplete="off"><small>Yalnız bu sekmenin belleğinde durur, hiçbir yere kaydedilmez; sayfayı yenileyince silinir.</small></span></label>
+      <div class="warnbox"><b>Bunu bilerek seç:</b> bu motorda sayfa fotoğrafın seçtiğin sağlayıcının sunucusuna gider — çevrimdışılık ve gizlilik biter. Anahtar tarayıcıdan doğrudan gönderilir; ortak kullanılan bir cihazda kendi anahtarını girme. Görsel modeller okunmayan yeri boş bırakmak yerine akla yatkın kelime <i>uydurabilir</i>; kritik metinde çıktıyı gözle karşılaştır.</div>
+    </div>
+  </details>
+
+  <footer>Kısayollar: boşluk = oku/duraklat · ← → = cümle · Ctrl+V = yapıştır<br>
+  PDF.js · Mammoth · Tesseract.js · Web Speech API — dosyaların cihazından çıkmaz.</footer>
+ </div>
+</div>
+
+<!-- kırpma editörü -->
+<div class="editor" id="editor" role="dialog" aria-label="Sayfayı çerçevele">
+  <div class="ed-top">
+    <div class="ed-title">Yazıyı çerçevele<small id="edInfo"></small></div>
+    <button class="btn ghost" id="edCancel" style="padding:9px 14px;min-height:40px">Vazgeç</button>
+  </div>
+  <div class="ed-stage" id="edStage">
+    <canvas id="edCanvas"></canvas>
+    <div class="loupe" id="loupe"><canvas id="loupeCanvas" width="118" height="118"></canvas></div>
+  </div>
+  <div class="ed-bar">
+    <button class="btn" id="edAuto">Otomatik bul</button>
+    <button class="btn" id="edFull">Tüm kare</button>
+    <button class="btn" id="edRot">⟳ Döndür</button>
+    <span class="grow"></span>
+    <button class="btn primary" id="edOk">Düzleştir ve oku</button>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+const synth = window.speechSynthesis;
+const S = {
+  book: null, flat: [], idx: 0, pos: null, view: 0, playing: false, waiting: false,
+  worker: null, workerLang: null, ocrBusy: false, queue: [], seq: 0,
+  pending: [], ed: null
+};
+const $ = id => document.getElementById(id);
+const content = $("content"), strip = $("strip"), lamp = $("lamp");
+const WORK_MAX = 2400;    // düzenleyici/warp girdisi
+const OUT_MAX  = 1800;    // düzleştirilmiş çıktı
+function say(m, k){ $("statusText").textContent = m; $("dot").className = "dot" + (k ? " " + k : ""); }
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+/* Kütüphaneler: sürümler npm dosya listesinden doğrulandı, ihtiyaç anında yüklenir */
+const CDN = {
+  pdf:       "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs",
+  pdfWorker: "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs",
+  pdfBase:   "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/",
+  mammoth:   "https://cdn.jsdelivr.net/npm/mammoth@1.13.1/mammoth.browser.min.js",
+  tess:      "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js"
+};
+const scripts = {};
+function loadScript(src){
+  if(!scripts[src]) scripts[src] = new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = src; s.async = true;
+    s.onload = res;
+    s.onerror = () => { delete scripts[src]; s.remove(); rej(new Error("kütüphane indirilemedi, internet bağlantısını kontrol et")); };
+    document.head.appendChild(s);
+  });
+  return scripts[src];
+}
+
+/* ============================================================
+   1. LİNEER CEBİR — homografi ve en boy oranı
+   ============================================================ */
+function solveLinear(A, b){                 // Gauss + kısmi pivot
+  const n = b.length, M = A.map((r, i) => r.concat([b[i]]));
+  for(let c = 0; c < n; c++){
+    let piv = c;
+    for(let r = c + 1; r < n; r++) if(Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
+    if(Math.abs(M[piv][c]) < 1e-12) return null;
+    [M[c], M[piv]] = [M[piv], M[c]];
+    for(let r = 0; r < n; r++){
+      if(r === c) continue;
+      const f = M[r][c] / M[c][c];
+      for(let k = c; k <= n; k++) M[r][k] -= f * M[c][k];
+    }
+  }
+  return M.map((r, i) => r[n] / M[i][i]);
+}
+
+/* dikdörtgen köşelerini fotoğraftaki dörtgene taşıyan 3x3 (ters eşleme için) */
+function homography(src, dst){
+  const A = [], b = [];
+  for(let i = 0; i < 4; i++){
+    const x = src[i].x, y = src[i].y, u = dst[i].x, v = dst[i].y;
+    A.push([x, y, 1, 0, 0, 0, -x*u, -y*u]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -x*v, -y*v]); b.push(v);
+  }
+  const h = solveLinear(A, b);
+  return h ? h.concat([1]) : null;
+}
+
+/* Zhang & He (2007) tek görüntüden en-boy kestirimi.
+   Dörtgen bir dikdörtgenin izdüşümüyse gerçek oranı ve odak uzaklığını verir. */
+function estimateRatio(q, W, H){
+  // yedek: orta çizgi uzunlukları. Perspektif zayıfsa formülden daha güvenilir.
+  const dd = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const mid = (a, b) => ({ x: (a.x + b.x)/2, y: (a.y + b.y)/2 });
+  const wMid = dd(mid(q[0], q[3]), mid(q[1], q[2]));
+  const hMid = dd(mid(q[0], q[1]), mid(q[3], q[2]));
+  const fallback = () => hMid > 0 ? wMid / hMid : 1;
+  try{
+    const u0 = W / 2, v0 = H / 2;
+    const m1 = [q[0].x, q[0].y, 1], m2 = [q[1].x, q[1].y, 1],
+          m3 = [q[3].x, q[3].y, 1], m4 = [q[2].x, q[2].y, 1];
+    const cr = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    const dt = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+    const k2 = dt(cr(m1, m4), m3) / dt(cr(m2, m4), m3);
+    const k3 = dt(cr(m1, m4), m2) / dt(cr(m3, m4), m2);
+    if(!isFinite(k2) || !isFinite(k3)) return fallback();
+    // k≈1 demek kaçış noktası sonsuzda demek: odak uzaklığı o eksenden çözülemez,
+    // formül patlar. Sentetik kamera testinde eşik 0.02'de en iyi sonucu verdi.
+    if(Math.min(Math.abs(k2 - 1), Math.abs(k3 - 1)) < .02) return fallback();
+    const n2 = [k2*m2[0]-m1[0], k2*m2[1]-m1[1], k2*m2[2]-m1[2]];
+    const n3 = [k3*m3[0]-m1[0], k3*m3[1]-m1[1], k3*m3[2]-m1[2]];
+    const f2 = -((n2[0]*n3[0] - (n2[0]*n3[2] + n2[2]*n3[0])*u0 + n2[2]*n3[2]*u0*u0)
+               + (n2[1]*n3[1] - (n2[1]*n3[2] + n2[2]*n3[1])*v0 + n2[2]*n3[2]*v0*v0))
+               / (n2[2]*n3[2]);
+    if(!isFinite(f2) || f2 <= 0) return fallback();
+    const num = Math.pow(n2[0] - n2[2]*u0, 2) + Math.pow(n2[1] - n2[2]*v0, 2) + n2[2]*n2[2]*f2;
+    const den = Math.pow(n3[0] - n3[2]*u0, 2) + Math.pow(n3[1] - n3[2]*v0, 2) + n3[2]*n3[2]*f2;
+    const r = Math.sqrt(num / den);
+    const ref = fallback();
+    return (isFinite(r) && r > ref*.6 && r < ref*1.7) ? r : ref;
+  }catch(e){ return fallback(); }
+}
+
+/* dörtgeni düz dikdörtgene açar (ters eşleme + bilineer örnekleme) */
+function warp(srcCanvas, quad){
+  const W = srcCanvas.width, H = srcCanvas.height;
+  const ratio = estimateRatio(quad, W, H);
+  const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const edgeW = Math.max(d(quad[0], quad[1]), d(quad[3], quad[2]));
+  let outW = clamp(Math.round(edgeW), 700, OUT_MAX);
+  let outH = Math.round(outW / ratio);
+  if(outH > OUT_MAX){ outH = OUT_MAX; outW = Math.round(outH * ratio); }
+
+  const rect = [{x:0,y:0},{x:outW,y:0},{x:outW,y:outH},{x:0,y:outH}];
+  const h = homography(rect, quad);
+  if(!h) return null;
+
+  const sctx = srcCanvas.getContext("2d", { willReadFrequently: true });
+  const src = sctx.getImageData(0, 0, W, H).data;
+  const out = document.createElement("canvas");
+  out.width = outW; out.height = outH;
+  const octx = out.getContext("2d");
+  const dst = octx.createImageData(outW, outH), o = dst.data;
+
+  for(let y = 0; y < outH; y++){
+    const a2 = h[1]*y + h[2], a5 = h[4]*y + h[5], a8 = h[7]*y + 1;
+    for(let x = 0; x < outW; x++){
+      const w = h[6]*x + a8;
+      const sx = (h[0]*x + a2) / w, sy = (h[3]*x + a5) / w;
+      const i = (y*outW + x) * 4;
+      if(sx < 0 || sy < 0 || sx > W - 1 || sy > H - 1){ o[i] = o[i+1] = o[i+2] = 255; o[i+3] = 255; continue; }
+      const x0 = sx | 0, y0 = sy | 0, fx = sx - x0, fy = sy - y0;
+      const x1 = x0 + 1 < W ? x0 + 1 : x0, y1 = y0 + 1 < H ? y0 + 1 : y0;
+      const p00 = (y0*W + x0)*4, p10 = (y0*W + x1)*4, p01 = (y1*W + x0)*4, p11 = (y1*W + x1)*4;
+      const w00 = (1-fx)*(1-fy), w10 = fx*(1-fy), w01 = (1-fx)*fy, w11 = fx*fy;
+      o[i]   = src[p00]*w00   + src[p10]*w10   + src[p01]*w01   + src[p11]*w11;
+      o[i+1] = src[p00+1]*w00 + src[p10+1]*w10 + src[p01+1]*w01 + src[p11+1]*w11;
+      o[i+2] = src[p00+2]*w00 + src[p10+2]*w10 + src[p01+2]*w01 + src[p11+2]*w11;
+      o[i+3] = 255;
+    }
+  }
+  octx.putImageData(dst, 0, 0);
+  return { canvas: out, ratio };
+}
+
+/* ============================================================
+   2. YAZI ÇERÇEVESİNİ OTOMATİK BULMA
+   Kağıt kenarı değil, mürekkep aranır: sayfa taşsa da, parmak girse de
+   metnin kendi bloğu çerçevelenir.
+   ============================================================ */
+function inkMask(canvas, targetW){
+  const sc = targetW / canvas.width;
+  const w = Math.round(canvas.width * sc), h = Math.round(canvas.height * sc);
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(canvas, 0, 0, w, h);
+  const d = ctx.getImageData(0, 0, w, h).data;
+  const n = w*h, gray = new Float32Array(n), integ = new Float64Array(n);
+  for(let p = 0, i = 0; p < n; p++, i += 4) gray[p] = (d[i]*299 + d[i+1]*587 + d[i+2]*114) / 1000;
+  for(let y = 0; y < h; y++){
+    let s = 0;
+    for(let x = 0; x < w; x++){ s += gray[y*w + x]; integ[y*w + x] = (y ? integ[(y-1)*w + x] : 0) + s; }
+  }
+  const r = Math.max(6, Math.round(w / 18)), t = .13;
+  const mask = new Uint8Array(n);
+  for(let y = 0; y < h; y++){
+    const y1 = Math.max(0, y-r), y2 = Math.min(h-1, y+r);
+    for(let x = 0; x < w; x++){
+      const x1 = Math.max(0, x-r), x2 = Math.min(w-1, x+r);
+      const cnt = (x2-x1+1)*(y2-y1+1);
+      const A = (x1 && y1) ? integ[(y1-1)*w + (x1-1)] : 0;
+      const B = y1 ? integ[(y1-1)*w + x2] : 0;
+      const C = x1 ? integ[y2*w + (x1-1)] : 0;
+      const sum = integ[y2*w + x2] - B - C + A;
+      const p = y*w + x;
+      if(gray[p]*cnt <= sum*(1-t)) mask[p] = 1;
+    }
+  }
+  // Metin olmayan mürekkebi at: kesintisiz uzun DİKEY koşular — parmak, gölge bandı,
+  // cilt karanlığı, sayfa kenarı. Yatay koşuları elemiyoruz: küçültülmüş maskede
+  // bitişik harfler tek bir uzun koşuya kaynıyor, filtre satırın kendisini silerdi.
+  const maxV = Math.round(h/22);
+  for(let x = 0; x < w; x++){
+    let run = 0;
+    for(let y = 0; y <= h; y++){
+      const on = y < h && mask[y*w + x];
+      if(on) run++;
+      else{ if(run > maxV) for(let k = y-run; k < y; k++) mask[k*w + x] = 0; run = 0; }
+    }
+  }
+  return { mask, w, h, scale: 1/sc };
+}
+
+/* izdüşüm profili varyansıyla eğiklik açısı — klasik deskew kestirimi */
+function skewAngle(m){
+  const { mask, w, h } = m;
+  let best = 0, bestScore = -1;
+  for(let deg = -8; deg <= 8; deg += .5){
+    const a = deg*Math.PI/180, sa = Math.sin(a), ca = Math.cos(a);
+    const rows = new Float64Array(h);
+    for(let y = 0; y < h; y++){
+      const dy = y - h/2;
+      for(let x = 0; x < w; x++){
+        if(!mask[y*w + x]) continue;
+        const r = Math.round((x - w/2)*sa + dy*ca + h/2);
+        if(r >= 0 && r < h) rows[r]++;
+      }
+    }
+    let score = 0;
+    for(let i = 1; i < h; i++){ const d = rows[i] - rows[i-1]; score += d*d; }
+    if(score > bestScore){ bestScore = score; best = a; }
+  }
+  return best;
+}
+
+function autoQuad(canvas){
+  const m = inkMask(canvas, 460);
+  const { mask, w, h, scale } = m;
+  const a = skewAngle(m), sa = Math.sin(a), ca = Math.cos(a);
+  const cx = w/2, cy = h/2;
+  // döndürülmüş çerçevede satır profili ve satır başına sol/sağ uçlar
+  const cnt = new Int32Array(h), lo = new Int32Array(h).fill(1e9), hi = new Int32Array(h).fill(-1);
+  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
+    if(!mask[y*w + x]) continue;
+    const rx = (x-cx)*ca + (y-cy)*sa + cx, ry = -(x-cx)*sa + (y-cy)*ca + cy;
+    const r = Math.round(ry);
+    if(r < 0 || r >= h) continue;
+    cnt[r]++;
+    if(rx < lo[r]) lo[r] = rx;
+    if(rx > hi[r]) hi[r] = rx;
+  }
+  const thr = Math.max(3, w*.02);
+  const rows = [];
+  for(let y = 0; y < h; y++) if(cnt[y] >= thr) rows.push(y);
+  if(rows.length < 6) return null;
+  // en büyük satır kümesi (H/10'dan büyük boşluklar kümeyi böler)
+  let bestA = 0, bestB = 0, sA = 0;
+  for(let i = 1; i <= rows.length; i++){
+    if(i === rows.length || rows[i] - rows[i-1] > h/10){
+      if(rows[i-1] - rows[sA] > rows[bestB] - rows[bestA]){ bestA = sA; bestB = i-1; }
+      sA = i;
+    }
+  }
+  const band = rows.slice(bestA, bestB + 1);
+  if(band.length < 5) return null;
+  const yTop = band[0], yBot = band[band.length - 1];
+  if(yBot - yTop < h*.12) return null;
+
+  const med = arr => { const s = arr.slice().sort((p, q) => p - q); return s[s.length >> 1]; };
+  const pct = (arr, p) => { const s = arr.slice().sort((q, r) => q - r); return s[clamp(Math.round((s.length-1)*p), 0, s.length-1)]; };
+  const half = Math.max(2, Math.floor(band.length/3));
+  const topRows = band.slice(0, half), botRows = band.slice(-half);
+  // sol kenar: satır başları hizalıdır -> medyan. sağ kenar: satır sonları tırtıklıdır -> üst yüzdelik.
+  const lT = med(topRows.map(y => lo[y])), lB = med(botRows.map(y => lo[y]));
+  const rT = pct(topRows.map(y => hi[y]), .85), rB = pct(botRows.map(y => hi[y]), .85);
+  const yT = med(topRows), yB = med(botRows);
+  const lineX = (x1, y1, x2, y2, y) => y2 === y1 ? x1 : x1 + (x2-x1)*(y-y1)/(y2-y1);
+
+  const padY = (yBot-yTop)*.035, padX = (rT-lT)*.03;
+  const y0 = yTop - padY, y1 = yBot + padY;
+  const q = [
+    { x: lineX(lT, yT, lB, yB, y0) - padX, y: y0 },
+    { x: lineX(rT, yT, rB, yB, y0) + padX, y: y0 },
+    { x: lineX(rT, yT, rB, yB, y1) + padX, y: y1 },
+    { x: lineX(lT, yT, lB, yB, y1) - padX, y: y1 }
+  ];
+  // döndürülmüş çerçeveden fotoğraf koordinatlarına, sonra tam çözünürlüğe
+  return q.map(p => {
+    const dx = p.x - cx, dy = p.y - cy;
+    return {
+      x: clamp((dx*ca - dy*sa + cx) * scale, 0, canvas.width),
+      y: clamp((dx*sa + dy*ca + cy) * scale, 0, canvas.height)
+    };
+  });
+}
+
+/* ============================================================
+   3. KIRPMA EDİTÖRÜ
+   ============================================================ */
+const edCanvas = $("edCanvas"), edCtx = edCanvas.getContext("2d");
+const loupe = $("loupe"), loupeCtx = $("loupeCanvas").getContext("2d");
+let drag = null;
+
+function openEditor(job){
+  S.ed = job;
+  job.quad = ($("optAuto").checked && autoQuad(job.work)) || fullQuad(job.work);
+  $("edInfo").textContent = "Sırada " + (S.pending.length + 1) + " fotoğraf · köşeleri sürükle";
+  $("editor").classList.add("on");
+  fitEditor(); drawEditor();
+}
+function fullQuad(c){
+  const mx = c.width*.06, my = c.height*.06;
+  return [{x:mx,y:my},{x:c.width-mx,y:my},{x:c.width-mx,y:c.height-my},{x:mx,y:c.height-my}];
+}
+function fitEditor(){
+  const st = $("edStage"), job = S.ed;
+  const sc = Math.min(st.clientWidth / job.work.width, st.clientHeight / job.work.height);
+  job.view = sc;
+  edCanvas.width = Math.round(job.work.width*sc);
+  edCanvas.height = Math.round(job.work.height*sc);
+}
+function drawEditor(){
+  const job = S.ed; if(!job) return;
+  const s = job.view, q = job.quad;
+  edCtx.drawImage(job.work, 0, 0, edCanvas.width, edCanvas.height);
+  edCtx.save();
+  edCtx.fillStyle = "rgba(8,15,14,.62)";
+  edCtx.beginPath();
+  edCtx.rect(0, 0, edCanvas.width, edCanvas.height);
+  edCtx.moveTo(q[0].x*s, q[0].y*s);
+  for(let i = 3; i >= 0; i--) edCtx.lineTo(q[i].x*s, q[i].y*s);
+  edCtx.closePath();
+  edCtx.fill("evenodd");
+  edCtx.restore();
+
+  edCtx.strokeStyle = "#E9B04A"; edCtx.lineWidth = 2;
+  edCtx.beginPath();
+  edCtx.moveTo(q[0].x*s, q[0].y*s);
+  for(let i = 1; i < 4; i++) edCtx.lineTo(q[i].x*s, q[i].y*s);
+  edCtx.closePath(); edCtx.stroke();
+
+  edCtx.strokeStyle = "rgba(233,176,74,.35)"; edCtx.lineWidth = 1;
+  for(let k = 1; k <= 2; k++){
+    const f = k/3;
+    const p1 = { x: q[0].x + (q[3].x-q[0].x)*f, y: q[0].y + (q[3].y-q[0].y)*f };
+    const p2 = { x: q[1].x + (q[2].x-q[1].x)*f, y: q[1].y + (q[2].y-q[1].y)*f };
+    edCtx.beginPath(); edCtx.moveTo(p1.x*s, p1.y*s); edCtx.lineTo(p2.x*s, p2.y*s); edCtx.stroke();
+  }
+  q.forEach((p, i) => {
+    edCtx.beginPath();
+    edCtx.arc(p.x*s, p.y*s, drag && drag.corner === i ? 15 : 12, 0, 7);
+    edCtx.fillStyle = "rgba(15,30,28,.85)"; edCtx.fill();
+    edCtx.strokeStyle = "#E9B04A"; edCtx.lineWidth = 3; edCtx.stroke();
+  });
+}
+function showLoupe(p){
+  const job = S.ed, z = 2.6, r = 59;
+  loupeCtx.fillStyle = "#000"; loupeCtx.fillRect(0, 0, 118, 118);
+  loupeCtx.drawImage(job.work, p.x - r/z, p.y - r/z, (2*r)/z, (2*r)/z, 0, 0, 118, 118);
+  loupeCtx.strokeStyle = "rgba(233,176,74,.9)"; loupeCtx.lineWidth = 1;
+  loupeCtx.beginPath(); loupeCtx.moveTo(59, 44); loupeCtx.lineTo(59, 74);
+  loupeCtx.moveTo(44, 59); loupeCtx.lineTo(74, 59); loupeCtx.stroke();
+  const rect = edCanvas.getBoundingClientRect(), st = $("edStage").getBoundingClientRect();
+  const vx = p.x / job.work.width * rect.width, vy = p.y / job.work.height * rect.height;
+  loupe.style.left = clamp(rect.left - st.left + vx - 59, 4, Math.max(4, st.width - 122)) + "px";
+  loupe.style.top  = clamp(rect.top - st.top + vy - 150, 4, Math.max(4, st.height - 122)) + "px";
+  loupe.classList.add("on");
+}
+/* Dokunuş noktasını görüntü koordinatına çevir. CSS tuvali ayrıca ölçekleyebildiği
+   için ölçeği kendi çizim oranımızdan değil, gerçek kutu boyutundan alıyoruz. */
+function evPoint(e){
+  const r = edCanvas.getBoundingClientRect(), c = S.ed.work;
+  return { x: (e.clientX - r.left) * c.width / r.width, y: (e.clientY - r.top) * c.height / r.height };
+}
+function hitRadius(){
+  const r = edCanvas.getBoundingClientRect();
+  return 46 * S.ed.work.width / Math.max(1, r.width);
+}
+edCanvas.addEventListener("pointerdown", e => {
+  if(!S.ed) return;
+  edCanvas.setPointerCapture(e.pointerId);
+  const p = evPoint(e), q = S.ed.quad;
+  let best = -1, bd = hitRadius();
+  q.forEach((c, i) => { const d = Math.hypot(c.x-p.x, c.y-p.y); if(d < bd){ bd = d; best = i; } });
+  drag = best >= 0 ? { corner: best } : { move: true, last: p };
+  if(best >= 0) showLoupe(q[best]);
+  drawEditor();
+});
+edCanvas.addEventListener("pointermove", e => {
+  if(!drag || !S.ed) return;
+  const p = evPoint(e), job = S.ed, q = job.quad;
+  if(drag.corner !== undefined){
+    q[drag.corner] = { x: clamp(p.x, 0, job.work.width), y: clamp(p.y, 0, job.work.height) };
+    showLoupe(q[drag.corner]);
+  }else{
+    const dx = p.x - drag.last.x, dy = p.y - drag.last.y;
+    q.forEach(c => { c.x = clamp(c.x + dx, 0, job.work.width); c.y = clamp(c.y + dy, 0, job.work.height); });
+    drag.last = p;
+  }
+  drawEditor();
+});
+const endDrag = () => { drag = null; loupe.classList.remove("on"); drawEditor(); };
+edCanvas.addEventListener("pointerup", endDrag);
+edCanvas.addEventListener("pointercancel", endDrag);
+window.addEventListener("resize", () => { if(S.ed){ fitEditor(); drawEditor(); } });
+
+$("edAuto").onclick = () => { const q = autoQuad(S.ed.work); if(q){ S.ed.quad = q; drawEditor(); say("Yazı çerçevesi yeniden bulundu."); } else say("Yazı bulunamadı, köşeleri elle ayarla.", "wait"); };
+$("edFull").onclick = () => { S.ed.quad = fullQuad(S.ed.work); drawEditor(); };
+$("edRot").onclick = () => {
+  const src = S.ed.work, c = document.createElement("canvas");
+  c.width = src.height; c.height = src.width;
+  const x = c.getContext("2d");
+  x.translate(c.width/2, c.height/2); x.rotate(Math.PI/2); x.drawImage(src, -src.width/2, -src.height/2);
+  S.ed.work = c;
+  S.ed.quad = ($("optAuto").checked && autoQuad(c)) || fullQuad(c);
+  fitEditor(); drawEditor();
+};
+$("edCancel").onclick = () => { closeEditor(); nextPending(); };
+$("edOk").onclick = () => confirmCrop();
+document.addEventListener("keydown", e => {
+  if(!S.ed) return;
+  if(e.key === "Escape"){ $("edCancel").click(); }
+  else if(e.key === "Enter"){ confirmCrop(); }
+});
+function closeEditor(){ $("editor").classList.remove("on"); S.ed = null; loupe.classList.remove("on"); }
+
+async function confirmCrop(){
+  const job = S.ed;
+  closeEditor();
+  say("Sayfa düzleştiriliyor…", "work");
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r, 20)));
+  let flat = null;
+  try{ flat = warp(job.work, job.quad); }catch(e){ flat = null; }
+  if(!flat){ say("Düzleştirme başarısız, fotoğraf olduğu gibi işleniyor.", "wait"); flat = { canvas: job.work, ratio: 1 }; }
+  pushPage(flat.canvas);
+  nextPending();
+}
+
+/* ============================================================
+   4. Fotoğraf alma
+   ============================================================ */
+$("cam").addEventListener("change", e => intake(e.target));
+$("gal").addEventListener("change", e => intake(e.target));
+async function intake(input){
+  const files = Array.from(input.files || []).filter(f => f.type.startsWith("image/"));
+  input.value = "";
+  if(!files.length) return;
+  for(const f of files){
+    try{
+      const img = await loadImage(f);
+      const work = fitCanvas(img, WORK_MAX);
+      if($("optCrop").checked) S.pending.push({ work });
+      else pushPage(work);
+    }catch(err){ say("Bu görsel açılamadı.", "wait"); }
+  }
+  if(S.pending.length && !S.ed) nextPending();
+  ensureEngineReady();
+}
+function nextPending(){
+  const job = S.pending.shift();
+  if(job) openEditor(job); else say("Sayfalar sırada.");
+}
+function loadImage(file){
+  return new Promise((res, rej) => {
+    if(window.createImageBitmap) createImageBitmap(file).then(res).catch(fb); else fb();
+    function fb(){
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => { URL.revokeObjectURL(url); res(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("decode")); };
+      img.src = url;
+    }
+  });
+}
+function fitCanvas(img, maxSide){
+  const long = Math.max(img.width, img.height);
+  const sc = long > maxSide ? maxSide / long : 1;
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width*sc); c.height = Math.round(img.height*sc);
+  const x = c.getContext("2d", { willReadFrequently: true });
+  x.imageSmoothingQuality = "high";
+  x.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+function thumbnail(src){
+  const c = document.createElement("canvas");
+  c.width = 150; c.height = Math.max(1, Math.round(src.height * 150/src.width));
+  c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", .6);
+}
+function binarize(src){
+  const c = document.createElement("canvas");
+  c.width = src.width; c.height = src.height;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(src, 0, 0);
+  const w = c.width, h = c.height, img = ctx.getImageData(0, 0, w, h), d = img.data;
+  const n = w*h, gray = new Float32Array(n), integ = new Float64Array(n);
+  for(let p = 0, i = 0; p < n; p++, i += 4) gray[p] = (d[i]*299 + d[i+1]*587 + d[i+2]*114)/1000;
+  for(let y = 0; y < h; y++){ let s = 0;
+    for(let x = 0; x < w; x++){ s += gray[y*w+x]; integ[y*w+x] = (y ? integ[(y-1)*w+x] : 0) + s; } }
+  const r = Math.max(12, Math.round(w/16)), t = .14;
+  for(let y = 0; y < h; y++){
+    const y1 = Math.max(0, y-r), y2 = Math.min(h-1, y+r);
+    for(let x = 0; x < w; x++){
+      const x1 = Math.max(0, x-r), x2 = Math.min(w-1, x+r);
+      const cnt = (x2-x1+1)*(y2-y1+1);
+      const A = (x1 && y1) ? integ[(y1-1)*w+(x1-1)] : 0;
+      const B = y1 ? integ[(y1-1)*w+x2] : 0, C = x1 ? integ[y2*w+(x1-1)] : 0;
+      const sum = integ[y2*w+x2] - B - C + A, p = y*w+x, i = p*4;
+      const v = gray[p]*cnt <= sum*(1-t) ? 0 : 255;
+      d[i] = d[i+1] = d[i+2] = v; d[i+3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+
+/* ============================================================
+   5. Tanıma motorları
+   ============================================================ */
+$("optEngine").addEventListener("change", () => {
+  const v = $("optEngine").value;
+  $("tessOpts").style.display = v === "tess" ? "" : "none";
+  $("vlmOpts").style.display = v === "vlm" ? "" : "none";
+});
+const MODEL_DEFAULTS = { anthropic: "claude-sonnet-4-6", openai: "gpt-5.2", gemini: "gemini-3-flash", custom: "" };
+$("optProvider").addEventListener("change", () => {
+  const p = $("optProvider").value;
+  $("optModel").value = MODEL_DEFAULTS[p] || "";
+  $("baseRow").style.display = p === "custom" ? "" : "none";
+});
+$("optModel").value = MODEL_DEFAULTS.anthropic;
+
+function ensureEngineReady(){ if($("optEngine").value === "tess") ensureWorker().catch(() => {}); }
+
+async function ensureWorker(){
+  const lang = $("optLang").value;
+  if(S.worker && S.workerLang === lang) return S.worker;
+  if(S.worker){ try{ await S.worker.terminate(); }catch(e){} S.worker = null; }
+  await loadScript(CDN.tess);
+  say("Tanıma motoru yükleniyor…", "work");
+  // tesseract.js 7: dil verisi inemezse createWorker sözü hiç sonuçlanmıyor; hatayı errorHandler'dan yakala
+  let fail; const failed = new Promise((_, rej) => { fail = rej; });
+  S.worker = await Promise.race([failed, Tesseract.createWorker(lang, 1, {
+    errorHandler: e => fail(new Error("dil verisi indirilemedi (" + String(e).slice(0, 80) + ")")),
+    logger: m => {
+      if(m.status === "recognizing text" && S.ocrBusy) say("Sayfa okunuyor — %" + Math.round(m.progress*100), "work");
+      else if(/loading|initializ|download/i.test(m.status)) say(m.status + "…", "work");
+    }
+  })]);
+  S.workerLang = lang;
+  return S.worker;
+}
+
+const VLM_PROMPT =
+  "Bu bir kitap sayfasının düzleştirilmiş fotoğrafı. Sayfadaki metni harfi harfine yaz.\n" +
+  "Kurallar:\n" +
+  "- Yalnız metni döndür. Açıklama, başlık, markdown, tırnak ekleme.\n" +
+  "- Hiçbir kelimeyi tahmin etme veya uydurma. Okunmayan yeri [...] yaz.\n" +
+  "- Paragrafları koru, aralarına boş satır koy. Satır sonu tirelerini birleştir.\n" +
+  "- Sayfa numarası, üst bilgi ve dipnot işaretlerini atla.\n" +
+  "- Sayfada metin yoksa hiçbir şey yazma.";
+
+async function vlmRecognize(canvas){
+  const provider = $("optProvider").value, model = $("optModel").value.trim(), key = $("optKey").value.trim();
+  if(!key) throw new Error("API anahtarı girilmedi");
+  if(!model) throw new Error("Model adı girilmedi");
+  const dataUrl = canvas.toDataURL("image/jpeg", .85);
+  const b64 = dataUrl.split(",")[1];
+  let url, headers = { "content-type": "application/json" }, body;
+
+  if(provider === "anthropic"){
+    url = "https://api.anthropic.com/v1/messages";
+    headers["x-api-key"] = key;
+    headers["anthropic-version"] = "2023-06-01";
+    headers["anthropic-dangerous-direct-browser-access"] = "true";
+    body = { model, max_tokens: 4000, messages: [{ role: "user", content: [
+      { type: "image", source: { type: "base64", media_type: "image/jpeg", data: b64 } },
+      { type: "text", text: VLM_PROMPT }] }] };
+  }else if(provider === "gemini"){
+    url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key);
+    body = { contents: [{ parts: [{ text: VLM_PROMPT }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }] };
+  }else{
+    const base = provider === "custom" ? $("optBase").value.trim().replace(/\/+$/, "") : "https://api.openai.com/v1";
+    if(!base) throw new Error("Adres girilmedi");
+    url = base + "/chat/completions";
+    headers.authorization = "Bearer " + key;
+    body = { model, messages: [{ role: "user", content: [
+      { type: "text", text: VLM_PROMPT },
+      { type: "image_url", image_url: { url: dataUrl } }] }] };
+  }
+
+  const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) });
+  if(!res.ok){
+    let msg = res.status + " " + res.statusText;
+    try{ const j = await res.json(); msg = (j.error && (j.error.message || j.error.type)) || msg; }catch(e){}
+    throw new Error(msg);
+  }
+  const j = await res.json();
+  if(provider === "anthropic")
+    return (j.content || []).filter(b => b.type === "text").map(b => b.text).join("\n");
+  if(provider === "gemini")
+    return ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [])
+      .map(p => p.text || "").join("");
+  return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
+}
+
+/* ============================================================
+   6. Metin temizliği
+   ============================================================ */
+function cleanText(raw){
+  let t = raw.replace(/\r/g, "").replace(/[\u00AD\u200B\uFEFF]/g, "")
+    .replace(/ﬁ/g, "fi").replace(/ﬂ/g, "fl")
+    .replace(/[“”„]/g, '"').replace(/[‘’‚]/g, "'")
+    .replace(/^```[a-z]*\n?|```$/gm, "")
+    .replace(/[ \t]+/g, " ");
+  t = t.replace(/(\p{L})[-‐‑–]\s*\n\s*(\p{Ll})/gu, "$1$2");
+  const lines = t.split("\n").map(l => l.trim());
+  const keep = [];
+  lines.forEach((l, i) => {
+    const edge = i < 2 || i > lines.length - 3;
+    if(!l){ keep.push(""); return; }
+    if(edge && /^[\d\s.\-–—ivxlcIVXLC]{1,12}$/.test(l)) return;
+    if(/^[^\p{L}\d]{1,4}$/u.test(l)) return;
+    keep.push(l);
+  });
+  const paras = keep.join("\n").split(/\n{2,}/).map(p =>
+    p.split("\n").reduce((acc, line) => !acc ? line
+      : (/[.!?:;"»)]$/.test(acc) && /^[A-ZÇĞİÖŞÜ"«]/.test(line) ? acc + "\n" + line : acc + " " + line), ""));
+  return paras.map(p => p.replace(/\s{2,}/g, " ").trim()).filter(Boolean).join("\n\n");
+}
+const MAXCHUNK = 170;
+function splitSentences(text){
+  if(window.Intl && Intl.Segmenter){
+    try{
+      const seg = new Intl.Segmenter("tr", { granularity: "sentence" });
+      return Array.from(seg.segment(text), x => x.segment.trim()).filter(Boolean);
+    }catch(e){}
+  }
+  return text.split(/(?<=[.!?…])\s+/).map(s => s.trim()).filter(Boolean);
+}
+
+/* ============================================================
+   7. Metni cümlelere bölme
+   ============================================================ */
+function chunkAll(text){
+  const out = [];
+  String(text || "").split(/\n+/).map(p => p.trim()).filter(Boolean).forEach((para, pi) => {
+    splitSentences(para).forEach(sen => {
+      if(sen.length <= MAXCHUNK){ out.push({ text: sen, para: pi }); return; }
+      let buf = "";
+      sen.split(/(?<=[,;:—–])\s+/).forEach(part => {
+        // virgülsüz çok uzun parçaları kelime sınırından böl (kelime asla ortadan kesilmez)
+        const words = part.length > MAXCHUNK ? part.split(/\s+/) : [part];
+        words.forEach(w => {
+          if((buf + " " + w).trim().length > MAXCHUNK && buf){ out.push({ text: buf.trim(), para: pi }); buf = w; }
+          else buf = (buf ? buf + " " : "") + w;
+        });
+      });
+      if(buf.trim()) out.push({ text: buf.trim(), para: pi });
+    });
+  });
+  return out;
+}
+
+/* ============================================================
+   8. Kayıt — IndexedDB (kitaplar, taranmış PDF dosyası) + localStorage (konum, ayarlar)
+   ============================================================ */
+let dbP = null;
+function dbOpen(){
+  if(!dbP) dbP = new Promise((res, rej) => {
+    const r = indexedDB.open("kitap-okuyucu", 1);
+    r.onupgradeneeded = () => { const db = r.result; db.createObjectStore("books", { keyPath: "id" }); db.createObjectStore("files"); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return dbP;
+}
+async function idb(stores, mode, fn){
+  const db = await dbOpen();
+  return new Promise((res, rej) => {
+    const t = db.transaction(stores, mode);
+    let out; const rq = fn(t);
+    if(rq) rq.onsuccess = () => { out = rq.result; };
+    t.oncomplete = () => res(out);
+    t.onerror = t.onabort = () => rej(t.error);
+  });
+}
+const DB = {
+  all:  ()     => idb("books", "readonly",  t => t.objectStore("books").getAll()),
+  get:  id     => idb("books", "readonly",  t => t.objectStore("books").get(id)),
+  put:  b      => idb("books", "readwrite", t => t.objectStore("books").put(b)),
+  del:  id     => idb(["books", "files"], "readwrite", t => { t.objectStore("books").delete(id); t.objectStore("files").delete(id); }),
+  file: id     => idb("files", "readonly",  t => t.objectStore("files").get(id)),
+  putFile: (id, blob) => idb("files", "readwrite", t => t.objectStore("files").put(blob, id)),
+  delFile: id  => idb("files", "readwrite", t => t.objectStore("files").delete(id))
+};
+function serialize(b){
+  return { id: b.id, name: b.name, type: b.type, created: b.created, updated: Date.now(),
+    pages: b.pages.map(p => ({ text: p.text || "", status: p.status, thumb: p.thumb || null })) };
+}
+function saveBook(b){
+  if(!b) return Promise.resolve();
+  return DB.put(serialize(b)).catch(err => say("Kaydedilemedi: " + (err && err.message || err) + " (tarayıcı depolama alanı dolu olabilir).", "wait"));
+}
+const posKey = id => "ko-pos-" + id;
+function readPos(id){ try{ return JSON.parse(localStorage.getItem(posKey(id))) || null; }catch(e){ return null; } }
+function savePos(){
+  const b = S.book, it = S.flat[S.idx]; if(!b || !it) return;
+  S.pos = { p: it.p, s: it.s };
+  const pct = S.flat.length ? Math.round(S.idx / S.flat.length * 100) : 0;
+  try{
+    localStorage.setItem(posKey(b.id), JSON.stringify({ p: it.p, s: it.s, pct, t: Date.now() }));
+    localStorage.setItem("ko-last", b.id);
+  }catch(e){}
+}
+function fnv(str){ let h = 0x811c9dc5; for(let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); }
+
+/* Ayarlar: data-keep işaretli alanlar hatırlanır (API anahtarı hariç; o hiç kaydedilmez) */
+function loadSettings(){
+  let saved = {};
+  try{ saved = JSON.parse(localStorage.getItem("ko-set")) || {}; }catch(e){}
+  document.querySelectorAll("[data-keep]").forEach(el => {
+    if(!(el.id in saved)) return;
+    if(el.type === "checkbox") el.checked = !!saved[el.id]; else el.value = saved[el.id];
+  });
+}
+function storeSettings(){
+  const o = {};
+  document.querySelectorAll("[data-keep]").forEach(el => { o[el.id] = el.type === "checkbox" ? el.checked : el.value; });
+  o.voice = $("voiceSel").value || (JSON.parse(localStorage.getItem("ko-set") || "{}").voice || "");
+  try{ localStorage.setItem("ko-set", JSON.stringify(o)); }catch(e){}
+}
+document.querySelectorAll("[data-keep]").forEach(el => el.addEventListener("change", storeSettings));
+
+/* ============================================================
+   9. Dosya açma — PDF, DOCX, TXT
+   ============================================================ */
+const PAGE_CHARS = 2600;   // sayfası olmayan metin (TXT/DOCX) bu boyda sanal sayfalara bölünür
+function paginate(text){
+  const paras = text.split(/\n+/).map(p => p.trim()).filter(Boolean), pages = [];
+  let buf = [];
+  let len = 0;
+  const flush = () => { if(buf.length){ pages.push(buf.join("\n\n")); buf = []; len = 0; } };
+  paras.forEach(p => {
+    if(len && len + p.length > PAGE_CHARS) flush();
+    buf.push(p); len += p.length;
+    if(len > PAGE_CHARS * 1.6) flush();
+  });
+  flush();
+  return pages;
+}
+function decodeText(buf){
+  const u = new Uint8Array(buf);
+  if(u[0] === 0xFF && u[1] === 0xFE) return new TextDecoder("utf-16le").decode(u);
+  if(u[0] === 0xFE && u[1] === 0xFF) return new TextDecoder("utf-16be").decode(u);
+  try{ return new TextDecoder("utf-8", { fatal: true }).decode(u); }
+  catch(e){ return new TextDecoder("windows-1254").decode(u); }   // eski Türkçe Windows dosyaları
+}
+const docIcon = t => ({ pdf: "📕", docx: "📘", txt: "📄", photo: "📷", paste: "📋" }[t] || "📄");
+
+async function openFiles(list){
+  const files = Array.from(list || []);
+  const imgs = files.filter(f => f.type.startsWith("image/"));
+  const docs = files.filter(f => !f.type.startsWith("image/"));
+  if(imgs.length) intake({ files: imgs, value: "" });
+  for(const f of docs.slice(0, 1)) await openFile(f);
+  if(docs.length > 1) say("Aynı anda bir kitap açılır; ilk dosya açıldı.", "wait");
+}
+
+async function openFile(f){
+  const ext = (f.name.split(".").pop() || "").toLowerCase();
+  const id = "f" + fnv(f.name + "|" + f.size + "|" + f.lastModified);
+  const name = f.name.replace(/\.[^.]+$/, "");
+  if(ext === "doc"){ showReaderShell(name); say("Eski .doc biçimi okunamıyor. Word'de “Farklı kaydet → .docx” yapıp onu aç.", "wait"); return; }
+  if(!/^(pdf|docx|txt|md|text)$/.test(ext) && !/^text\//.test(f.type)){ say("Bu dosya türü desteklenmiyor. PDF, DOCX veya TXT seç.", "wait"); return; }
+
+  const old = await DB.get(id).catch(() => null);
+  if(old && old.pages.length && !old.pages.some(p => p.status === "ocr")){ openBook(old); say("Kaldığın yerden devam — ▶'e bas."); return; }
+
+  stop();
+  showReaderShell(name);
+  say("“" + f.name + "” açılıyor…", "work");
+  try{
+    let book;
+    if(ext === "pdf") book = await readPdf(f, id, name);
+    else if(ext === "docx"){
+      await loadScript(CDN.mammoth);
+      const r = await window.mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() });
+      book = { id, name, type: "docx", pages: paginate(cleanText(r.value || "")).map(text => ({ text, status: "ready" })) };
+    }else{
+      const text = cleanText(decodeText(await f.arrayBuffer()));
+      book = { id, name, type: "txt", pages: paginate(text).map(text => ({ text, status: "ready" })) };
+    }
+    if(!book.pages.length) book.pages = [{ text: "", status: "empty" }];
+    book.created = (old && old.created) || Date.now();
+    await saveBook(book);
+    openBook(book, true);
+  }catch(err){
+    say("Dosya açılamadı: " + (err && err.message || err), "wait");
+  }
+}
+
+let pdfjs = null;
+async function getPdfjs(){
+  if(!pdfjs){
+    pdfjs = await import(CDN.pdf);
+    pdfjs.GlobalWorkerOptions.workerSrc = CDN.pdfWorker;
+  }
+  return pdfjs;
+}
+async function openPdfDoc(data){
+  const lib = await getPdfjs();
+  return lib.getDocument({
+    data, cMapUrl: CDN.pdfBase + "cmaps/", cMapPacked: true,
+    standardFontDataUrl: CDN.pdfBase + "standard_fonts/", wasmUrl: CDN.pdfBase + "wasm/"
+  }).promise;
+}
+/* PDF metin parçalarını satır ve paragraflara çevir: satır sonu hasEOL'dan, paragraf boşluğu dikey aralıktan */
+function pdfItemsToText(items){
+  let s = "", lastY = null, lastH = 0;
+  for(const it of items){
+    if(!("str" in it)) continue;
+    const y = it.transform ? it.transform[5] : null, h = it.height || (it.transform ? Math.abs(it.transform[3]) : 0);
+    if(lastY !== null && y !== null && (s.endsWith("\n") || !s) && lastY - y > Math.max(h, lastH) * 1.75) s += "\n";
+    s += it.str;
+    if(it.hasEOL) s += "\n";
+    if(y !== null && it.str.trim()){ lastY = y; lastH = h; }
+  }
+  return s;
+}
+async function readPdf(f, id, name){
+  const buf = await f.arrayBuffer();
+  const doc = await openPdfDoc(new Uint8Array(buf.slice(0)));
+  const pages = [], n = doc.numPages;
+  for(let i = 1; i <= n; i++){
+    const pg = await doc.getPage(i);
+    const tc = await pg.getTextContent();
+    const text = cleanText(pdfItemsToText(tc.items));
+    const letters = (text.match(/\p{L}/gu) || []).length;
+    pages.push(letters >= 25 ? { text, status: "ready" } : { text: "", status: $("optPdfOcr").checked ? "ocr" : "empty" });
+    pg.cleanup();
+    if(i % 5 === 0 || i === n) say("PDF okunuyor — sayfa " + i + "/" + n, "work");
+  }
+  const book = { id, name, type: "pdf", pages };
+  if(pages.some(p => p.status === "ocr")){
+    book._doc = doc;
+    DB.putFile(id, new Blob([buf], { type: "application/pdf" })).catch(() => {});
+  }else doc.loadingTask.destroy();
+  return book;
+}
+function queueOcr(book){
+  book.pages.forEach((p, pi) => { if(p.status === "ocr" && !S.queue.some(q => q.book === book && q.pi === pi)) S.queue.push({ book, pi, pdf: true }); });
+  pump();
+}
+
+/* ============================================================
+   10. Kitabı açma, kitaplık
+   ============================================================ */
+function showReaderShell(name){
+  $("home").hidden = true; $("reader").hidden = false; document.body.classList.remove("athome");
+  $("bookTitle").textContent = name || "";
+  content.innerHTML = '<div class="empty"><h2>Hazırlanıyor…</h2><p>Birkaç saniye sürebilir.</p></div>';
+  strip.innerHTML = "";
+}
+async function openBook(b, fresh){
+  stop();
+  S.book = b;
+  // önceki oturumda yarım kalan fotoğraf sayfaları geri gelmez; PDF sayfaları dosyadan yeniden okunur
+  b.pages.forEach(p => {
+    if(p.status === "queue" || p.status === "busy") p.status = b.type === "pdf" ? "ocr" : "error";
+    p.sentences = chunkAll(p.text);
+  });
+  const pos = readPos(b.id);
+  S.pos = pos ? { p: pos.p, s: pos.s } : null;
+  S.idx = 0; S.waiting = false;
+  rebuildFlat();
+  S.view = S.flat[S.idx] ? S.flat[S.idx].p : 0;
+  showReaderShell(b.name);
+  try{ localStorage.setItem("ko-last", b.id); }catch(e){}
+  renderStrip(); renderContent(); refreshButtons(); keepAwake();
+  if(b.pages.some(p => p.status === "ocr")){
+    if(!b._doc){
+      const blob = await DB.file(b.id).catch(() => null);
+      if(blob){ try{ b._doc = await openPdfDoc(new Uint8Array(await blob.arrayBuffer())); }catch(e){} }
+    }
+    if(b._doc) queueOcr(b);
+    else say("Taranmış sayfalar var; okunmaları için PDF'i yeniden aç.", "wait");
+  }else if(!fresh && pos){
+    say("Kaldığın yer: sayfa " + (pos.p + 1) + " · %" + (pos.pct || 0) + " — ▶'e bas.");
+  }else if(S.flat.length){
+    say(b.pages.length + " sayfa hazır — ▶'e bas.");
+  }
+}
+async function showHome(){
+  stop();
+  S.book = null; S.flat = []; S.idx = 0;
+  try{ localStorage.removeItem("ko-last"); }catch(e){}
+  $("reader").hidden = true; $("home").hidden = false; document.body.classList.add("athome");
+  keepAwake();
+  await renderLibrary();
+}
+async function renderLibrary(){
+  const lib = $("lib");
+  let books = [];
+  try{ books = await DB.all(); }catch(e){ lib.innerHTML = ""; return; }
+  if(!books.length){ lib.innerHTML = ""; return; }
+  books.forEach(b => { const p = readPos(b.id); b._t = p ? p.t : b.updated; b._pct = p ? p.pct : 0; b._p = p ? p.p + 1 : 1; });
+  books.sort((a, b) => b._t - a._t);
+  lib.innerHTML = "<h2>Kitaplığım</h2>";
+  books.forEach(b => {
+    const row = document.createElement("div");
+    row.className = "book"; row.tabIndex = 0; row.setAttribute("role", "button");
+    row.innerHTML = '<span class="ic"></span><span class="t"><b></b><small></small><span class="bar"><i></i></span></span><button class="x" title="Kitaplıktan kaldır" aria-label="Kaldır">✕</button>';
+    row.querySelector(".ic").textContent = docIcon(b.type);
+    row.querySelector("b").textContent = b.name;
+    row.querySelector("small").textContent = "Sayfa " + b._p + "/" + b.pages.length + " · %" + b._pct;
+    row.querySelector("i").style.width = clamp(b._pct, 0, 100) + "%";
+    const go = () => openBook(b);
+    row.onclick = e => { if(!e.target.closest(".x")) go(); };
+    row.onkeydown = e => { if(e.key === "Enter") go(); };
+    row.querySelector(".x").onclick = async () => {
+      if(!confirm("“" + b.name + "” kitaplıktan kaldırılsın mı?")) return;
+      await DB.del(b.id).catch(() => {});
+      try{ localStorage.removeItem(posKey(b.id)); }catch(e){}
+      renderLibrary();
+    };
+    lib.appendChild(row);
+  });
+}
+/* ============================================================
+   10b. Yapıştır — panodaki metin kitap olur, görsel sayfa fotoğrafı gibi işlenir
+   ============================================================ */
+async function openPasted(raw){
+  const text = cleanText(String(raw || ""));
+  if(!/\p{L}/u.test(text)) return false;
+  const id = "t" + fnv(text);                       // aynı metin yeniden yapıştırılırsa kaldığı yer korunur
+  const old = await DB.get(id).catch(() => null);
+  if(old && old.pages.length){ openBook(old); return true; }
+  stop();
+  const first = (text.split("\n").find(l => l.trim()) || "").trim();
+  const name = !first ? "Yapıştırılan metin"
+    : first.length > 48 ? first.slice(0, 47).replace(/\s+\S*$/, "") + "…" : first;
+  const book = { id, name, type: "paste", created: Date.now(), pages: paginate(text).map(t => ({ text: t, status: "ready" })) };
+  if(!book.pages.length) return false;
+  await saveBook(book);
+  openBook(book, true);
+  return true;
+}
+function showPasteBox(msg){
+  if(!$("home").hidden){
+    $("pasteBox").hidden = false;
+    $("pasteHint").hidden = !msg; $("pasteHint").textContent = msg || "";
+    $("pasteTa").focus();
+  }else if(msg) say(msg, "wait");
+}
+function hidePasteBox(){ $("pasteBox").hidden = true; $("pasteHint").hidden = true; $("pasteTa").value = ""; }
+/* Panodan görsel dosyaları ayıklar: Chrome/Safari kopyalanan resmi dosya olarak verir */
+function clipFiles(dt){ return Array.from((dt && dt.files) || []); }
+
+$("pasteBtn").onclick = async () => {
+  const cb = navigator.clipboard;
+  let tried = false;
+  // 1) clipboard.read: metin + görsel. Kullanıcı dokunuşu içinde çağrılmalı (iOS "Yapıştır" balonu, Firefox menüsü çıkar)
+  if(cb && cb.read){
+    tried = true;
+    try{
+      const items = await cb.read(), files = [];
+      let text = "";
+      for(const it of items){
+        const img = it.types.find(t => t.startsWith("image/"));
+        if(img){ const blob = await it.getType(img); files.push(new File([blob], "pano." + (img.split("/")[1] || "png"), { type: img })); continue; }
+        if(!text && it.types.includes("text/plain")) text = await (await it.getType("text/plain")).text();
+      }
+      if(files.length){ hidePasteBox(); openFiles(files); return; }
+      if(await openPasted(text)){ hidePasteBox(); return; }
+      showPasteBox(text.trim() ? "Panodaki metinde okunacak yazı bulunamadı." : "Pano boş görünüyor. Metni kopyalayıp buraya yapıştır.");
+      return;
+    }catch(e){ /* izin yok / desteklenmiyor: readText'i dene, o da olmazsa elle yapıştırma kutusu */ }
+  }
+  // 2) yalnız metin okuyabilen tarayıcılar
+  if(cb && cb.readText){
+    tried = true;
+    try{
+      const t = await cb.readText();
+      if(await openPasted(t)){ hidePasteBox(); return; }
+      showPasteBox(t && t.trim() ? "Panodaki metinde okunacak yazı bulunamadı." : "Pano boş görünüyor. Metni kopyalayıp buraya yapıştır.");
+      return;
+    }catch(e){}
+  }
+  // 3) tarayıcı panoyu doğrudan vermedi: kutuya basılı tut → Yapıştır
+  showPasteBox(tried ? "Tarayıcı panoya doğrudan erişim vermedi. Kutuya basılı tutup “Yapıştır”ı seç." : "");
+};
+$("pasteOk").onclick = async () => {
+  if(await openPasted($("pasteTa").value)) hidePasteBox();
+  else showPasteBox("Okunacak yazı yok. Önce metni kutuya yapıştır.");
+};
+$("pasteCancel").onclick = hidePasteBox;
+/* kutuya görsel yapıştırılırsa metin olarak değil sayfa fotoğrafı olarak işle */
+$("pasteTa").addEventListener("paste", e => {
+  const files = clipFiles(e.clipboardData);
+  if(files.length){ e.preventDefault(); hidePasteBox(); openFiles(files); }
+});
+/* Ctrl+V / Cmd+V: sayfanın herhangi bir yerinde (yazı alanları hariç) */
+document.addEventListener("paste", e => {
+  if(S.ed) return;
+  const t = e.target;
+  if(t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+  const dt = e.clipboardData; if(!dt) return;
+  const files = clipFiles(dt);
+  if(files.length){ e.preventDefault(); hidePasteBox(); openFiles(files); return; }
+  const txt = dt.getData("text/plain");
+  if(txt && txt.trim()){
+    e.preventDefault();
+    openPasted(txt).then(ok => { if(ok) hidePasteBox(); else showPasteBox("Yapıştırılan metinde okunacak yazı bulunamadı."); });
+  }
+});
+
+$("backBtn").onclick = showHome;
+$("file").addEventListener("change", e => { const fs = e.target.files; openFiles(fs).finally(() => { e.target.value = ""; }); });
+$("galBtn").onclick = () => { closeSheet(); $("gal").click(); };
+
+/* sürükle bırak */
+let dragDepth = 0;
+document.addEventListener("dragenter", e => { if(e.dataTransfer && Array.from(e.dataTransfer.types).includes("Files")){ dragDepth++; $("drop").classList.add("over"); } });
+document.addEventListener("dragleave", () => { if(--dragDepth <= 0){ dragDepth = 0; $("drop").classList.remove("over"); } });
+document.addEventListener("dragover", e => e.preventDefault());
+document.addEventListener("drop", e => {
+  e.preventDefault(); dragDepth = 0; $("drop").classList.remove("over");
+  if(e.dataTransfer && e.dataTransfer.files.length) openFiles(e.dataTransfer.files);
+});
+
+/* ============================================================
+   11. Fotoğraf sayfaları ve metin tanıma kuyruğu
+   ============================================================ */
+function pushPage(canvas){
+  if(!S.book || S.book.type !== "photo"){
+    const d = new Date();
+    const book = { id: "p" + Date.now().toString(36), type: "photo", created: Date.now(), pages: [],
+      name: "Çekilen sayfalar · " + d.toLocaleDateString("tr-TR") + " " + d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) };
+    openBook(book, true);
+  }
+  const b = S.book;
+  const page = { text: "", status: "queue", thumb: thumbnail(canvas), sentences: [] };
+  b.pages.push(page);
+  S.queue.push({ book: b, pi: b.pages.length - 1, canvas });
+  saveBook(b);
+  renderStrip(); renderContent(); refreshButtons(); pump();
+}
+
+async function pump(){
+  if(S.ocrBusy || !S.queue.length) return;
+  S.ocrBusy = true;
+  const job = S.queue.shift(), b = job.book, page = b.pages[job.pi];
+  if(!page){ S.ocrBusy = false; pump(); return; }
+  page.status = "busy";
+  if(S.book === b){ renderStrip(); if(S.view === job.pi) renderContent(); }
+  const engine = $("optEngine").value;
+  try{
+    let img = job.canvas;
+    if(job.pdf){
+      say("Taranmış sayfa " + (job.pi + 1) + " hazırlanıyor…", "work");
+      const pg = await b._doc.getPage(job.pi + 1);
+      const vp1 = pg.getViewport({ scale: 1 });
+      const vp = pg.getViewport({ scale: clamp(OUT_MAX / vp1.width, 1, 3) });
+      img = document.createElement("canvas");
+      img.width = Math.round(vp.width); img.height = Math.round(vp.height);
+      const ictx = img.getContext("2d", { willReadFrequently: true });
+      ictx.fillStyle = "#fff"; ictx.fillRect(0, 0, img.width, img.height);
+      await pg.render({ canvasContext: ictx, canvas: img, viewport: vp }).promise;
+      pg.cleanup();
+    }
+    let raw = "";
+    if(engine === "vlm"){
+      say("Sayfa " + (job.pi + 1) + " modele gönderiliyor…", "work");
+      try{ raw = await vlmRecognize(img); }
+      catch(err){ say("Model hatası (" + err.message + "). Tesseract'a düşülüyor.", "wait"); raw = await tesseractRecognize(img, job.pi); }
+    }else raw = await tesseractRecognize(img, job.pi);
+    page.text = cleanText(raw || "");
+    page.sentences = chunkAll(page.text);
+    page.status = page.sentences.length ? "ready" : "empty";
+    say(page.sentences.length ? "Sayfa " + (job.pi + 1) + " hazır."
+      : "Sayfa " + (job.pi + 1) + "'de metin bulunamadı." + (job.pdf ? "" : " Çerçeveyi daha dar tut ya da daha ışıklı çek."),
+      page.sentences.length ? null : "wait");
+  }catch(err){
+    page.status = "error";
+    say("Sayfa " + (job.pi + 1) + " okunamadı: " + (err && err.message ? err.message : err), "wait");
+  }
+  saveBook(b);
+  if(job.pdf && !b.pages.some(p => p.status === "ocr" || p.status === "busy")){
+    DB.delFile(b.id).catch(() => {});
+    if(b._doc){ b._doc.loadingTask.destroy(); b._doc = null; }
+  }
+  S.ocrBusy = false;
+  if(S.book === b){
+    rebuildFlat(); renderStrip(); renderContent(); refreshButtons();
+    if(S.playing && S.waiting) resumeAfterWait();
+  }
+  pump();
+}
+async function tesseractRecognize(canvas, pi){
+  const worker = await ensureWorker();
+  await worker.setParameters({ tessedit_pageseg_mode: $("optPsm").value, preserve_interword_spaces: "1" });
+  const input = $("optClean").checked ? binarize(canvas) : canvas;
+  S.ocrPage = pi;
+  const res = await worker.recognize(input);
+  return res.data.text || "";
+}
+
+/* ============================================================
+   12. Ekran
+   ============================================================ */
+function renderStrip(){
+  strip.innerHTML = "";
+  const b = S.book;
+  if(!b || b.type !== "photo"){ strip.hidden = true; return; }
+  strip.hidden = false;
+  const cur = S.flat[S.idx];
+  b.pages.forEach((p, pi) => {
+    const el = document.createElement("button");
+    el.className = "pg" + (p.status === "busy" ? " busy" : "") + ((cur ? cur.p : S.view) === pi ? " now" : "");
+    el.innerHTML = '<img alt=""><span></span>';
+    if(p.thumb) el.querySelector("img").src = p.thumb;
+    el.querySelector("span").textContent = p.status === "busy" ? "…" : p.status === "queue" ? "sıra" : p.status === "error" ? "hata" : p.status === "empty" ? "boş" : pi + 1;
+    el.title = "Sayfa " + (pi + 1);
+    el.onclick = () => gotoPage(pi);
+    strip.appendChild(el);
+  });
+}
+const STATUS_MSG = {
+  queue: ["Sırada", "Metin tanıma birazdan başlayacak."],
+  busy:  ["Okunuyor…", "Sayfadaki yazı tanınıyor."],
+  ocr:   ["Taranmış sayfa", "Sırası gelince metin tanımayla okunacak."],
+  empty: ["Bu sayfada metin yok", "Resim ya da boş sayfa olabilir. ▶ ile sonraki sayfaya geçilir."],
+  error: ["Bu sayfa okunamadı", "Sayfayı yeniden çekmeyi dene ya da “Düzelt” ile metni elle yaz."]
+};
+function renderContent(){
+  const b = S.book;
+  if(!b){ content.innerHTML = ""; return; }
+  const N = b.pages.length;
+  S.view = clamp(S.view, 0, Math.max(0, N - 1));
+  const p = b.pages[S.view];
+  content.innerHTML = "";
+  const head = document.createElement("div");
+  head.className = "pagehead";
+  head.innerHTML = '<span class="nav"><button aria-label="Önceki sayfa">‹</button><span>Sayfa</span><input type="number" min="1" aria-label="Sayfa numarası"><span></span><button aria-label="Sonraki sayfa">›</button></span><button>Düzelt</button>';
+  const [prevB, nextB, editB] = head.querySelectorAll("button");
+  const inp = head.querySelector("input");
+  inp.value = S.view + 1; inp.max = N;
+  head.querySelectorAll(".nav span")[1].textContent = "/ " + N;
+  prevB.disabled = S.view === 0; nextB.disabled = S.view >= N - 1;
+  prevB.onclick = () => gotoPage(S.view - 1);
+  nextB.onclick = () => gotoPage(S.view + 1);
+  inp.onchange = () => gotoPage(clamp((parseInt(inp.value, 10) || 1) - 1, 0, N - 1));
+  editB.onclick = () => editPage(S.view);
+  if(!p){ content.appendChild(head); return; }
+  content.appendChild(head);
+  if(!p.sentences || !p.sentences.length){
+    const m = STATUS_MSG[p.status] || STATUS_MSG.empty;
+    const e = document.createElement("div");
+    e.className = "empty"; e.innerHTML = "<h2></h2><p></p>";
+    e.querySelector("h2").textContent = m[0]; e.querySelector("p").textContent = m[1];
+    content.appendChild(e);
+    lamp.style.transform = "translateY(-999px)";
+    return;
+  }
+  const body = document.createElement("div");
+  body.className = "body";
+  let cur = null, curPara = -1;
+  p.sentences.forEach((s, i) => {
+    if(s.para !== curPara){ cur = document.createElement("p"); body.appendChild(cur); curPara = s.para; }
+    const sp = document.createElement("span");
+    sp.className = "s"; sp.textContent = s.text + " ";
+    sp.dataset.i = i;
+    sp.onclick = () => jumpTo(S.view, i);
+    cur.appendChild(sp);
+  });
+  content.appendChild(body);
+  applyFocusMode(); highlight();
+}
+function editPage(pi){
+  const b = S.book, p = b && b.pages[pi]; if(!p) return;
+  const ta = document.createElement("textarea");
+  ta.className = "edit"; ta.value = p.text || "";
+  const save = document.createElement("button");
+  save.className = "btn primary"; save.textContent = "Düzeltmeyi kaydet"; save.style.marginTop = "10px";
+  const cancel = document.createElement("button");
+  cancel.className = "btn ghost"; cancel.textContent = "Vazgeç"; cancel.style.margin = "10px 0 0 8px";
+  save.onclick = () => {
+    p.text = ta.value.trim(); p.sentences = chunkAll(p.text); p.status = p.sentences.length ? "ready" : "empty";
+    saveBook(b); rebuildFlat(); renderContent(); renderStrip(); refreshButtons(); say("Sayfa " + (pi + 1) + " güncellendi.");
+  };
+  cancel.onclick = renderContent;
+  content.innerHTML = "";
+  const h = document.createElement("div");
+  h.className = "pagehead"; h.innerHTML = "<span>Sayfa " + (pi + 1) + " — düzeltme</span>";
+  content.append(h, ta, save, cancel); ta.focus();
+}
+function applyFocusMode(){ content.classList.toggle("focusmode", $("optFocus").checked); }
+$("optFocus").addEventListener("change", applyFocusMode);
+
+function firstIdxFrom(p, s){
+  for(let i = 0; i < S.flat.length; i++){ const f = S.flat[i]; if(f.p > p || (f.p === p && f.s >= s)) return i; }
+  return S.flat.length;
+}
+/* Konumu (sayfa, cümle) çifti tutar; düz liste değişse de (OCR, düzeltme) okuma yeri kaymaz */
+function rebuildFlat(){
+  const b = S.book;
+  const keep = S.flat[S.idx] ? { p: S.flat[S.idx].p, s: S.flat[S.idx].s } : S.pos;
+  S.flat = [];
+  if(!b) return;
+  b.pages.forEach((p, pi) => (p.sentences || []).forEach((s, si) => S.flat.push({ p: pi, s: si, text: s.text })));
+  if(S.waiting && S.pos) S.idx = firstIdxFrom(S.pos.p, S.pos.s + 1);
+  else if(keep) S.idx = Math.min(firstIdxFrom(keep.p, keep.s), Math.max(0, S.flat.length - 1));
+  else S.idx = 0;
+  refreshButtons();
+}
+function highlight(){
+  content.querySelectorAll(".s.act").forEach(e => e.classList.remove("act"));
+  const cur = S.flat[S.idx]; if(!cur || cur.p !== S.view) return;
+  const el = content.querySelector('.s[data-i="' + cur.s + '"]');
+  if(!el) return;
+  el.classList.add("act");
+  lamp.style.transform = "translateY(" + (el.offsetTop + el.offsetHeight/2 - 100) + "px)";
+  const r = el.getBoundingClientRect();
+  if(r.top < 90 || r.bottom > window.innerHeight - 150)
+    el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+}
+function markActive(){
+  const cur = S.flat[S.idx]; if(!cur) return;
+  if(cur.p !== S.view){ S.view = cur.p; renderContent(); renderStrip(); window.scrollTo({ top: 0 }); }
+  highlight();
+  if(S.book && S.book.type === "photo") strip.querySelectorAll(".pg").forEach((el, i) => el.classList.toggle("now", i === cur.p));
+}
+
+/* ============================================================
+   13. Seslendirme
+   Kök neden: Chrome/Edge/Firefox cancel() edilen cümle için "end" olayı atar (WebKit hata
+   atar). Eski kodda bu olay "cümle bitti" sanılıp sıradaki cümleye geçiliyor, ardından
+   gecikmeli ikinci speak() de geliyordu: cümle atlanıyor, ikinci ses birincinin başını
+   kesiyordu. Hız kaydırıcısı her adımda cancel() ettiği için kaydırınca onlarca cümle
+   atlanıyordu. Çözüm: her cümleye kuşak numarası; eski kuşağın olayları yok sayılır,
+   cancel() sonrası motor boşalmadan yeni cümle verilmez, kulaklık uyanık tutulur.
+   ============================================================ */
+let voices = [];
+function voiceScore(v){
+  const n = v.name, tr = /^tr/i.test(v.lang);
+  let s = tr ? 1000 : 0;
+  if(/natural|neural|online|enhanced|premium|geliştirilmiş/i.test(n)) s += 300;   // Edge Emel/Ahmet, Google Natural, Apple Gelişmiş
+  if(/^google/i.test(n)) s += 120;
+  if(/^microsoft/i.test(n)) s += 60;
+  if(v.default) s += 5;
+  return s;
+}
+function loadVoices(){
+  voices = (synth && synth.getVoices()) || [];
+  voices = voices.filter(v => v && v.name);
+  const sel = $("voiceSel");
+  let want = sel.value;
+  if(!want){ try{ want = (JSON.parse(localStorage.getItem("ko-set")) || {}).voice || ""; }catch(e){} }
+  const sorted = voices.slice().sort((a, b) => voiceScore(b) - voiceScore(a));
+  const tr = sorted.filter(v => /^tr/i.test(v.lang)), rest = sorted.filter(v => !/^tr/i.test(v.lang));
+  sel.innerHTML = "";
+  if(!voices.length){ sel.innerHTML = '<option value="">Sistem sesi</option>'; return; }
+  const add = (list, label) => {
+    if(!list.length) return;
+    const g = document.createElement("optgroup"); g.label = label;
+    list.forEach(v => { const o = document.createElement("option"); o.value = v.voiceURI; o.textContent = v.name.replace(/^Microsoft /, "") + " · " + v.lang; g.appendChild(o); });
+    sel.appendChild(g);
+  };
+  add(tr, "Türkçe"); add(rest, "Diğer diller");
+  sel.value = want && voices.some(v => v.voiceURI === want) ? want : sorted[0].voiceURI;
+}
+if(synth){
+  loadVoices();
+  if(typeof synth.onvoiceschanged !== "undefined") synth.onvoiceschanged = loadVoices;
+  setTimeout(loadVoices, 900);
+}
+
+const rate = $("rate");
+function showRate(){ $("rateVal").textContent = (+rate.value).toFixed(2).replace(/0$/, "") + "×"; }
+rate.addEventListener("input", showRate);
+rate.addEventListener("change", () => { showRate(); restart(); });           // bırakınca bir kez
+$("voiceSel").addEventListener("change", () => { storeSettings(); restart(); });
+function currentVoice(){ return voices.find(v => v.voiceURI === $("voiceSel").value) || null; }
+
+let gen = 0, curUtt = null, watchTimer = null, longTimer = null, errRun = 0, restartTok = 0;
+function clearSpeechTimers(){ clearInterval(watchTimer); clearInterval(longTimer); watchTimer = longTimer = null; }
+
+function speakCurrent(){
+  const item = S.flat[S.idx];
+  if(!item){ reachedEnd(); return; }
+  const my = ++gen;
+  clearSpeechTimers();
+  const u = new SpeechSynthesisUtterance(item.text), v = currentVoice();
+  if(v){ u.voice = v; u.lang = v.lang; } else u.lang = "tr-TR";
+  u.rate = +rate.value; u.pitch = 1; u.volume = 1;
+  curUtt = u;                      // referans tutulmazsa Chrome nesneyi toplayıp onend'i hiç atmayabilir
+  let done = false, started = false;
+  const finish = failed => {
+    if(done || my !== gen) return;
+    done = true; clearSpeechTimers();
+    if(!S.playing) return;
+    errRun = failed ? errRun + 1 : 0;
+    if(errRun >= 4){ stop(); say("Ses motoru yanıt vermiyor. Başka bir ses seç ya da sayfayı yenile.", "wait"); return; }
+    S.idx++;
+    if(S.idx >= S.flat.length) reachedEnd(); else speakCurrent();
+  };
+  u.onstart = () => {
+    if(my !== gen) return;
+    started = true;
+    markActive(); savePos();
+    const it = S.flat[S.idx];
+    say("Okuyor — sayfa " + (it.p + 1) + "/" + S.book.pages.length + " · %" + Math.round(S.idx / S.flat.length * 100), "work");
+    // Chrome'un çevrimiçi Google sesleri ~15 sn'de susar; masaüstünde pause/resume ile canlı tutulur (Android'de bozduğu için orada yapılmaz)
+    if(v && /^google/i.test(v.name) && !v.localService && !/Android/i.test(navigator.userAgent))
+      longTimer = setInterval(() => { if(my !== gen || !synth.speaking){ clearInterval(longTimer); return; } synth.pause(); synth.resume(); }, 12000);
+  };
+  u.onend = () => finish(false);
+  u.onerror = e => {
+    if(my !== gen) return;
+    if(e.error === "interrupted" || e.error === "canceled") return;
+    if(e.error === "not-allowed"){ stop(); say("Tarayıcı sesi engelledi; ▶'e bir kez daha bas.", "wait"); return; }
+    finish(true);
+  };
+  synth.speak(u);
+  // Bekçi: bazı tarayıcılar (Safari, cancel sonrası) end olayını hiç atmıyor; motor sustuysa ilerle
+  let idle = 0;
+  watchTimer = setInterval(() => {
+    if(my !== gen){ clearInterval(watchTimer); return; }
+    if(!synth.speaking && !synth.pending){ if(++idle >= 4) finish(!started); }
+    else idle = 0;
+  }, 500);
+}
+/* cancel() sonrası motor gerçekten boşalana kadar bekle: hemen speak() yeni cümlenin başını yutuyor */
+function waitIdle(){
+  return new Promise(res => {
+    const t0 = performance.now();
+    (function chk(){
+      const el = performance.now() - t0;
+      if((el >= 160 && !synth.speaking && !synth.pending) || el > 900) res();
+      else setTimeout(chk, 40);
+    })();
+  });
+}
+function restart(){
+  if(!S.playing || S.waiting) return;
+  const t = ++restartTok;
+  gen++; clearSpeechTimers();
+  synth.cancel();
+  waitIdle().then(() => { if(t === restartTok && S.playing && !S.waiting) speakCurrent(); });
+}
+function reachedEnd(){
+  const b = S.book;
+  const busy = b && b.pages.some(p => p.status === "queue" || p.status === "busy" || (p.status === "ocr" && b._doc));
+  if(S.playing && (busy || (b && b.type === "photo" && $("optContinuous").checked))){
+    S.waiting = true; S.idx = S.flat.length; setPlayIcon("⏳");
+    say(busy ? "Sıradaki sayfa hazırlanıyor, hazır olunca devam edecek…" : "Sayfalar bitti. Yeni sayfa çek — kaldığı yerden devam edecek.", "wait");
+    if(!busy && $("optChime").checked) chime();
+  }else{
+    stop(); S.idx = Math.max(0, S.flat.length - 1);
+    say("Kitap bitti. 🎉");
+    if($("optChime").checked) chime();
+  }
+}
+function resumeAfterWait(){
+  if(S.idx >= S.flat.length) return;
+  S.waiting = false; setPlayIcon("⏸"); speakCurrent();
+}
+function play(){
+  if(!synth){ say("Bu tarayıcı seslendirmeyi desteklemiyor. Edge, Chrome veya Safari dene.", "wait"); return; }
+  if(!S.book){ say("Önce bir dosya aç.", "wait"); return; }
+  if(!S.flat.length){ say(S.queue.length || S.ocrBusy ? "Sayfa hâlâ hazırlanıyor." : "Bu kitapta okunacak metin bulunamadı.", "wait"); return; }
+  if(S.idx >= S.flat.length) S.idx = 0;
+  S.playing = true; S.waiting = false; errRun = 0; setPlayIcon("⏸");
+  audioKeepAlive(true); keepAwake();
+  markActive();
+  if(synth.speaking || synth.pending){ gen++; synth.cancel(); const t = ++restartTok; waitIdle().then(() => { if(t === restartTok && S.playing) speakCurrent(); }); }
+  else speakCurrent();         // kullanıcı dokunuşu içinde doğrudan (iOS bunu ister)
+}
+function stop(){
+  const was = S.playing;
+  S.playing = false; S.waiting = false;
+  gen++; restartTok++; clearSpeechTimers();
+  if(synth && (was || synth.speaking || synth.pending)) synth.cancel();
+  setPlayIcon("▶"); audioKeepAlive(false);
+}
+function setPlayIcon(ic){ const b = $("playBtn"); b.textContent = ic; b.setAttribute("aria-label", ic === "▶" ? "Okumayı başlat" : "Duraklat"); }
+$("playBtn").onclick = () => S.playing ? stop() : play();
+$("nextBtn").onclick = () => step(1);
+$("prevBtn").onclick = () => step(-1);
+function step(d){
+  if(!S.flat.length) return;
+  S.idx = clamp(S.idx + d, 0, S.flat.length - 1); S.waiting = false;
+  markActive(); savePos(); restart();
+}
+function jumpTo(pi, si){
+  const at = S.flat.findIndex(f => f.p === pi && f.s === si);
+  if(at < 0) return;
+  S.idx = at; S.waiting = false;
+  if(S.playing) setPlayIcon("⏸");
+  markActive(); savePos(); restart();
+}
+function gotoPage(pi){
+  const b = S.book; if(!b) return;
+  pi = clamp(pi, 0, b.pages.length - 1);
+  const at = S.flat.findIndex(f => f.p >= pi);
+  S.view = pi;
+  if(at >= 0 && S.flat[at].p === pi){ S.idx = at; S.waiting = false; savePos(); restart(); }
+  renderContent(); renderStrip(); window.scrollTo({ top: 0 });
+}
+
+/* Arka plan + kulaklık: okurken çok kısık (-66 dB, duyulmaz) bir ses dosyası döngüde çalar.
+   1) Bluetooth kulaklık/hoparlör cümle arasında uykuya geçip ilk heceyi kesmez.
+   2) Tarayıcı sekmeyi "medya çalıyor" sayar; ekran kapanınca/sekme arka plandayken dondurmaz,
+      kilit ekranında ⏯ ⏮ ⏭ denetimleri çıkar (Media Session). */
+let ka = null, kaUrl = null;
+function silentWavUrl(){
+  if(kaUrl) return kaUrl;
+  const rateHz = 8000, n = rateHz * 2, buf = new ArrayBuffer(44 + n*2), v = new DataView(buf);
+  const w = (o, str) => { for(let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + n*2, true); w(8, "WAVE"); w(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rateHz, true); v.setUint32(28, rateHz*2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, "data"); v.setUint32(40, n*2, true);
+  for(let i = 0; i < n; i++) v.setInt16(44 + i*2, Math.round((Math.random()*2 - 1) * 16), true);
+  return kaUrl = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+}
+function audioKeepAlive(on){
+  if(on && $("optKeepAudio").checked){
+    if(!ka){
+      ka = new Audio(silentWavUrl());
+      ka.loop = true; ka.preload = "auto"; ka.setAttribute("playsinline", "");
+    }
+    const pr = ka.play(); if(pr && pr.catch) pr.catch(() => {});
+    mediaSession(true);
+  }else if(ka){
+    ka.pause();
+    if(!on) mediaSession(false);
+  }
+}
+function mediaSession(on){
+  if(!("mediaSession" in navigator)) return;
+  const ms = navigator.mediaSession;
+  try{
+    if(on && S.book){
+      ms.metadata = new MediaMetadata({ title: S.book.name, artist: "Kitap Okuyucu" });
+      ms.playbackState = "playing";
+    }else ms.playbackState = S.book ? "paused" : "none";
+  }catch(e){}
+}
+if("mediaSession" in navigator){
+  const set = (a, fn) => { try{ navigator.mediaSession.setActionHandler(a, fn); }catch(e){} };
+  set("play", () => { if(!S.playing) play(); });
+  set("pause", () => { if(S.playing) stop(); });
+  set("stop", () => stop());
+  set("nexttrack", () => step(1));
+  set("previoustrack", () => step(-1));
+  set("seekforward", () => step(1));
+  set("seekbackward", () => step(-1));
+}
+$("optKeepAudio").addEventListener("change", () => { if(S.playing) audioKeepAlive($("optKeepAudio").checked); });
+
+/* Ekran kapanmasın: kitap açıkken (ayar açıksa) ekran kilidi tutulur; sekmeye dönünce yeniden alınır */
+let wakeLock = null;
+async function keepAwake(){
+  const want = !!S.book && $("optScreen").checked && document.visibilityState === "visible";
+  try{
+    if(want && "wakeLock" in navigator && !wakeLock){
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    }else if(!want && wakeLock){ const w = wakeLock; wakeLock = null; await w.release(); }
+  }catch(e){}
+}
+$("optScreen").addEventListener("change", keepAwake);
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "visible"){ keepAwake(); if(S.playing) audioKeepAlive(true); }
+});
+function chime(){
+  try{
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    [880, 1320].forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = f; o.type = "sine";
+      g.gain.setValueAtTime(.0001, ac.currentTime + i*.18);
+      g.gain.exponentialRampToValueAtTime(.22, ac.currentTime + i*.18 + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + i*.18 + .3);
+      o.connect(g); g.connect(ac.destination);
+      o.start(ac.currentTime + i*.18); o.stop(ac.currentTime + i*.18 + .32);
+    });
+    setTimeout(() => ac.close(), 1200);
+  }catch(e){}
+}
+
+/* ============================================================
+   14. Ayarlar paneli, kısayollar, dışa aktarma
+   ============================================================ */
+function openSheet(){ $("sheet").hidden = false; $("sheetBg").hidden = false; }
+function closeSheet(){ $("sheet").hidden = true; $("sheetBg").hidden = true; }
+$("setBtn").onclick = () => $("sheet").hidden ? openSheet() : closeSheet();
+$("sheetClose").onclick = closeSheet;
+$("sheetBg").onclick = closeSheet;
+
+document.addEventListener("keydown", e => {
+  if(S.ed) return;
+  if(e.key === "Escape" && !$("sheet").hidden){ closeSheet(); return; }
+  if(/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName) && e.code === "Space" && e.target.tagName !== "BUTTON") return;
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if(!S.book) return;
+  if(e.code === "Space"){ e.preventDefault(); S.playing ? stop() : play(); }
+  else if(e.code === "ArrowRight") step(1);
+  else if(e.code === "ArrowLeft") step(-1);
+});
+$("exportBtn").onclick = () => {
+  const b = S.book; if(!b) return;
+  const txt = b.pages.map((p, i) => p.text ? "— Sayfa " + (i + 1) + " —\n\n" + p.text : "").filter(Boolean).join("\n\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain;charset=utf-8" }));
+  a.download = (b.name || "kitap") + ".txt"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+$("clearBtn").onclick = async () => {
+  const b = S.book; if(!b) return;
+  if(!confirm("“" + b.name + "” ve kaldığın yer silinsin mi?")) return;
+  S.queue = S.queue.filter(q => q.book !== b);
+  await DB.del(b.id).catch(() => {});
+  try{ localStorage.removeItem(posKey(b.id)); }catch(e){}
+  closeSheet(); showHome();
+};
+function refreshButtons(){
+  const b = S.book;
+  $("exportBtn").disabled = !(b && b.pages.some(p => p.text));
+  $("clearBtn").disabled = !b;
+}
+
+/* ============================================================
+   15. Başlangıç: ayarları yükle, son kitabı aç
+   ============================================================ */
+loadSettings();
+showRate();
+$("optEngine").dispatchEvent(new Event("change"));
+$("baseRow").style.display = $("optProvider").value === "custom" ? "" : "none";
+if(!$("optModel").value) $("optModel").value = MODEL_DEFAULTS[$("optProvider").value] || "";
+if(synth) loadVoices();
+(async () => {
+  let last = null;
+  try{ last = localStorage.getItem("ko-last"); }catch(e){}
+  const b = last ? await DB.get(last).catch(() => null) : null;
+  if(b) openBook(b); else { document.body.classList.add("athome"); renderLibrary(); }
+  if(!synth) say("Bu tarayıcı seslendirmeyi desteklemiyor. Edge, Chrome veya Safari dene.", "wait");
+})();
+window.addEventListener("pagehide", () => { if(synth) synth.cancel(); });
+})();
+</script>
+</body>
+</html>

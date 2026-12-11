@@ -1142,7 +1142,30 @@ function showReaderShell(name){
   $("bookTitle").textContent = name || "";
   content.innerHTML = '<div class="empty"><h2>Hazırlanıyor…</h2><p>Birkaç saniye sürebilir.</p></div>';
   strip.innerHTML = "";
+  armBack();
 }
+
+/* Geri tuşu (tarayıcı, Android geri hareketi, iOS kaydırma): okuma ekranındayken siteden çıkmaz,
+   konumu kaydedip kitaplığa döner. Okuma ekranı için bir geçmiş kaydı eklenir; geri basınca
+   popstate gelir. Tarayıcılar kullanıcı dokunuşu olmadan eklenen kaydı geri tuşunda ATLAR
+   (Chrome/Firefox, Safari'de son 10 sn), bu yüzden kayıt yalnız bir dokunuşun içinde eklenir. */
+const inReaderEntry = () => !!(history.state && history.state.ko === "reader");
+function pushReaderEntry(){
+  if($("reader").hidden || inReaderEntry()) return;
+  try{ history.pushState({ ko: "reader" }, ""); }catch(e){}
+}
+function armBack(){
+  const ua = navigator.userActivation;
+  if(ua && ua.isActive) pushReaderEntry();      // dokunuş hâlâ geçerli: hemen ekle
+}                                               // değilse: aşağıdaki dinleyici bir sonraki dokunuşta ekler
+["pointerup", "keydown"].forEach(t => document.addEventListener(t, e => { if(e.isTrusted) pushReaderEntry(); }, true));
+window.addEventListener("popstate", () => {
+  if(inReaderEntry() || $("reader").hidden) return;
+  if(S.ed){ closeEditor(); S.pending = []; }
+  closeSheet();
+  savePos();
+  showHome();
+});
 async function openBook(b, fresh){
   stop();
   S.book = b;
@@ -1176,6 +1199,7 @@ async function showHome(){
   stop();
   S.book = null; S.flat = []; S.idx = 0;
   try{ localStorage.removeItem("ko-last"); }catch(e){}
+  if(inReaderEntry()) history.back();             // "← Kitaplık" / kaldır ile dönüldüyse okuma kaydını geçmişten düş
   $("reader").hidden = true; $("home").hidden = false; document.body.classList.add("athome");
   keepAwake();
   await renderLibrary();
@@ -1826,7 +1850,7 @@ if(synth) loadVoices();
   let last = null;
   try{ last = localStorage.getItem("ko-last"); }catch(e){}
   const b = last ? await DB.get(last).catch(() => null) : null;
-  if(b) openBook(b); else { document.body.classList.add("athome"); renderLibrary(); }
+  if(b) openBook(b); else { if(inReaderEntry()) history.replaceState(null, ""); document.body.classList.add("athome"); renderLibrary(); }
   if(!synth) say("Bu tarayıcı seslendirmeyi desteklemiyor. Edge, Chrome veya Safari dene.", "wait");
 })();
 window.addEventListener("pagehide", () => { if(synth) synth.cancel(); });
