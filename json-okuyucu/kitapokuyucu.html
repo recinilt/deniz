@@ -47,6 +47,12 @@ h1 em{font-style:normal;color:var(--amber)}
 .drop.over{background:rgba(233,176,74,.12);border-color:var(--amber)}
 .drop .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .drop p{color:var(--muted);font-size:13.5px;margin:14px 0 0;line-height:1.5}
+.pastebox{margin:14px 0 0;text-align:left}
+.pastebox textarea{display:block;width:100%;min-height:140px;max-height:50vh;resize:vertical;font:400 16px/1.55 "Literata",Georgia,serif;
+  color:var(--paper);background:var(--ground2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.pastebox textarea:focus{border-color:rgba(233,176,74,.6);outline:none}
+.pastebox .row{justify-content:flex-end;margin-top:10px}
+.drop .pastebox p{margin:8px 0 0;text-align:left;color:var(--warn)}
 .lib{margin:26px 0 0}
 .lib h2{font-family:"Bricolage Grotesque",sans-serif;font-size:15px;color:var(--muted);font-weight:500;margin:0 0 10px}
 .book{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;background:var(--ground2);padding:12px 12px 12px 14px;margin:0 0 8px;cursor:pointer}
@@ -159,8 +165,17 @@ footer{color:var(--muted);font-size:11.5px;line-height:1.6;padding:8px 0 4px;tex
       <div class="row">
         <label class="btn primary" for="file">📂 Dosya aç</label>
         <label class="btn" for="cam">📷 Sayfa çek</label>
+        <button class="btn" id="pasteBtn" type="button">📋 Yapıştır</button>
       </div>
-      <p>PDF, Word (.docx) veya TXT. Dosyayı buraya da sürükleyebilirsin.<br>Dosyalar cihazından çıkmaz; kaldığın yer otomatik kaydedilir.</p>
+      <div class="pastebox" id="pasteBox" hidden>
+        <textarea id="pasteTa" placeholder="Metni buraya yapıştır…" aria-label="Yapıştırılacak metin"></textarea>
+        <p id="pasteHint" hidden></p>
+        <div class="row">
+          <button class="btn small ghost" id="pasteCancel" type="button">Vazgeç</button>
+          <button class="btn small primary" id="pasteOk" type="button">▶ Oku</button>
+        </div>
+      </div>
+      <p>PDF, Word (.docx), TXT ya da panodaki metin/görsel. Dosyayı buraya da sürükleyebilirsin.<br>Dosyalar cihazından çıkmaz; kaldığın yer otomatik kaydedilir.</p>
     </div>
     <div class="lib" id="lib"></div>
   </section>
@@ -259,7 +274,7 @@ footer{color:var(--muted);font-size:11.5px;line-height:1.6;padding:8px 0 4px;tex
     </div>
   </details>
 
-  <footer>Kısayollar: boşluk = oku/duraklat · ← → = cümle<br>
+  <footer>Kısayollar: boşluk = oku/duraklat · ← → = cümle · Ctrl+V = yapıştır<br>
   PDF.js · Mammoth · Tesseract.js · Web Speech API — dosyaların cihazından çıkmaz.</footer>
  </div>
 </div>
@@ -1022,7 +1037,7 @@ function decodeText(buf){
   try{ return new TextDecoder("utf-8", { fatal: true }).decode(u); }
   catch(e){ return new TextDecoder("windows-1254").decode(u); }   // eski Türkçe Windows dosyaları
 }
-const docIcon = t => ({ pdf: "📕", docx: "📘", txt: "📄", photo: "📷" }[t] || "📄");
+const docIcon = t => ({ pdf: "📕", docx: "📘", txt: "📄", photo: "📷", paste: "📋" }[t] || "📄");
 
 async function openFiles(list){
   const files = Array.from(list || []);
@@ -1193,6 +1208,94 @@ async function renderLibrary(){
     lib.appendChild(row);
   });
 }
+/* ============================================================
+   10b. Yapıştır — panodaki metin kitap olur, görsel sayfa fotoğrafı gibi işlenir
+   ============================================================ */
+async function openPasted(raw){
+  const text = cleanText(String(raw || ""));
+  if(!/\p{L}/u.test(text)) return false;
+  const id = "t" + fnv(text);                       // aynı metin yeniden yapıştırılırsa kaldığı yer korunur
+  const old = await DB.get(id).catch(() => null);
+  if(old && old.pages.length){ openBook(old); return true; }
+  stop();
+  const first = (text.split("\n").find(l => l.trim()) || "").trim();
+  const name = !first ? "Yapıştırılan metin"
+    : first.length > 48 ? first.slice(0, 47).replace(/\s+\S*$/, "") + "…" : first;
+  const book = { id, name, type: "paste", created: Date.now(), pages: paginate(text).map(t => ({ text: t, status: "ready" })) };
+  if(!book.pages.length) return false;
+  await saveBook(book);
+  openBook(book, true);
+  return true;
+}
+function showPasteBox(msg){
+  if(!$("home").hidden){
+    $("pasteBox").hidden = false;
+    $("pasteHint").hidden = !msg; $("pasteHint").textContent = msg || "";
+    $("pasteTa").focus();
+  }else if(msg) say(msg, "wait");
+}
+function hidePasteBox(){ $("pasteBox").hidden = true; $("pasteHint").hidden = true; $("pasteTa").value = ""; }
+/* Panodan görsel dosyaları ayıklar: Chrome/Safari kopyalanan resmi dosya olarak verir */
+function clipFiles(dt){ return Array.from((dt && dt.files) || []); }
+
+$("pasteBtn").onclick = async () => {
+  const cb = navigator.clipboard;
+  let tried = false;
+  // 1) clipboard.read: metin + görsel. Kullanıcı dokunuşu içinde çağrılmalı (iOS "Yapıştır" balonu, Firefox menüsü çıkar)
+  if(cb && cb.read){
+    tried = true;
+    try{
+      const items = await cb.read(), files = [];
+      let text = "";
+      for(const it of items){
+        const img = it.types.find(t => t.startsWith("image/"));
+        if(img){ const blob = await it.getType(img); files.push(new File([blob], "pano." + (img.split("/")[1] || "png"), { type: img })); continue; }
+        if(!text && it.types.includes("text/plain")) text = await (await it.getType("text/plain")).text();
+      }
+      if(files.length){ hidePasteBox(); openFiles(files); return; }
+      if(await openPasted(text)){ hidePasteBox(); return; }
+      showPasteBox(text.trim() ? "Panodaki metinde okunacak yazı bulunamadı." : "Pano boş görünüyor. Metni kopyalayıp buraya yapıştır.");
+      return;
+    }catch(e){ /* izin yok / desteklenmiyor: readText'i dene, o da olmazsa elle yapıştırma kutusu */ }
+  }
+  // 2) yalnız metin okuyabilen tarayıcılar
+  if(cb && cb.readText){
+    tried = true;
+    try{
+      const t = await cb.readText();
+      if(await openPasted(t)){ hidePasteBox(); return; }
+      showPasteBox(t && t.trim() ? "Panodaki metinde okunacak yazı bulunamadı." : "Pano boş görünüyor. Metni kopyalayıp buraya yapıştır.");
+      return;
+    }catch(e){}
+  }
+  // 3) tarayıcı panoyu doğrudan vermedi: kutuya basılı tut → Yapıştır
+  showPasteBox(tried ? "Tarayıcı panoya doğrudan erişim vermedi. Kutuya basılı tutup “Yapıştır”ı seç." : "");
+};
+$("pasteOk").onclick = async () => {
+  if(await openPasted($("pasteTa").value)) hidePasteBox();
+  else showPasteBox("Okunacak yazı yok. Önce metni kutuya yapıştır.");
+};
+$("pasteCancel").onclick = hidePasteBox;
+/* kutuya görsel yapıştırılırsa metin olarak değil sayfa fotoğrafı olarak işle */
+$("pasteTa").addEventListener("paste", e => {
+  const files = clipFiles(e.clipboardData);
+  if(files.length){ e.preventDefault(); hidePasteBox(); openFiles(files); }
+});
+/* Ctrl+V / Cmd+V: sayfanın herhangi bir yerinde (yazı alanları hariç) */
+document.addEventListener("paste", e => {
+  if(S.ed) return;
+  const t = e.target;
+  if(t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+  const dt = e.clipboardData; if(!dt) return;
+  const files = clipFiles(dt);
+  if(files.length){ e.preventDefault(); hidePasteBox(); openFiles(files); return; }
+  const txt = dt.getData("text/plain");
+  if(txt && txt.trim()){
+    e.preventDefault();
+    openPasted(txt).then(ok => { if(ok) hidePasteBox(); else showPasteBox("Yapıştırılan metinde okunacak yazı bulunamadı."); });
+  }
+});
+
 $("backBtn").onclick = showHome;
 $("file").addEventListener("change", e => { const fs = e.target.files; openFiles(fs).finally(() => { e.target.value = ""; }); });
 $("galBtn").onclick = () => { closeSheet(); $("gal").click(); };
