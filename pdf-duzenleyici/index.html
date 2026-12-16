@@ -1855,7 +1855,7 @@ const MENU = [
   ['compress', 'zip', 'Sıkıştır', 'Dosyayı küçült'],
   ['crop', 'crop', 'Kırp', 'Kenar boşlukları'], ['size', 'size', 'Sayfa boyutu', 'A4, A5, Letter…'],
   ['form', 'form', 'Formlar', 'Doldur, adlandır, sil'], ['meta', 'infoI', 'Belge bilgileri', 'Başlık, yazar'],
-  ['lock', 'lock', 'Şifre koy', 'AES-256'], ['toimg', 'image2', 'Resim olarak indir', 'PNG / JPG'],
+  ['lock', 'lock', 'Şifre koy', 'AES-256'], ['lockimg', 'lock', 'Kilitli PDF (resim)', 'Seçilemez, düzenlenemez'], ['toimg', 'image2', 'Resim olarak indir', 'PNG / JPG'],
   ['preview', 'eye', 'Önizle', 'Son hali gör'], ['about', 'infoI', 'Hakkında', 'Lisanslar'], ['reset', 'reset', 'Yeni belge', 'Her şeyi temizle']
 ];
 $('#bMenu').addEventListener('click', () => {
@@ -1864,7 +1864,7 @@ $('#bMenu').addEventListener('click', () => {
 });
 const MENUACT = {
   merge: () => $('#fileIn').click(),
-  split: openSplit, wm: openWm, pn: openPn, hf: openHf, logo: openLogo, bates: openBates, labels: openLabels, outline: openOutline, ocr: openOcr, compress: openCompress, crop: openCrop, size: openSize, form: openForm, meta: openMeta, lock: openLock, toimg: openToImg,
+  split: openSplit, wm: openWm, pn: openPn, hf: openHf, logo: openLogo, bates: openBates, labels: openLabels, outline: openOutline, ocr: openOcr, compress: openCompress, lockimg: openLockImg, crop: openCrop, size: openSize, form: openForm, meta: openMeta, lock: openLock, toimg: openToImg,
   preview: () => preview(), about: openAbout, reset: () => { if (!S.pages.length || confirm('Tüm değişiklikler silinecek. Emin misin?')) resetAll(); }
 };
 function openAbout() {
@@ -2491,6 +2491,104 @@ async function drawOcr(doc, L, page, p, c) {
   ops.push(L.endText(), L.popGraphicsState());
   if (n) page.pushOperators(...ops);
   return n;
+}
+/* ===================== Kilitli PDF (resim): metin katmanı yok, desenli zemin, belge no ===================== */
+async function sha256hex(bytes) {
+  if (crypto.subtle) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)); return [...h].map(b => b.toString(16).padStart(2, '0')).join(''); }
+  // güvenli bağlam (https) yoksa: iki tohumlu 53 bitlik özet (cyrb53)
+  const cy = seed => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0; i < bytes.length; i++) { const c = bytes[i]; h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0'); };
+  return cy(1) + cy(2);
+}
+function lockDefaults() {
+  const d = new Date(), r = Math.floor(1000 + Math.random() * 9000);
+  return { dpi: 200, pattern: true, stamp: true, no: 'BLG-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + r, perm: true, user: '' };
+}
+function openLockImg() {
+  const o = { ...lockDefaults(), ...store.get('lockimg', {}), no: lockDefaults().no, user: '' };
+  openDlg('Kilitli PDF (resim)', `
+    <div class="note">Her sayfa resme çevrilir: yazılar seçilemez, kopyalanamaz, Word'e dönüştürülemez, form alanları sabitlenir. Belge aynen yazdırılır.</div>
+    <div class="row2"><label class="fld"><span>Çözünürlük</span><select id="kD"><option value="150">150 DPI (küçük dosya)</option><option value="200">200 DPI (önerilen)</option><option value="300">300 DPI (en net baskı)</option></select></label>
+    <label class="fld"><span>Belge no</span><input type="text" id="kN" value="${esc(o.no)}"></label></div>
+    <label class="ck"><input type="checkbox" id="kP" ${o.pattern ? 'checked' : ''}> Güvenlik deseni (ince çizgili zemin: sonradan yapıştırılan yazı deseni bozar ve göze batar)</label>
+    <label class="ck"><input type="checkbox" id="kS" ${o.stamp ? 'checked' : ''}> Her sayfanın altına belge no, tarih, sayfa ve doğrulama kodu bas</label>
+    <label class="ck"><input type="checkbox" id="kR" ${o.perm ? 'checked' : ''}> Kopyalama ve düzenleme izinlerini kapat (yazdırma açık kalır)</label>
+    <label class="fld"><span>Açma şifresi (isteğe bağlı)</span><input type="password" id="kU" autocomplete="new-password" placeholder="boş bırakılabilir"></label>
+    <div class="note"><b>Sınırlar:</b> İnsanın okuyabildiği her sayfayı OCR da okuyabilir; resme çevirmek bunu engellemez, yalnız zorlaştırır. İzin kısıtları bazı programlarca yok sayılabilir. Belge no ve kod, ileride önüne gelen bir kopyayı kendi sakladığın orijinalle karşılaştırman içindir: bu dosyayı sakla.</div>`,
+    [{ t: 'Vazgeç' }, { t: ic('dl') + ' Kilitli PDF indir', pri: 1, f: async () => {
+      const c = { dpi: +$('#kD').value, no: $('#kN').value.trim(), pattern: $('#kP').checked, stamp: $('#kS').checked, perm: $('#kR').checked, user: $('#kU').value };
+      store.set('lockimg', { dpi: c.dpi, pattern: c.pattern, stamp: c.stamp, perm: c.perm });
+      await lockedPdf(c);
+    } }]);
+  $('#kD').value = String(o.dpi);
+}
+// Güvenlik deseni: belge noya bağlı, iç içe dalgalı ince çizgiler (guilloche benzeri) ve silik belge no satırları
+function drawGuilloche(ctx, w, h, k, seedStr) {
+  let seed = 0; for (const ch of seedStr) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const a1 = 0.6 + rnd() * 0.8, a2 = 1.2 + rnd() * 1.5, ph = rnd() * 6.28;
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.lineWidth = Math.max(0.6, 0.35 * k); ctx.strokeStyle = 'rgba(70,110,170,0.28)';
+  const band = 70 * k, lines = 9, step = Math.max(2, Math.round(2 * k));
+  for (let y0 = -band; y0 < h + band; y0 += band) {
+    for (let j = 0; j < lines; j++) {
+      const off = j / lines * 6.283;
+      ctx.beginPath();
+      for (let x = 0; x <= w + step; x += step) {
+        const t = x / (90 * k);
+        const y = y0 + band * 0.5 * (Math.sin(t * a1 + off + ph) * 0.55 + Math.sin(t * a2 - off * 0.5) * 0.35);
+        x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.stroke();
+    }
+  }
+  // silik mikro yazı: belge no
+  ctx.fillStyle = 'rgba(70,110,170,0.16)'; ctx.font = `${Math.max(6, 4.5 * k)}px NotoPDF, sans-serif`;
+  const txt = (seedStr + ' · ORİJİNAL · ').repeat(40);
+  for (let y = 18 * k; y < h; y += 46 * k) ctx.fillText(txt, -((y / k) % 120) * k, y);
+  ctx.restore();
+}
+async function lockedPdf(c) {
+  let task, c2 = document.createElement('canvas');
+  try {
+    busy('Hazırlanıyor…', 0);
+    const src = await buildPdf({ noProtect: true, progress: k => busy('Hazırlanıyor…', k * 0.25) });
+    const code = (await sha256hex(src)).slice(0, 12).toUpperCase().replace(/(.{4})(?=.)/g, '$1-');
+    try { await document.fonts.load('12px NotoPDF'); } catch { }
+    task = pdfjsLib.getDocument({ data: src.slice(), cMapUrl: PDFJS_BASE + 'cmaps/', cMapPacked: true, standardFontDataUrl: PDFJS_BASE + 'standard_fonts/', wasmUrl: PDFJS_BASE + 'wasm/', isEvalSupported: false });
+    const doc = await task.promise, N = doc.numPages;
+    const L = await pdfLib(), out = await L.PDFDocument.create();
+    const d = new Date(), today = pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear();
+    for (let i = 1; i <= N; i++) {
+      busy(`Sayfa ${i}/${N} resme çevriliyor…`, 0.25 + 0.7 * (i - 1) / N);
+      const pg = await doc.getPage(i), v1 = pg.getViewport({ scale: 1 });
+      let sc = c.dpi / 72; if (v1.width * v1.height * sc * sc > MAXPX) sc = Math.sqrt(MAXPX / (v1.width * v1.height));
+      const vp = pg.getViewport({ scale: sc }); c2.width = Math.floor(vp.width); c2.height = Math.floor(vp.height);
+      const ctx = c2.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c2.width, c2.height);
+      await pg.render({ canvas: c2, viewport: vp, background: 'white', annotationMode: pdfjsLib.AnnotationMode.ENABLE }).promise; pg.cleanup();
+      if (c.pattern) drawGuilloche(ctx, c2.width, c2.height, sc, c.no || 'BELGE');
+      if (c.stamp) {
+        const fs = 6.5 * sc, t = `Belge No: ${c.no || '-'}   ·   ${today}   ·   Sayfa ${i}/${N}   ·   Doğrulama kodu: ${code}`;
+        ctx.save(); ctx.font = `${fs}px NotoPDF, sans-serif`; const tw = ctx.measureText(t).width, x = (c2.width - tw) / 2, y = c2.height - 9 * sc;
+        ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(x - 4 * sc, y - fs, tw + 8 * sc, fs * 1.45);
+        ctx.fillStyle = '#334155'; ctx.fillText(t, x, y); ctx.restore();
+      }
+      const blob = await new Promise(r => c2.toBlob(r, 'image/jpeg', 0.85));
+      const im = await out.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+      out.addPage([v1.width, v1.height]).drawImage(im, { x: 0, y: 0, width: v1.width, height: v1.height });
+    }
+    if (S.meta.title) out.setTitle(S.meta.title);
+    out.setSubject('Kilitli kopya · Belge No ' + (c.no || '-') + ' · Kod ' + code); out.setProducer('PDF Düzenleyici'); out.setCreator('PDF Düzenleyici'); out.setModificationDate(d);
+    if (c.perm || c.user) {
+      const owner = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join('');
+      out.encrypt({ userPassword: c.user || '', ownerPassword: owner, permissions: c.perm ? { printing: 'highResolution', copying: false, modifying: false, annotating: false, fillingForms: false, contentAccessibility: false, documentAssembly: false } : { printing: 'highResolution', copying: true, modifying: true, annotating: true, fillingForms: true, contentAccessibility: true, documentAssembly: true } });
+    }
+    busy('Kaydediliyor…', 0.97);
+    const bytes = await out.save({ useObjectStreams: true });
+    download(bytes, safeName((S.fileName || 'belge') + '-kilitli') + '.pdf');
+    toast(`Kilitli PDF indirildi · ${(bytes.length / 1048576).toFixed(2)} MB · Belge No ${c.no || '-'} · Kod ${code}`, false, 7000);
+    return { bytes, code };
+  } catch (e) { fail(e); } finally { busy(false); c2.width = c2.height = 0; task?.destroy(); }
 }
 function openCrop() {
   const sel = selected(); const cur = S.view === 'edit' ? currentPage() : null;
