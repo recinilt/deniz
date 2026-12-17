@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Pazar Analizi</title>
+<style>
+:root{
+  --bg:#f6f7f9;--kart:#fff;--yazi:#1d2330;--soluk:#647087;--cizgi:#e3e6ec;--vurgu:#2f6fed;
+  --iyi:#1f9d55;--iyi-z:#e3f6ea;--orta:#b7791f;--orta-z:#fdf3dc;--kotu:#d64545;--kotu-z:#fde8e8;--gri:#7b8494;--gri-z:#eef0f3;
+  --r:14px;--golge:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#12151b;--kart:#1b1f27;--yazi:#e8ebf1;--soluk:#97a1b3;--cizgi:#2b313c;--vurgu:#6b9cff;
+    --iyi:#4cc38a;--iyi-z:#173325;--orta:#e0b252;--orta-z:#3a2f17;--kotu:#f07a7a;--kotu-z:#3d1d1f;--gri:#9aa3b2;--gri-z:#262b34;--golge:none}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--yazi);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-x:hidden}
+a{color:var(--vurgu)}
+button,input,select{font:inherit;color:inherit}
+.kap{max-width:1100px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+header h1{font-size:1.35rem;margin:0;flex:1 1 auto}
+header .alt{color:var(--soluk);font-size:.85rem;width:100%;margin-top:-6px}
+.dug{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;
+  border:1px solid var(--cizgi);background:var(--kart);cursor:pointer;text-decoration:none;color:var(--yazi);white-space:nowrap}
+.dug.ana{background:var(--vurgu);border-color:var(--vurgu);color:#fff}
+.dug:focus-visible,.nis:focus-visible,.cip:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+.gizli{display:none!important}
+/* boş ekran */
+#bos{margin-top:8vh;text-align:center}
+.birak{display:block;max-width:520px;margin:0 auto;border:2px dashed var(--cizgi);border-radius:20px;padding:40px 20px;background:var(--kart);cursor:pointer}
+.birak.ust{border-color:var(--vurgu)}
+.birak h2{margin:.2em 0 .4em;font-size:1.3rem}
+.birak p{color:var(--soluk);margin:.3em 0 1.2em}
+.hata{color:var(--kotu);margin-top:12px}
+/* özet */
+.ozet{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 14px}
+.ozet .k{background:var(--kart);border-radius:var(--r);padding:12px;box-shadow:var(--golge);border:1px solid var(--cizgi)}
+.ozet .s{font-size:1.6rem;font-weight:700;line-height:1.1}
+.ozet .e{color:var(--soluk);font-size:.85rem}
+/* araç çubuğu */
+.arac{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.arac input[type=search]{flex:1 1 220px;min-height:44px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);padding:0 16px}
+.arac select{min-height:44px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);padding:0 12px}
+.cipler{display:flex;gap:6px;flex-wrap:wrap}
+.cip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);cursor:pointer;font-size:.9rem}
+.cip[aria-pressed=true]{background:var(--yazi);color:var(--bg);border-color:var(--yazi)}
+/* niş kartları */
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.nis{background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--r);padding:14px;box-shadow:var(--golge);cursor:pointer;
+  text-align:left;width:100%;display:block}
+.nis:hover{border-color:var(--vurgu)}
+.nis .bas{display:flex;align-items:flex-start;gap:10px}
+.nis h3{font-size:1.05rem;margin:0;flex:1;overflow-wrap:anywhere}
+.yol{color:var(--soluk);font-size:.8rem;margin:2px 0 8px;overflow-wrap:anywhere}
+.rozet{font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.r-iyi{background:var(--iyi-z);color:var(--iyi)}.r-orta{background:var(--orta-z);color:var(--orta)}
+.r-kotu{background:var(--kotu-z);color:var(--kotu)}.r-gri{background:var(--gri-z);color:var(--gri)}
+.puan{display:flex;align-items:center;gap:10px;margin:10px 0}
+.puan b{font-size:1.5rem;min-width:4ch}
+.cubuk{flex:1;height:8px;background:var(--gri-z);border-radius:99px;overflow:hidden}
+.cubuk i{display:block;height:100%;border-radius:99px}
+.uc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.uc div{background:var(--bg);border-radius:10px;padding:6px 8px;min-width:0}
+.uc span{display:block;color:var(--soluk);font-size:.72rem}
+.uc strong{font-size:.95rem;overflow-wrap:anywhere}
+/* ayrıntı */
+.geri{margin-bottom:12px}
+.blok{background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--golge)}
+.blok h2{font-size:1.05rem;margin:0 0 10px}
+.dbas h1{font-size:1.4rem;margin:0 0 4px;overflow-wrap:anywhere}
+.neden{margin:0;padding-left:1.1em}.neden li{margin:4px 0}
+.izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.izgara div{background:var(--bg);border-radius:10px;padding:10px;min-width:0}
+.izgara span{display:block;color:var(--soluk);font-size:.78rem}
+.izgara strong{font-size:1.05rem;overflow-wrap:anywhere}
+.izgara small{display:block;color:var(--soluk);font-size:.75rem}
+.bilesen{display:grid;grid-template-columns:110px 1fr 3ch;gap:8px;align-items:center;margin:6px 0;font-size:.9rem}
+.bilesen .cubuk{height:10px}
+svg.egri{width:100%;height:120px;display:block}
+.urunler{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.urun{border:1px solid var(--cizgi);border-radius:12px;padding:10px;min-width:0}
+.urun a{font-weight:600;text-decoration:none;overflow-wrap:anywhere;display:block}
+.urun .m{color:var(--soluk);font-size:.8rem;margin:2px 0 6px}
+.urun .d{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.85rem}
+.etiket{font-size:.7rem;padding:1px 7px;border-radius:99px;background:var(--gri-z);color:var(--gri);vertical-align:middle;margin-left:4px}
+.etiket.rek{background:var(--orta-z);color:var(--orta)}
+.onr{border-left:4px solid var(--iyi)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.not{color:var(--soluk);font-size:.85rem}
+.uyari{background:var(--orta-z);color:var(--yazi);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:.9rem}
+footer{color:var(--soluk);font-size:.8rem;margin:24px 0 8px}
+.tablo-sar{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--cizgi);white-space:nowrap}
+td.sayi,th.sayi{text-align:right}
+@media (max-width:640px){
+  .kap{padding:12px}
+  .ozet{grid-template-columns:repeat(2,1fr)}
+  header h1{font-size:1.2rem}
+  .liste{grid-template-columns:1fr}
+  .bilesen{grid-template-columns:90px 1fr 3ch}
+  .arac select{flex:1 1 140px}
+}
+</style>
+</head>
+<body>
+<div class="kap">
+  <header>
+    <h1>📊 Pazar Analizi</h1>
+    <button class="dug gizli" id="dugAc" type="button">📂 Başka JSON aç</button>
+    <div class="alt" id="altBaslik"></div>
+  </header>
+
+  <section id="bos">
+    <label class="birak" id="birak" for="dosya">
+      <h2>Analiz dosyasını aç</h2>
+      <p>Programın verdiği <b>pazar_analiz_….json</b> dosyasını seçin<br>ya da buraya sürükleyip bırakın.</p>
+      <span class="dug ana">📂 Dosya seç</span>
+    </label>
+    <input type="file" id="dosya" accept=".json,application/json" class="gizli">
+    <div class="hata" id="hata" role="alert"></div>
+    <p class="not" style="margin-top:18px">Dosya bilgisayarınızdan çıkmaz; yalnız bu sayfada, tarayıcınızda açılır.</p>
+  </section>
+
+  <section id="listeGor" class="gizli">
+    <div class="ozet" id="ozet"></div>
+    <div class="arac">
+      <input type="search" id="ara" placeholder="Niş ara…" aria-label="Niş ara">
+      <select id="sirala" aria-label="Sıralama">
+        <option value="skor">Puana göre</option>
+        <option value="satis">Tahmini satışa göre</option>
+        <option value="ilan">En az ilana göre</option>
+        <option value="trend">Eğilime göre</option>
+        <option value="ad">Ada göre (A-Z)</option>
+      </select>
+    </div>
+    <div class="cipler" id="cipler" style="margin-bottom:12px"></div>
+    <div class="liste" id="liste"></div>
+    <p class="not" id="sayac"></p>
+    <div id="katOzet"></div>
+  </section>
+
+  <section id="ayrintiGor" class="gizli">
+    <button class="dug geri" type="button" id="geri">← Tüm nişler</button>
+    <div id="ayrinti"></div>
+  </section>
+
+  <footer id="alt"></footer>
+</div>
+
+<script>
+"use strict";
+const SEMA = "pazar-analiz/1";
+const nf0 = new Intl.NumberFormat("tr-TR", {maximumFractionDigits: 0});
+const nf1 = new Intl.NumberFormat("tr-TR", {maximumFractionDigits: 1});
+const $ = id => document.getElementById(id);
+let rapor = null, filtre = "Tümü";
+
+/* Güvenli eleman oluşturucu: metinler her zaman textContent ile yazılır (JSON'daki ürün adları HTML sayılmaz) */
+function el(etiket, ozellik, ...cocuklar) {
+  const e = document.createElement(etiket);
+  for (const [k, v] of Object.entries(ozellik || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "style") e.style.cssText = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const c of cocuklar.flat()) {
+    if (c == null || c === false) continue;
+    e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+const sayi = (x, ond = 0) => (x == null || isNaN(x)) ? "—" : (ond ? nf1 : nf0).format(x);
+const tl = x => x == null ? "—" : sayi(x) + " ₺";
+const yuzde = x => x == null ? "—" : (x > 0 ? "+" : "") + sayi(x) + "%";
+const guvenliUrl = u => (typeof u === "string" && /^https:\/\//i.test(u)) ? u : null;
+function renk(skor) { return skor == null ? "var(--gri)" : skor >= 65 ? "var(--iyi)" : skor >= 45 ? "var(--orta)" : "var(--kotu)"; }
+function rozet(karar) {
+  const sinif = {"Önerilir": "iyi", "Değerlendir": "orta", "Kaçın": "kotu"}[karar] || "gri";
+  return el("span", {class: "rozet r-" + sinif}, karar || "—");
+}
+function cubuk(deger, renkV) {
+  return el("div", {class: "cubuk", role: "img", "aria-label": "puan " + sayi(deger)},
+    el("i", {style: `width:${Math.max(0, Math.min(100, deger || 0))}%;background:${renkV}`}));
+}
+
+/* ---------- dosya yükleme ---------- */
+function hata(m) { $("hata").textContent = m; }
+function yukle(metin, hashTemizle) {
+  let v;
+  try { v = JSON.parse(metin); } catch (e) { hata("Bu dosya okunamadı (geçerli JSON değil)."); return false; }
+  if (!v || v.sema !== SEMA || !Array.isArray(v.nisler)) { hata("Bu dosya Pazar Analiz programının raporu değil."); return false; }
+  rapor = v; hata("");
+  try { localStorage.setItem("pazarAnalizSon", metin); } catch (e) { /* kota dolu olabilir; sorun değil */ }
+  filtre = "Tümü"; $("ara").value = "";
+  if (hashTemizle && location.hash) history.replaceState(null, "", location.pathname + location.search);
+  goster();
+  return true;
+}
+async function dosyaOku(f) {
+  if (!f) return;
+  if (f.size > 50 * 1024 * 1024) { hata("Dosya çok büyük (50 MB üstü)."); return; }
+  yukle(await f.text(), true);
+}
+$("dosya").addEventListener("change", e => { dosyaOku(e.target.files[0]); e.target.value = ""; });
+$("dugAc").addEventListener("click", () => $("dosya").click());
+const birak = $("birak");
+["dragenter", "dragover"].forEach(t => birak.addEventListener(t, e => { e.preventDefault(); birak.classList.add("ust"); }));
+["dragleave", "drop"].forEach(t => birak.addEventListener(t, e => { e.preventDefault(); birak.classList.remove("ust"); }));
+birak.addEventListener("drop", e => dosyaOku(e.dataTransfer.files[0]));
+document.addEventListener("dragover", e => e.preventDefault());
+document.addEventListener("drop", e => { e.preventDefault(); if (e.dataTransfer.files[0]) dosyaOku(e.dataTransfer.files[0]); });
+
+/* ---------- liste ---------- */
+function deger(n, anahtar) {
+  switch (anahtar) {
+    case "satis": return n.satis_tahmini?.aylik ?? -1;
+    case "ilan": return -(n.arz?.toplam_ilan ?? Infinity);
+    case "trend": return n.talep?.trend_yuzde ?? -Infinity;
+    default: return n.skor ?? -1;
+  }
+}
+function goster() {
+  $("bos").classList.add("gizli");
+  $("dugAc").classList.remove("gizli");
+  const m = rapor.meta || {};
+  const tarih = m.olusturma ? new Date(m.olusturma) : null;
+  $("altBaslik").textContent = (tarih && !isNaN(tarih) ? tarih.toLocaleString("tr-TR", {dateStyle: "long", timeStyle: "short"}) + " · " : "")
+    + rapor.nisler.length + " niş" + (rapor.ayarlar?.mod === "kesif" ? " · otomatik kategori keşfi" : "");
+  const o = rapor.ozet || {};
+  $("ozet").replaceChildren(
+    ...[["Önerilir", o.onerilir, "var(--iyi)"], ["Değerlendir", o.degerlendir, "var(--orta)"],
+        ["Kaçın", o.kacin, "var(--kotu)"], ["Veri yetersiz", (o.veri_yetersiz || 0) + (o.veri_yok || 0), "var(--gri)"]]
+      .map(([ad, s, r]) => el("div", {class: "k"}, el("div", {class: "s", style: "color:" + r}, sayi(s || 0)), el("div", {class: "e"}, ad))));
+  const kararlar = ["Tümü", ...new Set(rapor.nisler.map(n => n.karar))];
+  $("cipler").replaceChildren(...kararlar.map(k => el("button", {class: "cip", type: "button", "aria-pressed": String(k === filtre),
+    onclick: () => { filtre = k; goster(); }}, k)));
+  katOzet();
+  alt();
+  route();
+}
+function listele() {
+  const q = $("ara").value.trim().toLocaleLowerCase("tr");
+  const s = $("sirala").value;
+  const sec = rapor.nisler.map((n, i) => [n, i])
+    .filter(([n]) => (filtre === "Tümü" || n.karar === filtre) &&
+      (!q || (n.anahtar_kelime + " " + (n.kategori_yolu || "")).toLocaleLowerCase("tr").includes(q)))
+    .sort((a, b) => s === "ad" ? a[0].anahtar_kelime.localeCompare(b[0].anahtar_kelime, "tr") : deger(b[0], s) - deger(a[0], s));
+  $("liste").replaceChildren(...sec.map(([n, i]) => nisKarti(n, i)));
+  $("sayac").textContent = sec.length === rapor.nisler.length ? "" : `${sec.length} / ${rapor.nisler.length} niş gösteriliyor`;
+  if (!sec.length) $("liste").append(el("p", {class: "not"}, "Bu filtreye uyan niş yok."));
+}
+function nisKarti(n, i) {
+  const ilan = n.arz?.toplam_ilan;
+  return el("button", {class: "nis", type: "button", onclick: () => { location.hash = "nis=" + i; }},
+    el("div", {class: "bas"}, el("h3", {}, n.anahtar_kelime), rozet(n.karar)),
+    n.kategori_yolu ? el("div", {class: "yol"}, n.kategori_yolu) : null,
+    el("div", {class: "puan"}, el("b", {style: "color:" + renk(n.skor)}, sayi(n.skor, 1)), cubuk(n.skor, renk(n.skor))),
+    el("div", {class: "uc"},
+      el("div", {}, el("span", {}, "Tahmini satış/ay"), el("strong", {}, sayi(n.satis_tahmini?.aylik))),
+      el("div", {}, el("span", {}, "Toplam ilan"), el("strong", {}, sayi(ilan) + (n.arz?.toplam_ilan_tavan ? "+" : ""))),
+      el("div", {}, el("span", {}, "Eğilim (12 ay)"), el("strong", {}, yuzde(n.talep?.trend_yuzde)))));
+}
+$("ara").addEventListener("input", listele);
+$("sirala").addEventListener("change", listele);
+
+function katOzet() {
+  const k = rapor.kategori_ozeti;
+  if (!Array.isArray(k) || !k.length) { $("katOzet").replaceChildren(); return; }
+  $("katOzet").replaceChildren(el("details", {class: "blok", style: "margin-top:16px"},
+    el("summary", {}, "Ana kategorilere göre özet"),
+    el("div", {class: "tablo-sar", tabindex: "0", role: "region", "aria-label": "Ana kategori özeti"},
+      el("table", {},
+        el("thead", {}, el("tr", {}, el("th", {}, "Ana kategori"), el("th", {class: "sayi"}, "Taranan"),
+          el("th", {class: "sayi"}, "Önerilir"), el("th", {class: "sayi"}, "Değerlendir"), el("th", {}, "En iyi niş"))),
+        el("tbody", {}, k.map(d => el("tr", {}, el("td", {}, d.ana_kategori), el("td", {class: "sayi"}, sayi(d.taranan)),
+          el("td", {class: "sayi"}, sayi(d.onerilir)), el("td", {class: "sayi"}, sayi(d.degerlendir)),
+          el("td", {}, d.en_iyi ? `${d.en_iyi} (${sayi(d.en_iyi_skor)})` : "—"))))))));
+}
+function alt() {
+  const ks = rapor.kaynak_durumu || {};
+  const adlar = {trendyol: "Trendyol", dataforseo: "Google arama hacmi", dosya: "İçe aktarılan dosya", google_trends: "Google Trends", kesif: "Keşif"};
+  $("alt").replaceChildren(
+    ...(rapor.uyarilar || []).map(u => el("div", {class: "uyari"}, "⚠ " + u)),
+    el("p", {}, rapor.meta?.uyari || ""),
+    el("p", {}, "Kaynaklar: " + Object.entries(ks).map(([k, v]) => `${adlar[k] || k}: ${v}`).join(" · ")),
+    el("p", {}, `Puan: talep %30, rekabet %30, talep/arz %15, eğilim %15, fiyat %10. 65+ Önerilir, 45-65 Değerlendir.`));
+}
+
+/* ---------- ayrıntı ---------- */
+function route() {
+  const m = location.hash.match(/^#nis=(\d+)$/);
+  const n = m && rapor ? rapor.nisler[+m[1]] : null;
+  $("listeGor").classList.toggle("gizli", !!n);
+  $("ayrintiGor").classList.toggle("gizli", !n);
+  if (n) { ayrinti(n); window.scrollTo(0, 0); }
+  else if (rapor) listele();
+}
+window.addEventListener("hashchange", route);
+$("geri").addEventListener("click", () => { if (history.length > 1 && location.hash) history.back(); else location.hash = ""; });
+
+function kutu(baslik, ana, alt_) { return el("div", {}, el("span", {}, baslik), el("strong", {}, ana), alt_ ? el("small", {}, alt_) : null); }
+function egri(seri) {
+  const v = seri.map(p => +p[1]).filter(x => !isNaN(x));
+  if (v.length < 2) return null;
+  const G = 600, Y = 120, P = 6, mx = Math.max(...v, 1);
+  const nok = v.map((y, i) => `${(P + i * (G - 2 * P) / (v.length - 1)).toFixed(1)},${(Y - P - y / mx * (Y - 2 * P)).toFixed(1)}`).join(" ");
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", `0 0 ${G} ${Y}`); svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("class", "egri"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Google Trends ilgi eğrisi");
+  const alan = document.createElementNS(ns, "polygon");
+  alan.setAttribute("points", `${P},${Y - P} ${nok} ${G - P},${Y - P}`); alan.setAttribute("fill", "var(--vurgu)"); alan.setAttribute("opacity", ".12");
+  const cizgi = document.createElementNS(ns, "polyline");
+  cizgi.setAttribute("points", nok); cizgi.setAttribute("fill", "none"); cizgi.setAttribute("stroke", "var(--vurgu)");
+  cizgi.setAttribute("stroke-width", "2.5"); cizgi.setAttribute("vector-effect", "non-scaling-stroke");
+  svg.append(alan, cizgi);
+  return el("div", {}, svg, el("div", {class: "not", style: "display:flex;justify-content:space-between"},
+    el("span", {}, String(seri[0][0]).slice(0, 10)), el("span", {}, String(seri[seri.length - 1][0]).slice(0, 10))));
+}
+function trendSerisi(n) {
+  const gt = rapor.google_trends || {};
+  const anahtar = s => String(s).toLocaleLowerCase("tr").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").trim();
+  const k = Object.keys(gt).find(t => anahtar(t) === anahtar(n.anahtar_kelime));
+  if (k && gt[k].length > 1) return gt[k];
+  const s = n.talep?.aylik_seri || [];
+  return s.length > 1 ? s.map(a => [`${a.yil}-${String(a.ay).padStart(2, "0")}`, a.arama]) : null;
+}
+function urunKarti(u, oneri) {
+  const url = guvenliUrl(u.url);
+  const baslik = url ? el("a", {href: url, target: "_blank", rel: "noopener noreferrer"}, u.ad || "—") : el("b", {}, u.ad || "—");
+  return el("div", {class: "urun" + (oneri ? " onr" : "")},
+    baslik,
+    el("div", {class: "m"}, u.marka || "", u.reklam ? el("span", {class: "etiket rek"}, "reklam") : null),
+    el("div", {class: "d"},
+      el("span", {}, "💰 " + tl(u.fiyat)),
+      u.siparis_3g != null ? el("span", {}, "🛒 3 günde " + sayi(u.siparis_3g)) : null,
+      el("span", {}, "💬 " + sayi(u.yorum) + " yorum"),
+      u.puan != null ? el("span", {}, "⭐ " + sayi(u.puan, 1)) : null,
+      u.favori != null ? el("span", {}, "❤ " + sayi(u.favori)) : null),
+    oneri && u.neden ? el("div", {class: "not", style: "margin-top:6px"}, u.neden) : null);
+}
+function ayrinti(n) {
+  const t = n.talep || {}, s = n.satis_tahmini || {}, a = n.arz || {}, r = n.rekabet || {}, f = n.fiyat || {}, ig = n.ilgi || {};
+  const seri = trendSerisi(n);
+  const adlar = {talep: "Talep", rekabet: "Rekabet (kolaylık)", oran: "Talep / arz", trend: "Eğilim", fiyat: "Fiyat bandı"};
+  const urunler = (n.urunler && n.urunler.length ? n.urunler : n.dosya_satirlari || []);
+  $("ayrinti").replaceChildren(
+    el("div", {class: "blok dbas"},
+      el("div", {class: "bas", style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap"}, el("h1", {style: "flex:1"}, n.anahtar_kelime), rozet(n.karar)),
+      n.kategori_yolu ? el("div", {class: "yol"}, n.kategori_yolu) : null,
+      el("div", {class: "puan"}, el("b", {style: "color:" + renk(n.skor)}, sayi(n.skor, 1)), cubuk(n.skor, renk(n.skor))),
+      el("div", {class: "not"}, `Puanın %${sayi((n.veri_kapsami || 0) * 100)}'i veriye dayanıyor.`)),
+    el("div", {class: "blok"}, el("h2", {}, "Neden bu karar?"), el("ul", {class: "neden"}, (n.gerekce || []).map(g => el("li", {}, g))),
+      ...(n.uyarilar || []).map(u => el("div", {class: "uyari"}, "⚠ " + u))),
+    el("div", {class: "blok"}, el("h2", {}, "Rakamlar"),
+      el("div", {class: "izgara"},
+        kutu("Tahmini satış / ay", sayi(s.aylik), s.guven ? "güven: " + s.guven : null),
+        kutu("Günlük / haftalık", `${sayi(s.gunluk, 1)} / ${sayi(s.haftalik)}`),
+        kutu("Aylık Google araması", sayi(t.aylik_arama)),
+        kutu("Eğilim (12 ay)", yuzde(t.trend_yuzde), t.trend_kaynak || null),
+        kutu("Toplam ilan", sayi(a.toplam_ilan) + (a.toplam_ilan_tavan ? "+" : ""), a.toplam_ilan_tavan ? "Trendyol üst sınırı" : null),
+        kutu("Marka / satıcı", `${sayi(a.marka_sayisi)} / ${sayi(a.satici_sayisi)}`, `örneklem ${sayi(a.orneklem)} ürün`),
+        kutu("İlk 10 ürünün yorumu", sayi(r.ilk10_yorum_medyani), "medyan, reklamsız"),
+        kutu("Lider marka", r.lider_marka || "—", r.lider_marka_payi != null ? "payı %" + sayi(r.lider_marka_payi * 100) : null),
+        kutu("Medyan fiyat", tl(f.medyan), f.p25 != null ? `${sayi(f.p25)}–${sayi(f.p75)} ₺ arası yaygın` : null),
+        ig.favori_toplam != null ? kutu("Favori toplamı", sayi(ig.favori_toplam), `ilk ${sayi(ig.orneklem)} ürün`) : null),
+      s.yontem ? el("p", {class: "not"}, "Satış yöntemi: " + s.yontem) : null),
+    seri ? el("div", {class: "blok"}, el("h2", {}, "İlgi eğrisi"), egri(seri)) : null,
+    Object.keys(n.bilesenler || {}).length ? el("div", {class: "blok"}, el("h2", {}, "Puan bileşenleri"),
+      Object.entries(n.bilesenler).map(([k, v]) => el("div", {class: "bilesen"}, el("span", {}, adlar[k] || k), cubuk(v, renk(v)), el("b", {}, sayi(v))))) : null,
+    (n.urun_onerileri || []).length ? el("div", {class: "blok"}, el("h2", {}, "Ürün önerileri"),
+      el("p", {class: "not", style: "margin-top:-4px"}, "Çok sipariş alıp az yorumu olan ürünler: yeni girene açık işaret."),
+      el("div", {class: "urunler"}, n.urun_onerileri.map(u => urunKarti(u, true)))) : null,
+    urunler.length ? el("details", {class: "blok"}, el("summary", {}, `Tüm ürünler (${urunler.length})`),
+      el("div", {class: "urunler", style: "margin-top:8px"}, urunler.map(u => urunKarti(u, false)))) : null);
+  document.title = n.anahtar_kelime + " · Pazar Analizi";
+}
+
+/* ---------- açılış: ?veri=dosya.json, yoksa sayfanın yanındaki veri.json, yoksa son açılan dosya ---------- */
+(async function baslat() {
+  const p = new URLSearchParams(location.search).get("veri");
+  const ad = (p && /^[\w\-./]+\.json$/i.test(p) && !p.includes("..") && !p.startsWith("/")) ? p : "veri.json";
+  try {
+    const y = await fetch(ad, {cache: "no-store"});
+    if (y.ok && yukle(await y.text(), false)) return;
+    if (p) hata(`"${p}" açılamadı.`);
+  } catch (e) { if (p) hata(`"${p}" açılamadı.`); }
+  let son = null;
+  try { son = localStorage.getItem("pazarAnalizSon"); } catch (e) {}
+  if (son) yukle(son, false);
+})();
+</script>
+</body>
+</html>

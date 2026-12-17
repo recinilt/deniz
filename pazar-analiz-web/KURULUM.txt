@@ -1,0 +1,48 @@
+PAZAR ANALİZİ – WEB SÜRÜMÜ (telefon ve bilgisayarda tarayıcıdan çalışır)
+
+DOSYALAR
+  index.html  → uygulamanın kendisi (GitHub Pages'e yüklenir)
+  worker.js   → küçük ara sunucu kodu (Cloudflare'e yapıştırılır)
+
+NEDEN ARA SUNUCU?
+  Trendyol, kendi sitesi dışındaki sayfaların tarayıcıdan veri okumasına izin vermiyor.
+  worker.js isteği sizin adınıza iletir. Yalnız Trendyol ve DataForSEO adreslerine,
+  yalnız sizin GitHub Pages adresinizden gelen isteklere hizmet verir. Ücretsiz planda günde
+  100.000 istek hakkı var; bu iş için fazlasıyla yeter.
+
+1) GITHUB PAGES (bir kez)
+  a. github.com'da yeni bir repo açın (ör. pazar-analiz). Ücretsiz planda repo herkese açık olmalı.
+  b. index.html ve worker.js dosyalarını yükleyin (Add file → Upload files → Commit).
+  c. Settings → Pages → Source: "Deploy from a branch" → Branch: main, klasör: / (root) → Save.
+  d. 1-2 dakika sonra adresiniz çıkar: https://KULLANICIADINIZ.github.io/pazar-analiz/
+
+2) CLOUDFLARE ARA SUNUCU (bir kez, ~5 dakika)
+  a. https://dash.cloudflare.com/sign-up adresinden ücretsiz hesap açın.
+  b. Workers & Pages → Create → "Start with Hello World" → ad: pazar-analiz → Deploy.
+  c. "Edit code"a basın, içindeki kodu silip worker.js'nin tamamını yapıştırın.
+  d. En üstteki satırı kendi adresinizle değiştirin (yalnız alan adı, sonunda / ve klasör YOK):
+       const IZINLI_SITELER = ["https://KULLANICIADINIZ.github.io"];
+  e. Deploy'a basın. Size https://pazar-analiz.XXXX.workers.dev gibi bir adres verilir.
+
+3) UYGULAMAYI BAĞLAYIN
+  GitHub Pages adresinizi açın → Ayarlar → "Cloudflare Worker adresi"ne workers.dev adresini
+  yapıştırın → "Bağlantıyı dene". Yeşil tik görürseniz hazırsınız.
+  Her cihazda (abinizin telefonu dahil) bu adres bir kez girilir; o cihazda saklanır.
+
+KULLANIM
+  Analiz → "Kendi nişlerim": her satıra bir niş yazın → Başlat.
+  Analiz → "Tüm kategoriler": ana kategori seçin (boş = hepsi), kaç kategori taranacağını girin → Başlat.
+    Uzun taramada ekran açık kalmalı. Durdur'a basarsanız o ana kadarki sonuç kaydedilir.
+    Taranan kategoriler 72 saat cihazda saklanır; yarıda kalan tarama yeniden başlatılınca hızlı ilerler.
+  Sonuçlar → karta dokunun: neden, rakamlar, ilgi eğrisi, ürün önerileri, tüm ürünler.
+  "JSON indir" ile raporu saklayın; masaüstü Python programı da aynı JSON'u açar (ve tersi).
+  Ek veri: Excel/CSV (TPro360 vb.) ve Google Trends CSV eklenebilir. Google Trends düğmesi
+  kelimelerinizi Trends'te açar; oradan indirdiğiniz CSV'yi "Google Trends CSV'sini ekle" ile seçin.
+  DataForSEO bilgileri yalnız o cihazın tarayıcısında saklanır, JSON'a yazılmaz.
+
+SORUN ÇÖZME
+  "Ara sunucuya ulaşılamadı": workers.dev adresini ve worker.js'deki IZINLI_SITELER satırını kontrol edin
+    (Ayarlar'daki kurulum adımında bu sayfanın tam adresi yazar).
+  "Trendyol erişimi engelledi": bir süre bekleyip bekleme süresini artırarak tekrar deneyin.
+    Program engeli aşmaya çalışmaz.
+  Rakamlar tahmindir: pazaryerleri gerçek satış verisini yayımlamaz.

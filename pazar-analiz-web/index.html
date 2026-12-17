@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Pazar Analizi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%8A%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f7f9;--kart:#fff;--yazi:#1d2330;--soluk:#647087;--cizgi:#e3e6ec;--vurgu:#2f6fed;
+  --iyi:#1f9d55;--iyi-z:#e3f6ea;--orta:#b7791f;--orta-z:#fdf3dc;--kotu:#d64545;--kotu-z:#fde8e8;--gri:#7b8494;--gri-z:#eef0f3;
+  --r:14px;--golge:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#12151b;--kart:#1b1f27;--yazi:#e8ebf1;--soluk:#97a1b3;--cizgi:#2b313c;--vurgu:#6b9cff;
+    --iyi:#4cc38a;--iyi-z:#173325;--orta:#e0b252;--orta-z:#3a2f17;--kotu:#f07a7a;--kotu-z:#3d1d1f;--gri:#9aa3b2;--gri-z:#262b34;--golge:none}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--yazi);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-x:hidden}
+a{color:var(--vurgu)}
+button,input,select,textarea{font:inherit;color:inherit}
+.kap{max-width:1100px;margin:0 auto;padding:16px 16px 40px}
+.gizli{display:none!important}
+/* üst çubuk ve sekmeler */
+.ust{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.ust h1{font-size:1.3rem;margin:0;flex:1 1 auto}
+.sekmeler{display:flex;background:var(--kart);border:1px solid var(--cizgi);border-radius:999px;padding:4px;gap:2px;position:sticky;top:0;z-index:5;margin-bottom:14px;box-shadow:var(--golge)}
+.sekmeler a{flex:1;text-align:center;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:999px;text-decoration:none;color:var(--soluk);font-weight:600;font-size:.95rem}
+.sekmeler a[aria-current=page]{background:var(--vurgu);color:#fff}
+/* ortak */
+.dug{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;
+  border:1px solid var(--cizgi);background:var(--kart);cursor:pointer;text-decoration:none;color:var(--yazi);white-space:nowrap}
+.dug.ana{background:var(--vurgu);border-color:var(--vurgu);color:#fff;font-weight:600}
+.dug.dur{background:var(--kotu);border-color:var(--kotu);color:#fff}
+.dug.genis{width:100%;min-height:52px;font-size:1.05rem}
+.dug:disabled{opacity:.5;cursor:default}
+.dug:focus-visible,.nis:focus-visible,.cip:focus-visible,.sekmeler a:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+.blok{background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--golge)}
+.blok h2{font-size:1.05rem;margin:0 0 10px}
+.not{color:var(--soluk);font-size:.85rem}
+.uyari{background:var(--orta-z);color:var(--yazi);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:.9rem}
+.hata{background:var(--kotu-z);color:var(--yazi);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:.9rem}
+label.alan{display:block;margin:10px 0}
+label.alan>span{display:block;font-size:.85rem;color:var(--soluk);margin-bottom:4px}
+input[type=text],input[type=url],input[type=password],input[type=number],input[type=search],textarea,select{
+  width:100%;min-height:44px;border-radius:12px;border:1px solid var(--cizgi);background:var(--bg);padding:8px 12px;font-size:16px}
+textarea{min-height:140px;resize:vertical;line-height:1.5}
+.ikili{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.kutu{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+label.kutu input{width:22px;height:22px;accent-color:var(--vurgu)}
+.secim{display:flex;background:var(--bg);border-radius:999px;padding:4px;gap:4px;margin-bottom:12px}
+.secim button{flex:1;min-height:42px;border:0;border-radius:999px;background:transparent;cursor:pointer;font-weight:600;color:var(--soluk)}
+.secim button[aria-pressed=true]{background:var(--kart);color:var(--yazi);box-shadow:var(--golge)}
+details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;list-style:none}
+details>summary::before{content:"▸";margin-right:8px;transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+details>summary::-webkit-details-marker{display:none}
+.cipler{display:flex;gap:6px;flex-wrap:wrap}
+.cip{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);cursor:pointer;font-size:.9rem}
+.cip[aria-pressed=true]{background:var(--yazi);color:var(--bg);border-color:var(--yazi)}
+.ilerleme{height:10px;background:var(--gri-z);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.ilerleme i{display:block;height:100%;background:var(--vurgu);width:0;transition:width .3s}
+pre.gunluk{white-space:pre-wrap;word-break:break-word;font-size:.8rem;max-height:260px;overflow:auto;background:var(--bg);border-radius:10px;padding:10px;margin:8px 0 0}
+.dosyadug{position:relative;overflow:hidden}
+.dosyadug input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.satirlar{display:flex;flex-direction:column;gap:8px}
+/* sonuçlar */
+.ozet{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 14px}
+.ozet .k{background:var(--kart);border-radius:var(--r);padding:12px;box-shadow:var(--golge);border:1px solid var(--cizgi)}
+.ozet .s{font-size:1.6rem;font-weight:700;line-height:1.1}
+.ozet .e{color:var(--soluk);font-size:.85rem}
+.arac{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.arac input[type=search]{flex:1 1 220px;border-radius:999px;background:var(--kart)}
+.arac select{flex:0 1 200px;border-radius:999px;background:var(--kart)}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.nis{background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--r);padding:14px;box-shadow:var(--golge);cursor:pointer;text-align:left;width:100%;display:block}
+.nis:hover{border-color:var(--vurgu)}
+.bas{display:flex;align-items:flex-start;gap:10px}
+.nis h3{font-size:1.05rem;margin:0;flex:1;overflow-wrap:anywhere}
+.yol{color:var(--soluk);font-size:.8rem;margin:2px 0 8px;overflow-wrap:anywhere}
+.rozet{font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.r-iyi{background:var(--iyi-z);color:var(--iyi)}.r-orta{background:var(--orta-z);color:var(--orta)}
+.r-kotu{background:var(--kotu-z);color:var(--kotu)}.r-gri{background:var(--gri-z);color:var(--gri)}
+.puan{display:flex;align-items:center;gap:10px;margin:10px 0}
+.puan b{font-size:1.5rem;min-width:4ch}
+.cubuk{flex:1;height:8px;background:var(--gri-z);border-radius:99px;overflow:hidden}
+.cubuk i{display:block;height:100%;border-radius:99px}
+.uc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.uc div{background:var(--bg);border-radius:10px;padding:6px 8px;min-width:0}
+.uc span{display:block;color:var(--soluk);font-size:.72rem}
+.uc strong{font-size:.95rem;overflow-wrap:anywhere}
+.dbas h1{font-size:1.4rem;margin:0 0 4px;overflow-wrap:anywhere;flex:1}
+.neden{margin:0;padding-left:1.1em}.neden li{margin:4px 0}
+.izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.izgara div{background:var(--bg);border-radius:10px;padding:10px;min-width:0}
+.izgara span{display:block;color:var(--soluk);font-size:.78rem}
+.izgara strong{font-size:1.05rem;overflow-wrap:anywhere}
+.izgara small{display:block;color:var(--soluk);font-size:.75rem}
+.bilesen{display:grid;grid-template-columns:110px 1fr 4ch;gap:8px;align-items:center;margin:6px 0;font-size:.9rem}
+.bilesen .cubuk{height:10px}
+svg.egri{width:100%;height:120px;display:block}
+.urunler{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.urun{border:1px solid var(--cizgi);border-radius:12px;padding:10px;min-width:0}
+.urun a{font-weight:600;text-decoration:none;overflow-wrap:anywhere;display:block}
+.urun .m{color:var(--soluk);font-size:.8rem;margin:2px 0 6px}
+.urun .d{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.85rem}
+.etiket{font-size:.7rem;padding:1px 7px;border-radius:99px;background:var(--orta-z);color:var(--orta);margin-left:4px}
+.onr{border-left:4px solid var(--iyi)}
+.tablo-sar{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--cizgi);white-space:nowrap}
+td.sayi,th.sayi{text-align:right}
+footer{color:var(--soluk);font-size:.8rem;margin:20px 0 8px}
+@media (max-width:640px){
+  .kap{padding:10px 12px 40px}
+  .ozet{grid-template-columns:repeat(2,1fr)}
+  .liste{grid-template-columns:1fr}
+  .bilesen{grid-template-columns:90px 1fr 4ch}
+  .arac select{flex:1 1 100%}
+  .ikili{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="kap">
+  <div class="ust"><h1>📊 Pazar Analizi</h1></div>
+  <nav class="sekmeler" aria-label="Bölümler">
+    <a href="#analiz" id="s-analiz">Analiz</a>
+    <a href="#sonuc" id="s-sonuc">Sonuçlar</a>
+    <a href="#ayar" id="s-ayar">Ayarlar</a>
+  </nav>
+
+  <!-- ================= ANALİZ ================= -->
+  <section id="v-analiz">
+    <div id="sunucuUyari" class="uyari gizli">Trendyol'u okumak için önce <a href="#ayar">Ayarlar</a>'a ara sunucu adresini girin. Şimdilik yalnız dosya verisiyle analiz yapılabilir.</div>
+    <div class="blok">
+      <div class="secim" role="group" aria-label="Analiz türü">
+        <button type="button" id="m-kendi" aria-pressed="true">Kendi nişlerim</button>
+        <button type="button" id="m-kesif" aria-pressed="false">Tüm kategoriler</button>
+      </div>
+      <div id="p-kendi">
+        <label class="alan"><span>Her satıra bir niş / anahtar kelime</span>
+          <textarea id="kelimeler" spellcheck="false" placeholder="termos&#10;kamp sandalyesi&#10;kedi tırmalama tahtası"></textarea></label>
+        <details>
+          <summary>Ek veri (isteğe bağlı)</summary>
+          <div class="satirlar">
+            <span class="dug dosyadug">📥 Excel / CSV ekle (TPro360 vb.)<input type="file" id="dosyaEk" accept=".xlsx,.xlsm,.csv,.txt"></span>
+            <div id="trendsLinkler" class="satirlar"></div>
+            <span class="dug dosyadug">📈 İndirdiğim Google Trends CSV'sini ekle<input type="file" id="trendsEk" accept=".csv,text/csv" multiple></span>
+            <div class="not" id="ekDurum">Eklenen dosya yok.</div>
+            <button class="dug" type="button" id="ekTemizle">🗑 Eklenenleri temizle</button>
+          </div>
+        </details>
+      </div>
+      <div id="p-kesif" class="gizli">
+        <p class="not" style="margin-top:0">Trendyol'un bütün alt kategorileri tek tek taranır, her biri "en çok satan" sırasıyla puanlanır.</p>
+        <div id="kokler" class="cipler" aria-label="Ana kategoriler"></div>
+        <p class="not" id="kokNot">Kategoriler yükleniyor…</p>
+        <div class="ikili">
+          <label class="alan"><span>Filtre (isteğe bağlı, ör. mutfak, kamp)</span><input type="text" id="kesifFiltre"></label>
+          <label class="alan"><span>En çok kaç kategori</span><input type="number" id="kesifSayi" min="1" max="5000" inputmode="numeric"></label>
+        </div>
+        <p class="not" id="kesifBilgi"></p>
+      </div>
+      <button class="dug ana genis" type="button" id="baslat">▶ Başlat</button>
+      <button class="dug dur genis gizli" type="button" id="durdur">⏸ Durdur (o ana kadarki sonuç kaydedilir)</button>
+      <div id="ilerlemeKutu" class="gizli">
+        <div class="ilerleme"><i id="ilerleme"></i></div>
+        <div class="not" id="ilerlemeMetin"></div>
+      </div>
+      <details id="gunlukKutu" class="gizli"><summary>Ayrıntılı günlük</summary><pre class="gunluk" id="gunluk"></pre></details>
+    </div>
+  </section>
+
+  <!-- ================= SONUÇLAR ================= -->
+  <section id="v-sonuc" class="gizli">
+    <div id="sonucBos" class="blok" style="text-align:center">
+      <h2>Henüz sonuç yok</h2>
+      <p class="not">Analiz sekmesinden başlatın ya da daha önce kaydettiğiniz bir JSON dosyasını açın.</p>
+      <span class="dug ana dosyadug">📂 JSON aç<input type="file" accept=".json,application/json" class="jsonAc"></span>
+    </div>
+    <div id="sonucListe" class="gizli">
+      <div class="arac">
+        <span class="not" id="sonucBaslik" style="flex:1 1 100%"></span>
+      </div>
+      <div class="ozet" id="ozet"></div>
+      <div class="arac">
+        <input type="search" id="ara" placeholder="Niş ara…" aria-label="Niş ara">
+        <select id="sirala" aria-label="Sıralama">
+          <option value="skor">Puana göre</option>
+          <option value="satis">Tahmini satışa göre</option>
+          <option value="ilan">En az ilana göre</option>
+          <option value="trend">Eğilime göre</option>
+          <option value="ad">Ada göre (A-Z)</option>
+        </select>
+      </div>
+      <div class="cipler" id="cipler" style="margin-bottom:12px"></div>
+      <div class="liste" id="liste"></div>
+      <p class="not" id="sayac"></p>
+      <div id="katOzet"></div>
+      <div class="arac" style="margin-top:14px">
+        <button class="dug" type="button" id="jsonIndir">💾 JSON indir</button>
+        <span class="dug dosyadug">📂 JSON aç<input type="file" accept=".json,application/json" class="jsonAc"></span>
+      </div>
+      <footer id="alt"></footer>
+    </div>
+    <div id="sonucAyrinti" class="gizli">
+      <button class="dug" type="button" id="geri" style="margin-bottom:12px">← Tüm nişler</button>
+      <div id="ayrinti"></div>
+    </div>
+  </section>
+
+  <!-- ================= AYARLAR ================= -->
+  <section id="v-ayar" class="gizli">
+    <div class="blok">
+      <h2>Ara sunucu (Trendyol için gerekli)</h2>
+      <label class="alan"><span>Cloudflare Worker adresi</span>
+        <input type="url" id="a-sunucu" placeholder="https://pazar-analiz.ADINIZ.workers.dev" inputmode="url" autocomplete="off"></label>
+      <button class="dug" type="button" id="sunucuDene">🔌 Bağlantıyı dene</button>
+      <div id="sunucuSonuc" class="not" style="margin-top:8px"></div>
+      <details style="margin-top:8px"><summary>Ara sunucu nasıl kurulur? (bir kez, 5 dakika)</summary>
+        <ol class="not" style="padding-left:1.2em">
+          <li><a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">dash.cloudflare.com</a>'da ücretsiz hesap açın.</li>
+          <li>Workers &amp; Pages → Create → "Start with Hello World" → bir ad verin (ör. pazar-analiz) → Deploy.</li>
+          <li>"Edit code" ile açılan koda, bu sitedeki <b>worker.js</b> dosyasının içeriğini yapıştırın.</li>
+          <li>Kodun başındaki <b>IZINLI_SITELER</b> satırına bu sayfanın adresini yazın: <code id="buSite"></code></li>
+          <li>Deploy'a basın, size verilen <b>…workers.dev</b> adresini yukarıya yapıştırıp "Bağlantıyı dene"ye basın.</li>
+        </ol>
+      </details>
+    </div>
+    <div class="blok">
+      <h2>Trendyol</h2>
+      <label class="kutu"><input type="checkbox" id="a-trendyol_acik"> Trendyol arama sonuçlarını oku</label>
+      <div class="ikili">
+        <label class="alan"><span>Kelime başına sayfa (her sayfa ≈36 ürün)</span><input type="number" id="a-trendyol_sayfa" min="1" max="5" inputmode="numeric"></label>
+        <label class="alan"><span>İstekler arası bekleme (sn, en az 2)</span><input type="number" id="a-trendyol_bekleme" min="2" max="30" step="0.5" inputmode="decimal"></label>
+      </div>
+      <p class="not">Trendyol bu okumayı resmi API olarak sunmaz. Engel gelirse okuma durur, atlatılmaya çalışılmaz. Sorumluluk kullanıcıdadır.</p>
+    </div>
+    <div class="blok">
+      <h2>Google arama hacmi (DataForSEO, ücretli)</h2>
+      <label class="kutu"><input type="checkbox" id="a-dataforseo_acik"> Aylık arama hacmini al (≈0,09 $ / istek)</label>
+      <label class="kutu"><input type="checkbox" id="a-dataforseo_trends"> Google Trends eğrisini de al (≈0,011 $ / 5 kelime)</label>
+      <div class="ikili">
+        <label class="alan"><span>API kullanıcı adı (login)</span><input type="text" id="a-dataforseo_login" autocomplete="off" autocapitalize="off"></label>
+        <label class="alan"><span>API şifresi</span><input type="password" id="a-dataforseo_sifre" autocomplete="off"></label>
+        <label class="alan"><span>Konum kodu (Türkiye 2792)</span><input type="number" id="a-konum_kodu" inputmode="numeric"></label>
+        <label class="alan"><span>Dil kodu</span><input type="text" id="a-dil_kodu" autocapitalize="off"></label>
+      </div>
+      <p class="not">Kullanıcı adı ve şifre yalnız bu cihazın tarayıcısında saklanır, dışa aktarılan JSON'a yazılmaz.</p>
+    </div>
+    <div class="blok">
+      <h2>Puanlama</h2>
+      <div class="ikili">
+        <label class="alan"><span>Hedef fiyat alt (₺)</span><input type="number" id="a-fiyat_alt" inputmode="decimal"></label>
+        <label class="alan"><span>Hedef fiyat üst (₺)</span><input type="number" id="a-fiyat_ust" inputmode="decimal"></label>
+      </div>
+    </div>
+    <div class="blok">
+      <h2>Veriler</h2>
+      <div class="satirlar">
+        <button class="dug" type="button" id="onbellekSil">🧹 Kayıtlı Trendyol yanıtlarını temizle</button>
+        <button class="dug" type="button" id="hepsiniSil">🗑 Bu cihazdaki tüm verileri sil</button>
+      </div>
+      <p class="not" id="veriNot"></p>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ================= ÇEKİRDEK: Python sürümündeki kaynaklar.py + analiz.py hesaplarının birebir karşılığı ================= */
+const PA = (() => {
+  const SURUM = "web-1.2.0", SEMA = "pazar-analiz/1";
+  const AGIRLIKLAR = {talep: 0.30, rekabet: 0.30, oran: 0.15, trend: 0.15, fiyat: 0.10};
+  const KARAR_ESIKLERI = [65.0, 45.0];
+  const TRENDYOL_GUN = 3;
+  const SIRALAMALAR = {varsayilan: "", cok_satan: "BEST_SELLER", cok_favori: "MOST_FAVOURITE",
+    cok_degerlendirilen: "MOST_RATED", en_yeni: "MOST_RECENT"};
+  const KESIF_DISI = new Set(["Ek Hizmetler"]);
+
+  /* ---------- yardımcılar ---------- */
+  function asciiAnahtar(metin) {
+    if (metin == null) return "";
+    let s = String(metin).replace(/İ/g, "i").replace(/I/g, "ı").toLowerCase();
+    s = s.replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c");
+    s = s.normalize("NFKD").replace(/[^\x00-\x7f]/g, "");
+    return s.replace(/[^a-z0-9]+/g, "");
+  }
+  function sayiCoz(d) {
+    if (d == null || typeof d === "boolean") return null;
+    if (typeof d === "number") return isFinite(d) ? d : null;
+    if (typeof d === "object") {
+      for (const k of ["value", "count", "text", "displayValue", "amount"]) if (k in d) return sayiCoz(d[k]);
+      return null;
+    }
+    const s = String(d).trim().toLowerCase();
+    if (!s) return null;
+    let carpan = 1;
+    if (/(milyon|\bmn\b|\d\s*m\b)/.test(s)) carpan = 1e6;
+    else if (/(bin|\d\s*b\b|\d\s*k\b|\db\+|\dk\+)/.test(s)) carpan = 1e3;
+    const m = s.match(/\d[\d.,]*/);
+    if (!m) return null;
+    let n = m[0].replace(/[.,]+$/, "");
+    if (carpan > 1) {
+      n = n.replace(/,/g, ".");
+      if ((n.match(/\./g) || []).length > 1) n = n.replace(/\./g, "");
+    } else if (n.includes(",") && n.includes(".")) n = n.replace(/\./g, "").replace(",", ".");
+    else if (n.includes(",")) { const p = n.split(","); n = p[p.length - 1].length === 3 ? n.replace(/,/g, "") : n.replace(/,/g, "."); }
+    else if (n.includes(".") && n.split(".").pop().length === 3) n = n.replace(/\./g, "");
+    const v = Number(n);
+    return isNaN(v) || n === "" ? null : v * carpan;
+  }
+  const yol = (d, ...a) => { for (const k of a) { if (d && typeof d === "object" && !Array.isArray(d) && k in d) d = d[k]; else return null; } return d; };
+  const olcekle = (x, alt, ust) => x == null ? null : (ust === alt ? 50 : Math.max(0, Math.min(100, (x - alt) / (ust - alt) * 100)));
+  const log10g = x => x == null ? null : Math.log10(Math.max(0, Number(x)) + 1);
+  /* Python round() gibi: tam yarımda çifte yuvarlar */
+  const yuvarla = (x, b = 0) => {
+    const k = 10 ** b, v = x * k, f = Math.floor(v), d = v - f;
+    const t = Math.abs(x).toFixed(Math.min(100, b + 30)), kuyruk = t.slice(t.indexOf(".") + 1 + b);
+    const tamYarim = /^50*$/.test(kuyruk);   // ikili değer tam olarak ...5 ise
+    const r = tamYarim && Math.abs(d - 0.5) < 1e-6 ? (f % 2 === 0 ? f : f + 1) : Math.round(v);
+    return r / k;
+  };
+  const binlik = n => String(Math.trunc(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const medyan = d => { const s = [...d].sort((a, b) => a - b), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+  const topla = d => d.reduce((a, b) => a + b, 0);
+  function ceyrekler(degerler) {
+    const d = degerler.filter(v => v != null).sort((a, b) => a - b);
+    if (!d.length) return null;
+    if (d.length === 1) return {min: d[0], p25: d[0], medyan: d[0], p75: d[0], max: d[0]};
+    const q = p => { const h = (d.length - 1) * p, i = Math.floor(h); return i + 1 < d.length ? d[i] + (h - i) * (d[i + 1] - d[i]) : d[i]; };
+    return {min: d[0], p25: q(.25), medyan: q(.5), p75: q(.75), max: d[d.length - 1]};
+  }
+  const isaretli0 = x => (x >= 0 ? "+" : "-") + Math.abs(x).toFixed(0);
+
+  /* ---------- Trendyol yanıtı ayrıştırma ---------- */
+  const SOSYAL = {ordercount: "siparis_3g", order: "siparis_3g", orders: "siparis_3g", basketcount: "sepet", basket: "sepet",
+    addtobasket: "sepet", addtobasketcount: "sepet", favoritecount: "favori", favorite: "favori", favourite: "favori",
+    favouritecount: "favori", pageviewcount: "goruntulenme", pageview: "goruntulenme", viewcount: "goruntulenme",
+    socialpageviewcount: "goruntulenme"};
+  function urunListesiBul(veri) {
+    let enIyi = [];
+    (function gez(d, der) {
+      if (der > 8) return;
+      if (Array.isArray(d)) {
+        const ad = d.filter(x => x && typeof x === "object" && !Array.isArray(x) && ("id" in x || "contentId" in x) && ("name" in x || "productName" in x));
+        if (ad.length >= Math.max(2, Math.floor(d.length / 2)) && ad.length > enIyi.length) enIyi = ad;
+        d.forEach(x => gez(x, der + 1));
+      } else if (d && typeof d === "object") Object.values(d).forEach(v => gez(v, der + 1));
+    })(veri, 0);
+    return enIyi;
+  }
+  function toplamBul(veri) {
+    return (function gez(d, der) {
+      if (der > 6 || !d || typeof d !== "object" || Array.isArray(d)) return null;
+      for (const a of ["totalCount", "totalProductCount", "roughTotalCount", "productCount", "total"]) {
+        if (a in d && ["number", "string"].includes(typeof d[a])) { const n = sayiCoz(d[a]); if (n != null && n > 0) return n; }
+      }
+      for (const [k, v] of Object.entries(d)) {
+        if (["ratingScore", "products", "rating", "reviews"].includes(k)) continue;
+        if (v && typeof v === "object" && !Array.isArray(v)) { const r = gez(v, der + 1); if (r != null) return r; }
+      }
+      return null;
+    })(veri, 0);
+  }
+  function tavanMi(v) {
+    if (!v || typeof v !== "object" || Array.isArray(v)) return false;
+    for (const k of ["roughTotal", "roughTotalCount"]) if (typeof v[k] === "string" && v[k].trim().endsWith("+")) return true;
+    return Object.values(v).some(x => x && typeof x === "object" && !Array.isArray(x) && tavanMi(x));
+  }
+  function cozulenKategori(veri) {
+    const k = yol(veri, "canonicalFilters", "categories");
+    return Array.isArray(k) && k[0] && typeof k[0] === "object" ? (k[0].name ?? null) : null;
+  }
+  function sosyalCoz(k) {
+    const c = {};
+    if (Array.isArray(k)) {
+      for (const o of k) {
+        if (!o || typeof o !== "object") continue;
+        const h = SOSYAL[asciiAnahtar(o.key || o.type || o.name || o.socialProofType)];
+        const n = sayiCoz("value" in o ? o.value : ("count" in o ? o.count : o.text));
+        if (h && n != null) c[h] = n;
+      }
+    } else if (k && typeof k === "object") {
+      for (const [a, v] of Object.entries(k)) { const h = SOSYAL[asciiAnahtar(a)], n = sayiCoz(v); if (h && n != null) c[h] = n; }
+    }
+    return c;
+  }
+  function urunCoz(p) {
+    let marka = p.brand;
+    if (marka && typeof marka === "object") marka = marka.name;
+    marka = marka || p.brandName || null;
+    let fiyat = null;
+    for (const y of [["price", "sellingPrice"], ["price", "discountedPrice"], ["prices", "discountedPrice"], ["prices", "sellingPrice"],
+      ["price", "current"], ["price", "value"], ["singlePrice", "discountedPrice"], ["price"]]) {
+      const n = sayiCoz(yol(p, ...y));
+      if (n != null && n > 0) { fiyat = n; break; }
+    }
+    let yorum = sayiCoz(yol(p, "ratingScore", "totalCount"));
+    if (yorum == null) yorum = sayiCoz(p.reviewCount || p.ratingCount);
+    const sosyal = {};
+    for (const a of ["socialProof", "socialProofs", "socialProofData"]) if (a in p) Object.assign(sosyal, sosyalCoz(p[a]));
+    if ("orderCount" in p) { const n = sayiCoz(p.orderCount); if (n != null && !("siparis_3g" in sosyal)) sosyal.siparis_3g = n; }
+    let url = p.url || "";
+    if (url.startsWith("/")) url = "https://www.trendyol.com" + url;
+    return {
+      id: String(p.id ?? p.contentId), ad: p.name || p.productName || null, marka,
+      satici: p.merchantName || yol(p, "merchant", "name") || yol(p, "merchantListing", "merchantName") || null,
+      satici_id: p.merchantId || yol(p, "merchant", "id") || null,
+      kategori: p.categoryName || yol(p, "category", "name") || null,
+      fiyat, puan: sayiCoz(yol(p, "ratingScore", "averageRating")), yorum,
+      siparis_3g: sosyal.siparis_3g ?? null, sepet: sosyal.sepet ?? null, favori: sosyal.favori ?? null,
+      goruntulenme: sosyal.goruntulenme ?? null, url,
+      reklam: ["ADS", "AD", "SPONSORED"].includes(String(p.cardType || "").toUpperCase()) || !!p.isAds,
+    };
+  }
+  /* Bir arama yanıtını (tek sayfa) çözer */
+  function aramaSayfasiCoz(veri) {
+    const liste = urunListesiBul(veri);
+    return {urunler: liste.map(urunCoz), toplam: toplamBul(veri), tavan: tavanMi(veri), cozulen: cozulenKategori(veri)};
+  }
+  /* Kategori ağacı → yapraklar */
+  function kategoriYapraklari(veri) {
+    const yap = [], sayac = {};
+    const gez = (d, y) => {
+      const yy = [...y, d.name ?? "?"], alt = d.subCategories || [];
+      if (!alt.length) {
+        yap.push({id: d.id, ad: yy[yy.length - 1], yol: yy.join(" > "), kok: yy[0], ust: yy.length > 1 ? yy[yy.length - 2] : ""});
+        const a = asciiAnahtar(yy[yy.length - 1]); sayac[a] = (sayac[a] || 0) + 1;
+      }
+      alt.forEach(c => gez(c, yy));
+    };
+    (veri.categories || []).forEach(k => gez(k, []));
+    if (!yap.length) throw new Error("Kategori ağacı boş geldi.");
+    yap.forEach(y => { y.sorgu = sayac[asciiAnahtar(y.ad)] === 1 ? y.ad : `${y.ust} ${y.ad}`.trim(); });
+    return yap;
+  }
+  function yapraklariSec(yapraklar, kokler, filtre, enCok) {
+    const ks = new Set(kokler || []);
+    const parca = String(filtre || "").split(",").map(p => asciiAnahtar(p)).filter(Boolean);
+    const gruplar = new Map();
+    for (const y of yapraklar) {
+      if (ks.size && !ks.has(y.kok)) continue;
+      if (!ks.size && KESIF_DISI.has(y.kok)) continue;
+      if (parca.length && !parca.some(p => asciiAnahtar(y.yol).includes(p))) continue;
+      if (!gruplar.has(y.kok)) gruplar.set(y.kok, []);
+      gruplar.get(y.kok).push(y);
+    }
+    const listeler = [...gruplar.values()], sec = [];
+    for (let i = 0; sec.length < enCok && listeler.some(l => i < l.length); i++)
+      for (const l of listeler) if (i < l.length && sec.length < enCok) sec.push(l[i]);
+    return {secilen: sec, uyan: topla(listeler.map(l => l.length))};
+  }
+
+  /* ---------- DataForSEO yanıtları ---------- */
+  function dfsHacimCoz(veri) {
+    if (veri.status_code !== 20000) throw new Error(`DataForSEO hata: ${veri.status_code} ${veri.status_message}`);
+    const c = {};
+    for (const g of veri.tasks || []) {
+      if (g.status_code !== 20000) throw new Error(`DataForSEO görev hatası: ${g.status_code} ${g.status_message}`);
+      for (const r of g.result || []) {
+        const ay = (r.monthly_searches || []).filter(a => a.year && a.month)
+          .map(a => ({yil: +a.year, ay: +a.month, arama: a.search_volume})).sort((a, b) => a.yil - b.yil || a.ay - b.ay);
+        c[asciiAnahtar(r.keyword)] = {kelime: r.keyword, aylik_arama: r.search_volume, rekabet: r.competition,
+          rekabet_endeksi: r.competition_index, tbm_usd: r.cpc, teklif_alt_usd: r.low_top_of_page_bid,
+          teklif_ust_usd: r.high_top_of_page_bid, konum_kodu: r.location_code, aylik_seri: ay};
+      }
+    }
+    return {sonuc: c, maliyet: Number(veri.cost || 0)};
+  }
+  function dfsTrendsCoz(veri) {
+    if (veri.status_code !== 20000) throw new Error(`DataForSEO hata: ${veri.status_code} ${veri.status_message}`);
+    const s = {};
+    for (const g of veri.tasks || []) {
+      if (g.status_code !== 20000) throw new Error(`DataForSEO görev hatası: ${g.status_code} ${g.status_message}`);
+      for (const r of g.result || []) for (const o of r.items || []) {
+        if (o.type !== "google_trends_graph") continue;
+        const t = o.keywords || r.keywords || [];
+        for (const n of o.data || []) {
+          if (n.missing_data) continue;
+          const d = Array.isArray(n.values) ? n.values : [n.values];
+          if (d.length !== t.length) continue;
+          t.forEach((k, i) => { if (d[i] != null) (s[k] = s[k] || []).push([String(n.date_from), Number(d[i])]); });
+        }
+      }
+    }
+    return {seriler: s, maliyet: Number(veri.cost || 0)};
+  }
+
+  /* ---------- dosya okuma: CSV, XLSX (kütüphanesiz), Google Trends CSV ---------- */
+  function metinCoz(buf) {
+    const u8 = new Uint8Array(buf);
+    try { return new TextDecoder("utf-8", {fatal: true}).decode(u8).replace(/^\uFEFF/, ""); }
+    catch (e) { return new TextDecoder("windows-1254").decode(u8); }
+  }
+  function csvSatirlari(metin) {
+    const ilk = metin.split(/\r?\n/).slice(0, 20).join("\n");
+    const say = c => (ilk.match(new RegExp(c === "\t" ? "\\t" : "\\" + c, "g")) || []).length;
+    const ayr = [",", ";", "\t"].reduce((a, b) => say(b) > say(a) ? b : a, ",");
+    const satirlar = []; let satir = [], hucre = "", tirnak = false;
+    for (let i = 0; i < metin.length; i++) {
+      const c = metin[i];
+      if (tirnak) {
+        if (c === '"') { if (metin[i + 1] === '"') { hucre += '"'; i++; } else tirnak = false; }
+        else hucre += c;
+      } else if (c === '"') tirnak = true;
+      else if (c === ayr) { satir.push(hucre); hucre = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && metin[i + 1] === "\n") i++;
+        satir.push(hucre); satirlar.push(satir); satir = []; hucre = "";
+      } else hucre += c;
+    }
+    if (hucre !== "" || satir.length) { satir.push(hucre); satirlar.push(satir); }
+    return satirlar;
+  }
+  const xmlCoz = s => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&amp;/g, "&");
+  async function xlsxSatirlari(buf) {
+    const u8 = new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    let e = u8.length - 22;
+    while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error("Excel dosyası okunamadı (zip yapısı yok).");
+    const adet = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+    const dosyalar = {}, td = new TextDecoder();
+    for (let i = 0; i < adet; i++) {
+      const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+      dosyalar[td.decode(u8.subarray(p + 46, p + 46 + nl))] = {yontem: dv.getUint16(p + 10, true), boy: dv.getUint32(p + 20, true), lo: dv.getUint32(p + 42, true)};
+      p += 46 + nl + el + cl;
+    }
+    async function oku(ad) {
+      const f = dosyalar[ad]; if (!f) return null;
+      const bas = f.lo + 30 + dv.getUint16(f.lo + 26, true) + dv.getUint16(f.lo + 28, true);
+      const veri = u8.slice(bas, bas + f.boy);
+      if (f.yontem === 0) return td.decode(veri);
+      const akis = new Blob([veri]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return await new Response(akis).text();
+    }
+    let sayfaYolu = "xl/worksheets/sheet1.xml";
+    const kitap = await oku("xl/workbook.xml"), iliski = await oku("xl/_rels/workbook.xml.rels");
+    const rid = kitap && (kitap.match(/<sheet\b[^>]*\br:id="([^"]+)"/) || [])[1];
+    if (rid && iliski) {
+      const h = (iliski.match(new RegExp(`<Relationship\\b[^>]*Id="${rid}"[^>]*>`)) || [""])[0].match(/Target="([^"]+)"/);
+      if (h) sayfaYolu = h[1].startsWith("/") ? h[1].slice(1) : "xl/" + h[1].replace(/^\.\//, "");
+    }
+    const ortak = [], ss = await oku("xl/sharedStrings.xml");
+    if (ss) for (const m of ss.matchAll(/<si>([\s\S]*?)<\/si>/g))
+      ortak.push(xmlCoz([...m[1].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x => x[1]).join("")));
+    const sayfa = await oku(sayfaYolu);
+    if (!sayfa) throw new Error("Excel'de ilk sayfa bulunamadı.");
+    const satirlar = [];
+    for (const m of sayfa.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const r = (m[1].match(/\br="([A-Z]+)(\d+)"/) || []);
+      if (!r[1]) continue;
+      const sut = [...r[1]].reduce((a, c) => a * 26 + c.charCodeAt(0) - 64, 0) - 1, sat = +r[2] - 1;
+      const t = (m[1].match(/\bt="([^"]+)"/) || [])[1], ic = m[2] || "";
+      let v = (ic.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+      if (t === "s") v = ortak[+v];
+      else if (t === "inlineStr") v = xmlCoz([...ic.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x => x[1]).join(""));
+      else if (v != null) v = t === "str" ? xmlCoz(v) : (t === "b" ? v === "1" : (isNaN(+v) ? xmlCoz(v) : +v));
+      (satirlar[sat] = satirlar[sat] || [])[sut] = v ?? null;
+    }
+    return Array.from(satirlar, r => r ? Array.from(r, c => c ?? null) : []);
+  }
+  async function dosyaSatirlari(ad, buf) {
+    return /\.(xlsx|xlsm)$/i.test(ad) ? xlsxSatirlari(buf) : csvSatirlari(metinCoz(buf));
+  }
+  const SUTUN = [
+    ["anahtar_kelime", ["anahtarkelime", "kelime", "aramaterimi", "keyword", "nis", "nisadi", "sorgu", "query"]],
+    ["ad", ["urunadi", "urun", "productname", "baslik", "title", "name", "ad"]],
+    ["aylik_satis", ["aylikssatis", "ayliksatis", "tahminiaylik", "aylikadet", "tahminisatis", "monthlysales", "aylikssiparis", "ayliksiparis", "satisadedi", "sales", "satis"]],
+    ["siparis_3g", ["son3gun", "3gunluksiparis", "siparis3gun", "3gunsiparis", "son3gunsiparis"]],
+    ["fiyat", ["fiyat", "satisfiyati", "price", "fiyattl"]],
+    ["yorum", ["yorum", "yorumsayisi", "degerlendirme", "reviews", "reviewcount", "ratingcount"]],
+    ["puan", ["puan", "rating", "ortalamapuan"]], ["favori", ["favori", "favorisayisi", "favorites"]],
+    ["sepet", ["sepet", "sepetsayisi", "basket"]], ["marka", ["marka", "brand"]],
+    ["satici", ["satici", "magaza", "seller", "store"]], ["aylik_ciro", ["aylikciro", "tahminiciro", "ciro", "revenue"]],
+    ["aylik_arama", ["aylikarama", "aramahacmi", "searchvolume", "hacim"]], ["url", ["url", "link", "baglanti"]],
+  ];
+  function sutunEsle(basliklar) {
+    const esleme = {}, kul = new Set(), normal = basliklar.map(asciiAnahtar);
+    for (const gecis of [1, 2]) for (const [alan, adlar] of SUTUN) {
+      if (alan in esleme) continue;
+      for (let i = 0; i < normal.length; i++) {
+        const n = normal[i];
+        if (kul.has(i) || !n) continue;
+        if (gecis === 1 ? adlar.includes(n) : adlar.some(a => a.length >= 6 && n.startsWith(a))) { esleme[alan] = i; kul.add(i); break; }
+      }
+    }
+    return {esleme, eslenmeyen: basliklar.filter((b, i) => !kul.has(i) && b)};
+  }
+  const SAYISAL = new Set(["aylik_satis", "siparis_3g", "fiyat", "yorum", "puan", "favori", "sepet", "aylik_ciro", "aylik_arama"]);
+  const bosMu = c => c == null || c === "";
+  function tabloOku(satirlar, dosyaAdi) {
+    const bas = satirlar.findIndex(r => r.filter(c => !bosMu(c)).length >= 2);
+    if (bas < 0) throw new Error("Dosyada başlık satırı bulunamadı.");
+    const basliklar = satirlar[bas].map(c => c == null ? "" : String(c).trim());
+    const {esleme, eslenmeyen} = sutunEsle(basliklar);
+    if (!Object.keys(esleme).length) throw new Error("Hiçbir sütun tanınmadı. Başlıklar: " + basliklar.join(", "));
+    const kayit = [];
+    for (const r of satirlar.slice(bas + 1)) {
+      if (!r.some(c => !bosMu(c))) continue;
+      const k = {};
+      for (const [alan, i] of Object.entries(esleme)) {
+        const d = i < r.length ? r[i] : null;
+        k[alan] = SAYISAL.has(alan) ? sayiCoz(d) : (d == null ? null : String(d).trim());
+      }
+      kayit.push(k);
+    }
+    const es = {}; for (const [a, i] of Object.entries(esleme)) es[a] = basliklar[i];
+    return {satirlar: kayit, esleme: es, eslenmeyen, dosya: dosyaAdi};
+  }
+  function trendsOku(satirlar) {
+    const bas = satirlar.findIndex(r => r && r.length && ["week", "hafta", "month", "ay", "day", "gün", "gun", "zaman", "time"].includes(String(r[0]).trim().toLowerCase()));
+    if (bas < 0) throw new Error("Google Trends CSV başlığı (Hafta/Week/Ay) bulunamadı.");
+    const b = satirlar[bas], s = {};
+    for (let j = 1; j < b.length; j++) {
+      const terim = String(b[j]).replace(/:\s*\(.*\)$/, "").trim(), seri = [];
+      for (const r of satirlar.slice(bas + 1)) {
+        if (r.length > j && r[0]) {
+          const d = String(r[j]).trim(), n = d === "<1" ? 0.5 : sayiCoz(d);
+          if (n != null) seri.push([String(r[0]), n]);
+        }
+      }
+      if (seri.length) s[terim] = seri;
+    }
+    if (!Object.keys(s).length) throw new Error("Google Trends CSV'de veri yok.");
+    return s;
+  }
+  function trendsLinkleri(kelimeler) {
+    const t = [], g = new Set();
+    for (let k of kelimeler) { k = String(k).replace(/,/g, " ").trim(); if (k && !g.has(asciiAnahtar(k))) { g.add(asciiAnahtar(k)); t.push(k); } }
+    const l = [];
+    for (let i = 0; i < t.length; i += 5) {
+      const grup = t.slice(i, i + 5);
+      l.push({grup, url: "https://trends.google.com/trends/explore?date=today%2012-m&geo=TR&q=" + grup.map(encodeURIComponent).join(",")});
+    }
+    return l;
+  }
+
+  /* ---------- analiz (analiz.py NisAnalizci) ---------- */
+  class NisAnalizci {
+    constructor(fiyatAlt = 150, fiyatUst = 2000) { this.fa = Number(fiyatAlt); this.fu = Number(fiyatUst); }
+    talep(g) {
+      if (!g) return {aylik_arama: null, trend_yuzde: null, mevsimsellik: null, zirve_ay: null, aylik_seri: [], kaynak: null};
+      const seri = (g.aylik_seri || []).filter(a => a.arama != null);
+      let trend = null, mevsim = null, zirve = null;
+      if (seri.length >= 6) {
+        const son3 = topla(seri.slice(-3).map(a => a.arama)) / 3, ilk3 = topla(seri.slice(0, 3).map(a => a.arama)) / 3;
+        trend = ilk3 > 0 ? yuvarla((son3 - ilk3) / ilk3 * 100, 1) : null;
+        const enAz = Math.min(...seri.map(a => a.arama)), enCok = seri.reduce((a, b) => b.arama > a.arama ? b : a);
+        mevsim = enAz > 0 ? yuvarla(enCok.arama / enAz, 2) : null;
+        zirve = `${enCok.yil}-${String(enCok.ay).padStart(2, "0")}`;
+      }
+      return {aylik_arama: g.aylik_arama ?? null, trend_yuzde: trend, mevsimsellik: mevsim, zirve_ay: zirve, aylik_seri: seri,
+        google_rekabet: g.rekabet ?? null, google_rekabet_endeksi: g.rekabet_endeksi ?? null, tbm_usd: g.tbm_usd ?? null,
+        kaynak: "Google Ads (DataForSEO)"};
+    }
+    satis(urunler, dosya) {
+      const da = dosya.map(s => s.aylik_satis).filter(v => v != null), d3 = dosya.map(s => s.siparis_3g).filter(v => v != null);
+      const t3 = urunler.map(u => u.siparis_3g).filter(v => v != null);
+      let aylik, yontem, kapsam;
+      if (da.length) { aylik = topla(da); yontem = `İçe aktarılan dosyadaki ${da.length} ürünün aylık satış toplamı`; kapsam = da.length / Math.max(1, dosya.length); }
+      else if (d3.length || t3.length) {
+        const dosyaMi = d3.length >= t3.length, l = dosyaMi ? d3 : t3, top = dosyaMi ? dosya.length : urunler.length;
+        aylik = topla(l) / TRENDYOL_GUN * 30;
+        yontem = `Trendyol 'son 3 günde sipariş' sayacı: ${l.length} ürünün toplamı ÷ 3 × 30 (sayacı görünmeyen ürünler 0 sayıldı, alt sınırdır)`;
+        kapsam = l.length / Math.max(1, top);
+      } else return {gunluk: null, haftalik: null, aylik: null, yontem: "Satış sinyali yok", guven: "yok", sinyalli_urun_orani: 0};
+      const guven = kapsam >= 0.5 ? "orta" : "düşük";
+      return {gunluk: yuvarla(aylik / 30, 1), haftalik: yuvarla(aylik / 30 * 7, 1), aylik: yuvarla(aylik), yontem, guven, sinyalli_urun_orani: yuvarla(kapsam, 2)};
+    }
+    arz(ty, urunler) {
+      const markalar = new Set(urunler.filter(u => u.marka).map(u => asciiAnahtar(u.marka)));
+      const saticilar = new Set(urunler.filter(u => u.satici || u.satici_id).map(u => asciiAnahtar(u.satici) || String(u.satici_id)));
+      return {toplam_ilan: ty ? ty.toplam_urun ?? null : null, toplam_ilan_tavan: ty ? !!ty.toplam_tavan : false, orneklem: urunler.length,
+        marka_sayisi: markalar.size || null, satici_sayisi: saticilar.size || null};
+    }
+    rekabet(urunler, talep) {
+      const org = urunler.filter(u => !u.reklam), ilk10 = (org.length ? org : urunler).slice(0, 10);
+      const y = ilk10.filter(u => u.yorum != null).map(u => u.yorum || 0);
+      const pay = new Map();
+      for (const u of urunler) { const m = asciiAnahtar(u.marka) || "?"; pay.set(m, (pay.get(m) || 0) + 1); }
+      let hhi = null, lider = null;
+      if (urunler.length) {
+        const n = urunler.length; hhi = yuvarla(topla([...pay.values()].map(c => (c / n) ** 2)), 3);
+        for (const kv of pay) if (!lider || kv[1] > lider[1]) lider = kv;
+      }
+      const liderAd = lider ? (urunler.find(u => asciiAnahtar(u.marka) === lider[0])?.marka ?? null) : null;
+      return {ilk10_yorum_medyani: y.length ? medyan(y) : null, marka_hhi: hhi, reklamli_urun: urunler.filter(u => u.reklam).length,
+        lider_marka: liderAd, lider_marka_payi: lider ? yuvarla(lider[1] / urunler.length, 2) : null,
+        google_rekabet_endeksi: talep.google_rekabet_endeksi ?? null};
+    }
+    fiyat(urunler, dosya) {
+      let f = urunler.map(u => u.fiyat).filter(Boolean);
+      if (!f.length) f = dosya.map(s => s.fiyat).filter(Boolean);
+      return ceyrekler(f) || {};
+    }
+    ilgi(urunler) {
+      const org = urunler.filter(u => !u.reklam).length ? urunler.filter(u => !u.reklam) : urunler;
+      if (!org.length) return {favori_toplam: null, favori_medyan: null, yorum_toplam: null, kapsam: 0, orneklem: 0};
+      const fav = org.map(u => u.favori).filter(v => v != null), yor = org.map(u => u.yorum).filter(v => v != null);
+      return {favori_toplam: fav.length ? yuvarla(topla(fav)) : null, favori_medyan: fav.length ? medyan(fav) : null,
+        yorum_toplam: yor.length ? yuvarla(topla(yor)) : null, kapsam: yuvarla(fav.length / org.length, 2), orneklem: org.length};
+    }
+    puanla(talep, satis, arz, rek, fiyat, ilgi) {
+      const p = {}, g = [], arama = talep.aylik_arama, as = satis.aylik;
+      ilgi = ilgi || {};
+      const favT = arama == null && as == null && !!ilgi.favori_toplam && (ilgi.kapsam || 0) >= 0.5;
+      if (favT) {
+        p.talep = olcekle(log10g(ilgi.favori_toplam), 3, 6);
+        g.push(`Talep dolaylı: ilk ${ilgi.orneklem} organik ürünün favori toplamı ${binlik(ilgi.favori_toplam)} (sipariş/arama verisi yok, güven düşük)`);
+      }
+      if (arama != null) { p.talep = olcekle(log10g(arama), 2, 5); g.push(`Aylık Google araması ≈ ${binlik(arama)}`); }
+      else if (as != null) { p.talep = olcekle(log10g(as), 1, 4); g.push("Talep, arama verisi olmadığı için satış tahmininden hesaplandı."); }
+      if (talep.trend_yuzde != null) {
+        const t = talep.trend_yuzde;
+        p.trend = Math.max(0, Math.min(100, 50 + t / 2));
+        g.push(`Arama eğilimi ${t > 5 ? "artıyor" : t < -5 ? "azalıyor" : "yatay"} (%${isaretli0(t)}, 12 ay)`);
+      }
+      let z = 0, pc = 0;
+      if (rek.ilk10_yorum_medyani != null) { z += 0.5 * olcekle(log10g(rek.ilk10_yorum_medyani), 1, 4); pc += 0.5; g.push(`İlk 10 ürünün yorum medyanı ${Math.trunc(rek.ilk10_yorum_medyani)}`); }
+      if (arz.toplam_ilan != null) { z += 0.25 * olcekle(log10g(arz.toplam_ilan), 2, 5); pc += 0.25; }
+      if (rek.google_rekabet_endeksi != null) { z += 0.25 * Number(rek.google_rekabet_endeksi); pc += 0.25; }
+      else if (rek.marka_hhi != null) { z += 0.25 * Math.min(100, rek.marka_hhi * 200); pc += 0.25; }
+      if (pc > 0) p.rekabet = 100 - z / pc;
+      const tm = arama != null ? arama : as;
+      const arti = arz.toplam_ilan_tavan ? "+" : "";
+      if (favT && arz.toplam_ilan) {
+        const o = ilgi.favori_toplam / arz.toplam_ilan;
+        p.oran = olcekle(Math.log10(Math.max(o, 1e-4)), -1, 2.5);
+        g.push(`İlan başına favori ${o.toFixed(1)} (${binlik(arz.toplam_ilan)}${arti} ilan)`);
+      }
+      if (tm != null && arz.toplam_ilan) {
+        const o = tm / arz.toplam_ilan;
+        p.oran = olcekle(Math.log10(Math.max(o, 1e-4)), -2, 1);
+        g.push(`Talep/arz oranı ${arti ? "≤" : ""}${o.toFixed(2)} (${binlik(arz.toplam_ilan)}${arti} ilan)`);
+      }
+      const med = fiyat.medyan;
+      if (med) {
+        if (this.fa <= med && med <= this.fu) p.fiyat = 100;
+        else if (med < this.fa) { p.fiyat = olcekle(med, this.fa * 0.3, this.fa); g.push(`Medyan fiyat ${med.toFixed(0)} TL düşük; kâr marjı ve kargo payı dar olabilir.`); }
+        else { p.fiyat = 100 - olcekle(med, this.fu, this.fu * 3); g.push(`Medyan fiyat ${med.toFixed(0)} TL yüksek; stok sermayesi ve iade riski artar.`); }
+      }
+      const mevcut = Object.fromEntries(Object.entries(p).filter(([, v]) => v != null));
+      if (!Object.keys(mevcut).length) return [null, "Veri yok", {}, ["Hiçbir kaynaktan veri alınamadı."], 0];
+      const ta = topla(Object.keys(mevcut).map(k => AGIRLIKLAR[k]));
+      const skor = topla(Object.entries(mevcut).map(([k, v]) => AGIRLIKLAR[k] * v)) / ta;
+      const kapsam = yuvarla(ta / topla(Object.values(AGIRLIKLAR)), 2);
+      let karar = skor >= KARAR_ESIKLERI[0] ? "Önerilir" : skor >= KARAR_ESIKLERI[1] ? "Değerlendir" : "Kaçın";
+      if (favT && karar === "Önerilir") {
+        karar = "Değerlendir";
+        g.push("Talep yalnız favoriden geldiği için en fazla 'Değerlendir' verildi; kesin karar için bu nişi arama hacmi (DataForSEO) ya da satış dosyasıyla yeniden analiz edin.");
+      }
+      if (!("talep" in mevcut)) {
+        karar = "Veri yetersiz";
+        g.push("Talep verisi yok (arama hacmi, sipariş sayacı ya da favori görünmüyor); puan yalnız rekabet/fiyattan geliyor, karar verilmedi. DataForSEO'yu açın veya satış dosyası ekleyin.");
+      }
+      if (kapsam < 0.6) g.push(`Uyarı: puanın yalnız %${(kapsam * 100).toFixed(0)}'lik kısmı veriye dayanıyor.`);
+      const b = {}; for (const [k, v] of Object.entries(mevcut)) b[k] = yuvarla(v, 1);
+      return [yuvarla(skor, 1), karar, b, g, kapsam];
+    }
+    static oneriler(urunler, enCok = 5) {
+      return urunler.filter(u => u.siparis_3g).map(u => [u.siparis_3g / ((u.yorum || 0) + 20), u])
+        .sort((a, b) => b[0] - a[0]).slice(0, enCok)
+        .map(([p, u]) => ({id: u.id, ad: u.ad, marka: u.marka, fiyat: u.fiyat, siparis_3g: u.siparis_3g, yorum: u.yorum, url: u.url,
+          firsat_orani: yuvarla(p, 3), neden: "3 günde güçlü sipariş, görece az yorum: pazar yeni ürünlere açık."}));
+    }
+    static trendsEgilimi(seri) {
+      if (!seri || seri.length < 8) return null;
+      const n = seri.length, s12 = n >= 52 ? seri.slice(-52) : (n >= 12 ? seri.slice(-12) : seri);
+      const c = Math.max(1, Math.floor(s12.length / 4));
+      const ilk = topla(s12.slice(0, c).map(x => x[1])) / c, son = topla(s12.slice(-c).map(x => x[1])) / c;
+      return ilk > 0 ? yuvarla((son - ilk) / ilk * 100, 1) : null;
+    }
+    analizEt(kelime, ty, gads, dosya, trendsSeri) {
+      const urunler = (ty && ty.urunler) || [];
+      dosya = dosya || [];
+      const talep = this.talep(gads);
+      if (talep.trend_yuzde == null && trendsSeri) { talep.trend_yuzde = NisAnalizci.trendsEgilimi(trendsSeri); talep.trend_kaynak = "Google Trends"; }
+      if (talep.aylik_arama == null) {
+        const da = dosya.map(s => s.aylik_arama).filter(v => v != null);
+        if (da.length) { talep.aylik_arama = Math.max(...da); talep.kaynak = "İçe aktarılan dosya"; }
+      }
+      const satis = this.satis(urunler, dosya), arz = this.arz(ty, urunler), rek = this.rekabet(urunler, talep);
+      const fiyat = this.fiyat(urunler, dosya), ilgi = this.ilgi(urunler);
+      const [skor, karar, bilesen, gerekce, kapsam] = this.puanla(talep, satis, arz, rek, fiyat, ilgi);
+      if (satis.aylik != null) gerekce.unshift(`Tahmini pazar satışı ≈ ${binlik(satis.aylik)}/ay (güven: ${satis.guven})`);
+      return {anahtar_kelime: kelime, skor, karar, veri_kapsami: kapsam, bilesenler: bilesen, gerekce, talep, ilgi,
+        satis_tahmini: satis, arz, rekabet: rek, fiyat, urun_onerileri: NisAnalizci.oneriler(urunler), urunler,
+        dosya_satirlari: dosya, uyarilar: [...((ty && ty.uyarilar) || [])], trendyol_kaynak_uc: (ty && ty.kaynak_uc) || null};
+    }
+  }
+  function kategoriOzeti(nisler) {
+    const oz = new Map();
+    for (const n of nisler) {
+      const k = n.kategori_kok || "—";
+      if (!oz.has(k)) oz.set(k, {ana_kategori: k, taranan: 0, onerilir: 0, degerlendir: 0, en_iyi: null, en_iyi_skor: null});
+      const d = oz.get(k);
+      d.taranan++; d.onerilir += n.karar === "Önerilir"; d.degerlendir += n.karar === "Değerlendir";
+      if (n.skor != null && (d.en_iyi_skor == null || n.skor > d.en_iyi_skor)) { d.en_iyi = n.anahtar_kelime; d.en_iyi_skor = n.skor; }
+    }
+    return [...oz.values()].sort((a, b) => b.onerilir - a.onerilir || b.degerlendir - a.degerlendir || a.ana_kategori.localeCompare(b.ana_kategori, "tr"));
+  }
+  function raporOlustur(nisler, ayarlar, durum, uyarilar, trends) {
+    const sirali = [...nisler].sort((a, b) => (a.skor == null) - (b.skor == null) || (b.skor || 0) - (a.skor || 0));
+    const gizli = new Set(["dataforseo_sifre", "dataforseo_login", "sunucu"]);
+    const say = k => nisler.filter(n => n.karar === k).length;
+    return {
+      sema: SEMA,
+      meta: {olusturma: new Date().toISOString(), surum: SURUM,
+        uyari: "Satış rakamları tahmindir. Pazaryerleri gerçek satış verisini yayımlamaz; Trendyol sayacı ve içe aktarılan araç verileri yaklaşık büyüklük verir.",
+        agirliklar: AGIRLIKLAR, karar_esikleri: {onerilir: KARAR_ESIKLERI[0], degerlendir: KARAR_ESIKLERI[1]}},
+      ayarlar: Object.fromEntries(Object.entries(ayarlar).filter(([k]) => !gizli.has(k))),
+      kaynak_durumu: durum,
+      ozet: {nis_sayisi: nisler.length, onerilir: say("Önerilir"), degerlendir: say("Değerlendir"), kacin: say("Kaçın"),
+        veri_yetersiz: say("Veri yetersiz"), veri_yok: nisler.filter(n => n.skor == null).length},
+      oneriler: sirali.map((n, i) => [n, i]).filter(([n]) => ["Önerilir", "Değerlendir"].includes(n.karar))
+        .map(([n, i]) => ({sira: i + 1, anahtar_kelime: n.anahtar_kelime, skor: n.skor, karar: n.karar, ozet: n.gerekce.slice(0, 3).join("; ")})),
+      nisler: sirali, google_trends: trends || {}, uyarilar,
+    };
+  }
+  return {SURUM, SEMA, SIRALAMALAR, asciiAnahtar, sayiCoz, ceyrekler, urunCoz, urunListesiBul, toplamBul, tavanMi, cozulenKategori,
+    aramaSayfasiCoz, kategoriYapraklari, yapraklariSec, dfsHacimCoz, dfsTrendsCoz, metinCoz, csvSatirlari, xlsxSatirlari,
+    dosyaSatirlari, sutunEsle, tabloOku, trendsOku, trendsLinkleri, NisAnalizci, kategoriOzeti, raporOlustur};
+})();
+if (typeof module !== "undefined") module.exports = PA;
+</script>
+<script>
+"use strict";
+/* ================= ARAYÜZ ================= */
+const $ = id => document.getElementById(id);
+const nf0 = new Intl.NumberFormat("tr-TR", {maximumFractionDigits: 0});
+const nf1 = new Intl.NumberFormat("tr-TR", {maximumFractionDigits: 1});
+const sayi = (x, ond = 0) => (x == null || isNaN(x)) ? "—" : (ond ? nf1 : nf0).format(x);
+const tl = x => x == null ? "—" : sayi(x) + " ₺";
+const yuzde = x => x == null ? "—" : (x > 0 ? "+" : "") + sayi(x) + "%";
+const guvenliUrl = u => (typeof u === "string" && /^https:\/\//i.test(u)) ? u : null;
+function el(etiket, oz, ...cocuk) {   // metinler daima textContent ile: veri HTML olarak yorumlanmaz
+  const e = document.createElement(etiket);
+  for (const [k, v] of Object.entries(oz || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v; else if (k === "style") e.style.cssText = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const c of cocuk.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return e;
+}
+
+/* ---------- saklama ---------- */
+const VARSAYILAN = {
+  kelimeler: "termos\nkamp sandalyesi\nkedi tırmalama tahtası", sunucu: "",
+  trendyol_acik: true, trendyol_sayfa: 2, trendyol_bekleme: 4,
+  dataforseo_acik: false, dataforseo_login: "", dataforseo_sifre: "", dataforseo_trends: true,
+  konum_kodu: 2792, dil_kodu: "tr", fiyat_alt: 150, fiyat_ust: 2000,
+  kesif_filtre: "", kesif_en_cok: 100, kesif_kokler: [], mod: "kendi",
+};
+const depo = {
+  oku(k, v) { try { const s = localStorage.getItem(k); return s == null ? v : JSON.parse(s); } catch (e) { return v; } },
+  yaz(k, v) {
+    const s = JSON.stringify(v);
+    try { localStorage.setItem(k, s); return true; }
+    catch (e) { onbellekBosalt(0.5); try { localStorage.setItem(k, s); return true; } catch (e2) { return false; } }
+  },
+};
+let ayar = Object.assign({}, VARSAYILAN, depo.oku("pa_ayar", {}));
+const ayarKaydet = () => depo.yaz("pa_ayar", ayar);
+
+/* Trendyol yanıt önbelleği (çözülmüş, küçük biçimde) */
+function onbellekOku(k, saat) {
+  const o = depo.oku("pa_o:" + k, null);
+  return o && (Date.now() - o.t) < saat * 3600e3 ? o.v : null;
+}
+function onbellekYaz(k, v) { depo.yaz("pa_o:" + k, {t: Date.now(), v}); }
+function onbellekBosalt(oran = 1) {
+  const a = [];
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("pa_o:")) a.push(k); }
+  a.sort((x, y) => (depo.oku(x, {t: 0}).t || 0) - (depo.oku(y, {t: 0}).t || 0));
+  a.slice(0, Math.ceil(a.length * oran)).forEach(k => localStorage.removeItem(k));
+  return a.length;
+}
+
+/* ---------- ağ (ara sunucu üzerinden) ---------- */
+class Engel extends Error {}
+class Ulasilamaz extends Error {}
+class Durduruldu extends Error {}
+const ag = {son: 0, istek: 0, durdur: false};
+const uyu = ms => new Promise(r => setTimeout(r, ms));
+async function hizBekle() {
+  const b = Math.max(2, Number(ayar.trendyol_bekleme) || 4);
+  let kalan = (b + Math.random() * b * 0.5) * 1000 - (Date.now() - ag.son);
+  while (kalan > 0) { if (ag.durdur) throw new Durduruldu(); await uyu(Math.min(250, kalan)); kalan -= 250; }
+}
+function sunucuAdresi() { return String(ayar.sunucu || "").trim().replace(/\/+$/, ""); }
+async function tyGetir(yolParam) {
+  if (!sunucuAdresi()) throw new Ulasilamaz("Ara sunucu adresi girilmemiş (Ayarlar).");
+  await hizBekle();
+  let c;
+  try { c = await fetch(sunucuAdresi() + yolParam, {headers: {Accept: "application/json"}}); }
+  catch (e) { ag.son = Date.now(); throw new Ulasilamaz("Ara sunucuya ulaşılamadı. Ayarlar'daki adresi ve worker.js'deki IZINLI_SITELER satırını kontrol edin."); }
+  ag.son = Date.now(); ag.istek++;
+  if (c.status === 403 || c.status === 429) throw new Engel(`Trendyol erişimi engelledi (HTTP ${c.status}). Okuma durduruldu; bir süre sonra daha yavaş ayarla deneyin.`);
+  if (!c.ok) throw new Error("HTTP " + c.status);
+  try { return await c.json(); } catch (e) { throw new Error("JSON bekleniyordu, başka içerik geldi."); }
+}
+async function tyAra(kelime, sayfaSayisi, siralama, saat, gunluk) {
+  const sst = PA.SIRALAMALAR[siralama] || "";
+  const urunler = [], gor = new Set(), uyarilar = [];
+  let toplam = null, tavan = false, cozulen = null;
+  for (let pi = 1; pi <= sayfaSayisi; pi++) {
+    if (ag.durdur) throw new Durduruldu();
+    const yp = `/ty/ara?q=${encodeURIComponent(kelime.trim())}&pi=${pi}${sst ? "&sst=" + sst : ""}`;
+    let s = onbellekOku(yp, saat);
+    if (!s) {
+      try { s = PA.aramaSayfasiCoz(await tyGetir(yp)); }
+      catch (e) { if (e instanceof Engel || e instanceof Ulasilamaz || e instanceof Durduruldu) throw e; uyarilar.push(`Sayfa ${pi} okunamadı (${e.message}).`); break; }
+      if (!s.urunler.length) { uyarilar.push(`Sayfa ${pi} okunamadı (yanıtta ürün listesi yok).`); break; }
+      onbellekYaz(yp, s);
+    }
+    if (toplam == null) { toplam = s.toplam; tavan = s.tavan; cozulen = s.cozulen; }
+    const yeni = s.urunler.filter(u => !gor.has(u.id));
+    yeni.forEach(u => { gor.add(u.id); urunler.push({...u, sira: urunler.length + 1}); });
+    gunluk(`   Trendyol '${kelime}' sayfa ${pi}: ${yeni.length} ürün`);
+    if (!yeni.length) break;
+  }
+  if (toplam == null && urunler.length) uyarilar.push("Toplam ürün sayısı yanıtta yok; arz göstergesi eksik.");
+  if (tavan) uyarilar.push(`Trendyol toplam ilanı ${nf0.format(Math.trunc(toplam || 0))}+ diye kesiyor; gerçek arz daha büyük (alt sınır olarak kullanıldı).`);
+  return {toplam_urun: toplam, toplam_tavan: tavan, urunler, kaynak_uc: "sfint-v1", uyarilar, cozulen_kategori: cozulen, siralama};
+}
+async function kategoriYukle() {
+  const o = depo.oku("pa_kat", null);
+  if (o && Date.now() - o.t < 7 * 24 * 3600e3) return o.v;
+  if (!sunucuAdresi()) throw new Error("Ara sunucu adresi girilmemiş (Ayarlar).");
+  let c;
+  try { c = await fetch(sunucuAdresi() + "/ty/kategori", {headers: {Accept: "application/json"}}); }
+  catch (e) { throw new Error("Ara sunucuya ulaşılamadı."); }
+  if (!c.ok) throw new Error("Kategori listesi alınamadı (HTTP " + c.status + ").");
+  const yap = PA.kategoriYapraklari(await c.json());
+  depo.yaz("pa_kat", {t: Date.now(), v: yap});
+  return yap;
+}
+async function dfsGonder(yol, govde) {
+  if (!sunucuAdresi()) throw new Error("Ara sunucu adresi girilmemiş (Ayarlar).");
+  if (!ayar.dataforseo_login || !ayar.dataforseo_sifre) throw new Error("DataForSEO kullanıcı adı/şifre boş.");
+  const yetki = "Basic " + btoa(unescape(encodeURIComponent(ayar.dataforseo_login + ":" + ayar.dataforseo_sifre)));
+  let c;
+  try { c = await fetch(sunucuAdresi() + yol, {method: "POST", headers: {Authorization: yetki, "Content-Type": "application/json"}, body: JSON.stringify(govde)}); }
+  catch (e) { throw new Error("DataForSEO: ara sunucuya ulaşılamadı."); }
+  if (c.status === 401) throw new Error("DataForSEO kimlik doğrulama hatası (401): kullanıcı adı/şifreyi kontrol edin.");
+  let v; try { v = await c.json(); } catch (e) { throw new Error(`DataForSEO HTTP ${c.status}`); }
+  if (!c.ok) {
+    let m = `${v.status_code} ${v.status_message}`;
+    if (/verify your account/i.test(m)) m += " → app.dataforseo.com panelinde hesap doğrulamasını tamamlayın.";
+    throw new Error(`DataForSEO HTTP ${c.status}: ${m}`);
+  }
+  return v;
+}
+
+/* ---------- ek dosyalar ---------- */
+let dosyaVerisi = {}, trends = {};
+function ekDurum() {
+  const p = [];
+  const d = Object.values(dosyaVerisi);
+  if (d.length) p.push("Dosya: " + d.map(v => `${v.kelime} (${v.satirlar.length} satır)`).join(", "));
+  if (Object.keys(trends).length) p.push("Trends: " + Object.keys(trends).join(", "));
+  $("ekDurum").textContent = p.length ? p.join(" · ") : "Eklenen dosya yok.";
+}
+function kelimeListesi() {
+  const g = new Set(), l = [];
+  for (let k of $("kelimeler").value.split(/\r?\n/)) { k = k.trim(); const a = PA.asciiAnahtar(k); if (k && !g.has(a)) { g.add(a); l.push(k); } }
+  return l;
+}
+function trendsLinkleri() {
+  const l = PA.trendsLinkleri(kelimeListesi());
+  $("trendsLinkler").replaceChildren(...l.map((x, i) => el("a", {class: "dug", href: x.url, target: "_blank", rel: "noopener"},
+    `🌐 Google Trends'te aç${l.length > 1 ? ` (${i + 1}/${l.length})` : ""}: ${x.grup.join(", ")}`)),
+    l.length ? el("p", {class: "not", style: "margin:0"}, "Açılan sayfada grafiğin sağ üstündeki indir (⤓) simgesine basın, sonra aşağıdan o CSV'yi ekleyin.") : null);
+}
+$("dosyaEk").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    const s = PA.tabloOku(await PA.dosyaSatirlari(f.name, await f.arrayBuffer()), f.name);
+    const gruplar = {};
+    if ("anahtar_kelime" in s.esleme) s.satirlar.forEach(r => { const k = (r.anahtar_kelime || "").trim(); if (k) (gruplar[k] = gruplar[k] || []).push(r); });
+    else {
+      const nis = prompt(`'${f.name}' dosyasında kelime sütunu yok. Bu ürünler hangi nişe ait?`, kelimeListesi()[0] || f.name.replace(/\.[^.]+$/, ""));
+      if (!nis || !nis.trim()) return;
+      gruplar[nis.trim()] = s.satirlar;
+    }
+    const mevcut = new Set(kelimeListesi().map(PA.asciiAnahtar));
+    for (const [k, l] of Object.entries(gruplar)) {
+      const a = PA.asciiAnahtar(k);
+      (dosyaVerisi[a] = dosyaVerisi[a] || {kelime: k, satirlar: []}).satirlar.push(...l);
+      if (!mevcut.has(a)) { $("kelimeler").value = ($("kelimeler").value.trim() + "\n" + k).trim(); mevcut.add(a); }
+    }
+    gunlukYaz(`📥 ${f.name}: ${s.satirlar.length} satır. Tanınan sütunlar: ${Object.entries(s.esleme).map(([a, b]) => `${a}←${b}`).join(", ")}`);
+    if (s.eslenmeyen.length) gunlukYaz("   Kullanılmayan sütunlar: " + s.eslenmeyen.join(", "));
+    ekDurum(); kelimelerDegisti();
+  } catch (err) { alert("İçe aktarma hatası: " + err.message); }
+});
+$("trendsEk").addEventListener("change", async e => {
+  for (const f of e.target.files) {
+    try { const s = PA.trendsOku(await PA.dosyaSatirlari(f.name, await f.arrayBuffer())); Object.assign(trends, s); gunlukYaz(`📈 ${f.name}: ${Object.keys(s).join(", ")}`); }
+    catch (err) { alert(`${f.name}: ${err.message}`); }
+  }
+  e.target.value = ""; ekDurum();
+});
+$("ekTemizle").addEventListener("click", () => { dosyaVerisi = {}; trends = {}; ekDurum(); });
+
+/* ---------- keşif seçimleri ---------- */
+let yapraklar = [];
+async function kategorileriHazirla() {
+  if (yapraklar.length) return kesifSay();
+  $("kokNot").textContent = "Kategoriler yükleniyor…";
+  try { yapraklar = await kategoriYukle(); }
+  catch (e) { $("kokNot").textContent = e.message; return; }
+  const sayac = {}; yapraklar.forEach(y => { sayac[y.kok] = (sayac[y.kok] || 0) + 1; });
+  const secili = new Set(ayar.kesif_kokler || []);
+  $("kokler").replaceChildren(...Object.keys(sayac).sort((a, b) => a.localeCompare(b, "tr")).map(k =>
+    el("button", {class: "cip", type: "button", "aria-pressed": String(secili.has(k)), "data-kok": k,
+      onclick: ev => { const b = ev.currentTarget; b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); kesifSay(); }},
+    `${k} (${sayac[k]})`)));
+  $("kokNot").textContent = `${yapraklar.length} alt kategori. Hiçbirini seçmezseniz hepsi taranır ("Ek Hizmetler" hariç).`;
+  kesifSay();
+}
+const seciliKokler = () => [...document.querySelectorAll("#kokler .cip[aria-pressed=true]")].map(b => b.dataset.kok);
+function kesifSecimi() {
+  const n = Math.max(1, parseInt($("kesifSayi").value, 10) || 100);
+  return PA.yapraklariSec(yapraklar, seciliKokler(), $("kesifFiltre").value, n);
+}
+function kesifSay() {
+  if (!yapraklar.length) return;
+  const {secilen, uyan} = kesifSecimi();
+  const dk = secilen.length * (Math.max(2, Number(ayar.trendyol_bekleme) || 4) * 1.25 + 1) / 60;
+  const sure = dk < 1 ? "1 dakikadan az" : dk < 90 ? `≈ ${Math.round(dk)} dk` : `≈ ${(dk / 60).toFixed(1).replace(".", ",")} saat`;
+  $("kesifBilgi").textContent = `Uyan ${nf0.format(uyan)} kategoriden ${nf0.format(secilen.length)} taranacak. Süre ${sure}. Ekran açık kalmalı.`;
+}
+$("kesifFiltre").addEventListener("input", kesifSay);
+$("kesifSayi").addEventListener("input", kesifSay);
+function modSec(m) {
+  ayar.mod = m; ayarKaydet();
+  $("m-kendi").setAttribute("aria-pressed", String(m === "kendi"));
+  $("m-kesif").setAttribute("aria-pressed", String(m === "kesif"));
+  $("p-kendi").classList.toggle("gizli", m !== "kendi");
+  $("p-kesif").classList.toggle("gizli", m !== "kesif");
+  if (!calisiyor) { $("ilerlemeKutu").classList.add("gizli"); $("gunlukKutu").classList.add("gizli"); }
+  if (m === "kesif") kategorileriHazirla();
+}
+$("m-kendi").addEventListener("click", () => modSec("kendi"));
+$("m-kesif").addEventListener("click", () => modSec("kesif"));
+function kelimelerDegisti() { ayar.kelimeler = $("kelimeler").value; ayarKaydet(); trendsLinkleri(); }
+$("kelimeler").addEventListener("input", kelimelerDegisti);
+
+/* ---------- çalıştırma ---------- */
+let calisiyor = false, kilit = null;
+function gunlukYaz(m) { const g = $("gunluk"); g.textContent += m + "\n"; g.scrollTop = g.scrollHeight; $("gunlukKutu").classList.remove("gizli"); }
+function ilerleme(i, n, metin) {
+  $("ilerlemeKutu").classList.remove("gizli");
+  $("ilerleme").style.width = (n ? i / n * 100 : 0) + "%";
+  $("ilerlemeMetin").textContent = metin;
+}
+function calismaDurumu(evet) {
+  calisiyor = evet;
+  $("baslat").classList.toggle("gizli", evet); $("durdur").classList.toggle("gizli", !evet);
+  $("m-kendi").disabled = $("m-kesif").disabled = evet;
+}
+async function ekranAcikTut(evet) {   // uzun taramada telefon ekranı kapanmasın (destekleyen tarayıcılarda)
+  try { if (evet && navigator.wakeLock) kilit = await navigator.wakeLock.request("screen"); else if (kilit) { await kilit.release(); kilit = null; } } catch (e) {}
+}
+$("durdur").addEventListener("click", () => { ag.durdur = true; $("ilerlemeMetin").textContent = "Durduruluyor…"; });
+$("baslat").addEventListener("click", async () => {
+  if (calisiyor) return;
+  ag.durdur = false; ag.istek = 0;
+  $("gunluk").textContent = "";
+  try {
+    calismaDurumu(true); ekranAcikTut(true);
+    const r = ayar.mod === "kesif" ? await kesifCalistir() : await analizCalistir();
+    if (r) { raporYukle(r, true); location.hash = "sonuc"; }
+  } catch (e) {
+    gunlukYaz("❌ " + e.message); ilerleme(0, 1, "Hata: " + e.message);
+  } finally { calismaDurumu(false); ekranAcikTut(false); }
+});
+function ayarKopya(ek) { const a = {...ayar, ...ek}; delete a.sunucu; return a; }
+
+async function analizCalistir() {
+  const kelimeler = kelimeListesi();
+  if (!kelimeler.length) { alert("En az bir niş/anahtar kelime yazın."); return null; }
+  const tyAcik = ayar.trendyol_acik && !!sunucuAdresi();
+  if (!tyAcik && !ayar.dataforseo_acik && !Object.keys(dosyaVerisi).length) {
+    alert(sunucuAdresi() ? "Trendyol'u veya DataForSEO'yu açın ya da bir dosya ekleyin." : "Önce Ayarlar'a ara sunucu adresini girin ya da bir dosya ekleyin."); return null;
+  }
+  const uyarilar = [], tr = {...trends};
+  const durum = {trendyol: tyAcik ? "tamam" : "kapalı", dataforseo: "kapalı",
+    dosya: Object.keys(dosyaVerisi).length ? `${Object.keys(dosyaVerisi).length} niş` : "yok",
+    google_trends: Object.keys(tr).length ? `${Object.keys(tr).length} terim` : "yok"};
+  let gads = {};
+  if (ayar.dataforseo_acik) {
+    ilerleme(0, 1, "Google arama hacmi alınıyor…"); gunlukYaz("🔎 Google arama hacmi (DataForSEO) alınıyor…");
+    let tamam = false;
+    try {
+      let maliyet = 0;
+      for (let i = 0; i < kelimeler.length; i += 1000) {
+        const {sonuc, maliyet: m} = PA.dfsHacimCoz(await dfsGonder("/dfs/hacim", [{keywords: kelimeler.slice(i, i + 1000), location_code: +ayar.konum_kodu, language_code: ayar.dil_kodu}]));
+        Object.assign(gads, sonuc); maliyet += m;
+      }
+      durum.dataforseo = `tamam (${Object.keys(gads).length} kelime, maliyet ${+maliyet.toFixed(4)} $)`; gunlukYaz("   ✔ " + durum.dataforseo); tamam = true;
+    } catch (e) { durum.dataforseo = "hata: " + e.message; uyarilar.push("DataForSEO: " + e.message); gunlukYaz("   ✘ " + e.message); }
+    if (tamam && ayar.dataforseo_trends) {
+      const eldeki = new Set(Object.keys(tr).map(PA.asciiAnahtar));
+      const eksik = kelimeler.filter(k => !eldeki.has(PA.asciiAnahtar(k))).map(k => k.replace(/,/g, " "));
+      if (eksik.length) {
+        gunlukYaz(`📈 Google Trends eğrisi (DataForSEO): ${eksik.length} kelime…`);
+        try {
+          let m = 0;
+          for (let i = 0; i < eksik.length; i += 5) {
+            const r = PA.dfsTrendsCoz(await dfsGonder("/dfs/trends", [{keywords: eksik.slice(i, i + 5), location_code: +ayar.konum_kodu, time_range: "past_12_months", type: "web", item_types: ["google_trends_graph"]}]));
+            Object.assign(tr, r.seriler); m += r.maliyet;
+          }
+          durum.google_trends = `${Object.keys(tr).length} terim (DataForSEO ${+m.toFixed(4)} $ dahil)`; gunlukYaz("   ✔ " + durum.google_trends);
+        } catch (e) { uyarilar.push("DataForSEO Trends: " + e.message); gunlukYaz("   ✘ Trends: " + e.message); }
+      }
+    }
+  }
+  const an = new PA.NisAnalizci(ayar.fiyat_alt, ayar.fiyat_ust);
+  const trA = Object.fromEntries(Object.entries(tr).map(([k, v]) => [PA.asciiAnahtar(k), v]));
+  const nisler = [];
+  let tyCalisir = tyAcik;
+  for (let i = 0; i < kelimeler.length; i++) {
+    const k = kelimeler[i], a = PA.asciiAnahtar(k);
+    if (ag.durdur) { uyarilar.push(`Kullanıcı durdurdu (${i}/${kelimeler.length} niş).`); break; }
+    ilerleme(i, kelimeler.length, `${i + 1}/${kelimeler.length}: ${k}`); gunlukYaz(`📦 [${i + 1}/${kelimeler.length}] ${k}`);
+    let ty = null;
+    if (tyCalisir) {
+      try {
+        ty = await tyAra(k, Math.max(1, Math.min(5, +ayar.trendyol_sayfa || 2)), "varsayilan", 12, gunlukYaz);
+        gunlukYaz(`   ${ty.urunler.length} ürün, toplam ilan ${sayi(ty.toplam_urun)}, sipariş sayacı olan ürün ${ty.urunler.filter(u => u.siparis_3g != null).length}`);
+      } catch (e) {
+        if (e instanceof Durduruldu) { uyarilar.push(`Kullanıcı durdurdu (${i}/${kelimeler.length} niş).`); break; }
+        durum.trendyol = "hata: " + e.message; uyarilar.push(`Trendyol (${k}): ${e.message}`); gunlukYaz("   ✘ Trendyol: " + e.message);
+        if (e instanceof Engel || e instanceof Ulasilamaz) tyCalisir = false;
+      }
+    }
+    nisler.push(an.analizEt(k, ty, gads[a], (dosyaVerisi[a] || {}).satirlar || [], trA[a]));
+  }
+  if (tyAcik) durum.trendyol += ` (${ag.istek} ağ isteği)`;
+  const kSet = new Set(kelimeler.map(PA.asciiAnahtar));
+  for (const [a, v] of Object.entries(dosyaVerisi)) if (!kSet.has(a)) uyarilar.push(`'${v.kelime}' için içe aktarılan dosya var ama kelime listesinde yok; kullanılmadı.`);
+  ilerleme(1, 1, `Bitti: ${nisler.length} niş.`);
+  return PA.raporOlustur(nisler, ayarKopya({}), durum, uyarilar, tr);
+}
+
+async function kesifCalistir() {
+  if (!sunucuAdresi()) { alert("Keşif için Ayarlar'a ara sunucu adresini girin."); return null; }
+  if (!yapraklar.length) await kategorileriHazirla();
+  if (!yapraklar.length) return null;
+  const {secilen} = kesifSecimi();
+  if (!secilen.length) { alert("Seçime/filtreye uyan kategori yok."); return null; }
+  ayar.kesif_filtre = $("kesifFiltre").value; ayar.kesif_en_cok = +$("kesifSayi").value || 100; ayar.kesif_kokler = seciliKokler(); ayarKaydet();
+  const an = new PA.NisAnalizci(ayar.fiyat_alt, ayar.fiyat_ust), nisler = [], uyarilar = [];
+  const durum = {trendyol: "tamam", dataforseo: "kapalı", dosya: "yok", google_trends: "yok", kesif: ""};
+  const n = secilen.length;
+  for (let i = 0; i < n; i++) {
+    const y = secilen[i];
+    if (ag.durdur) { uyarilar.push(`Keşif kullanıcı tarafından durduruldu (${i}/${n} kategori tarandı).`); break; }
+    ilerleme(i, n, `${i + 1}/${n}: ${y.yol}`); gunlukYaz(`🧭 [${i + 1}/${n}] ${y.yol}`);
+    let ty;
+    try { ty = await tyAra(y.sorgu, 1, "cok_satan", 72, gunlukYaz); }
+    catch (e) {
+      if (e instanceof Durduruldu) { uyarilar.push(`Keşif kullanıcı tarafından durduruldu (${i}/${n} kategori tarandı).`); break; }
+      gunlukYaz("   ✘ " + e.message);
+      if (e instanceof Engel || e instanceof Ulasilamaz) {
+        durum.trendyol = "hata: " + e.message;
+        uyarilar.push(`Trendyol'a ulaşılamadı; keşif ${i}/${n} kategoride kesildi. Birkaç saat sonra aynı ayarla başlatın: taranmış kategoriler 72 saat kayıtlı kalır.`);
+        break;
+      }
+      uyarilar.push(`${y.yol}: ${e.message}`); continue;
+    }
+    const nis = an.analizEt(y.sorgu, ty);
+    Object.assign(nis, {kategori_yolu: y.yol, kategori_kok: y.kok, kategori_id: y.id, cozulen_kategori: ty.cozulen_kategori});
+    if (ty.cozulen_kategori && PA.asciiAnahtar(ty.cozulen_kategori) !== PA.asciiAnahtar(y.ad))
+      nis.uyarilar.push(`Trendyol bu aramayı '${ty.cozulen_kategori}' kategorisine eşledi; sonuçlar kategoriyle birebir örtüşmeyebilir.`);
+    gunlukYaz(`   ${ty.urunler.length} ürün → ${nis.karar} ${sayi(nis.skor, 1)}`);
+    nisler.push(nis);
+  }
+  durum.kesif = `${nisler.length}/${n} kategori`; durum.trendyol += ` (${ag.istek} ağ isteği)`;
+  ilerleme(1, 1, `Bitti: ${nisler.length}/${n} kategori.`);
+  const r = PA.raporOlustur(nisler, ayarKopya({mod: "kesif", kesif_kategori_sayisi: n}), durum, uyarilar, {});
+  r.kategori_ozeti = PA.kategoriOzeti(nisler);
+  return r;
+}
+
+/* ---------- ayarlar sekmesi ---------- */
+const AYAR_ALANLARI = ["sunucu", "trendyol_acik", "trendyol_sayfa", "trendyol_bekleme", "dataforseo_acik", "dataforseo_trends",
+  "dataforseo_login", "dataforseo_sifre", "konum_kodu", "dil_kodu", "fiyat_alt", "fiyat_ust"];
+function ayarlariDoldur() {
+  for (const k of AYAR_ALANLARI) {
+    const g = $("a-" + k);
+    if (g.type === "checkbox") g.checked = !!ayar[k]; else g.value = ayar[k] ?? "";
+    g.addEventListener(g.type === "checkbox" ? "change" : "input", () => {
+      let v = g.type === "checkbox" ? g.checked : g.value;
+      if (g.type === "number") v = v === "" ? VARSAYILAN[k] : Number(v);
+      if (k === "trendyol_bekleme") v = Math.max(2, v || 4);
+      ayar[k] = typeof v === "string" ? v.trim() : v; ayarKaydet();
+      $("sunucuUyari").classList.toggle("gizli", !!sunucuAdresi());
+      kesifSay();
+    });
+  }
+  $("buSite").textContent = location.origin;
+  $("kelimeler").value = ayar.kelimeler;
+  $("kesifFiltre").value = ayar.kesif_filtre || "";
+  $("kesifSayi").value = ayar.kesif_en_cok || 100;
+  $("sunucuUyari").classList.toggle("gizli", !!sunucuAdresi());
+}
+$("sunucuDene").addEventListener("click", async () => {
+  const s = $("sunucuSonuc");
+  if (!sunucuAdresi()) { s.textContent = "Önce adresi yazın."; return; }
+  s.textContent = "Deneniyor…";
+  try {
+    const c = await fetch(sunucuAdresi() + "/saglik");
+    s.textContent = c.ok ? "✅ Ara sunucu çalışıyor ve bu siteye izin veriyor." : `❌ Ara sunucu yanıt verdi ama HTTP ${c.status}.`;
+  } catch (e) { s.textContent = `❌ Ulaşılamadı. Adresi ve worker.js'deki IZINLI_SITELER satırında "${location.origin}" yazdığını kontrol edin.`; }
+});
+$("onbellekSil").addEventListener("click", () => { const n = onbellekBosalt(1); localStorage.removeItem("pa_kat"); yapraklar = []; $("veriNot").textContent = `${n} kayıtlı yanıt silindi.`; });
+$("hepsiniSil").addEventListener("click", () => {
+  if (!confirm("Bu cihazdaki ayarlar, şifre, sonuçlar ve kayıtlı yanıtlar silinsin mi?")) return;
+  Object.keys(localStorage).filter(k => k.startsWith("pa_") || k === "pazarAnalizSon").forEach(k => localStorage.removeItem(k));
+  location.reload();
+});
+
+/* ================= SONUÇ GÖRÜNTÜLEYİCİ ================= */
+let rapor = null, filtre = "Tümü";
+function renk(s) { return s == null ? "var(--gri)" : s >= 65 ? "var(--iyi)" : s >= 45 ? "var(--orta)" : "var(--kotu)"; }
+function rozet(k) { return el("span", {class: "rozet r-" + ({"Önerilir": "iyi", "Değerlendir": "orta", "Kaçın": "kotu"}[k] || "gri")}, k || "—"); }
+function cubuk(d, r) { return el("div", {class: "cubuk", role: "img", "aria-label": "puan " + sayi(d)}, el("i", {style: `width:${Math.max(0, Math.min(100, d || 0))}%;background:${r}`})); }
+function raporYukle(v, kaydet) {
+  if (!v || v.sema !== PA.SEMA || !Array.isArray(v.nisler)) { alert("Bu dosya Pazar Analiz raporu değil."); return false; }
+  rapor = v; filtre = "Tümü"; $("ara").value = "";
+  if (kaydet && !depo.yaz("pazarAnalizSon", v)) gunlukYaz("⚠ Sonuç bu cihaza kaydedilemedi (yer dolu); JSON indirerek saklayın.");
+  sonucCiz();
+  return true;
+}
+document.querySelectorAll(".jsonAc").forEach(g => g.addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try { if (raporYukle(JSON.parse(await f.text()), true)) location.hash = "sonuc"; }
+  catch (err) { alert("Bu dosya okunamadı (geçerli JSON değil)."); }
+}));
+$("jsonIndir").addEventListener("click", () => {
+  if (!rapor) return;
+  const t = new Date(), ad = `pazar_analiz_${t.getFullYear()}${String(t.getMonth() + 1).padStart(2, "0")}${String(t.getDate()).padStart(2, "0")}_${String(t.getHours()).padStart(2, "0")}${String(t.getMinutes()).padStart(2, "0")}.json`;
+  const a = el("a", {href: URL.createObjectURL(new Blob([JSON.stringify(rapor, null, 2)], {type: "application/json"})), download: ad});
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+});
+function deger(n, k) {
+  switch (k) {
+    case "satis": return n.satis_tahmini?.aylik ?? -1;
+    case "ilan": return -(n.arz?.toplam_ilan ?? Infinity);
+    case "trend": return n.talep?.trend_yuzde ?? -Infinity;
+    default: return n.skor ?? -1;
+  }
+}
+function sonucCiz() {
+  const var_ = !!rapor;
+  $("sonucBos").classList.toggle("gizli", var_);
+  if (!var_) return;
+  const t = rapor.meta?.olusturma ? new Date(rapor.meta.olusturma) : null;
+  $("sonucBaslik").textContent = (t && !isNaN(t) ? t.toLocaleString("tr-TR", {dateStyle: "long", timeStyle: "short"}) + " · " : "")
+    + rapor.nisler.length + " niş" + (rapor.ayarlar?.mod === "kesif" ? " · kategori keşfi" : "");
+  const o = rapor.ozet || {};
+  $("ozet").replaceChildren(...[["Önerilir", o.onerilir, "var(--iyi)"], ["Değerlendir", o.degerlendir, "var(--orta)"],
+    ["Kaçın", o.kacin, "var(--kotu)"], ["Veri yetersiz", (o.veri_yetersiz || 0) + (o.veri_yok || 0), "var(--gri)"]]
+    .map(([a, s, r]) => el("div", {class: "k"}, el("div", {class: "s", style: "color:" + r}, sayi(s || 0)), el("div", {class: "e"}, a))));
+  $("cipler").replaceChildren(...["Tümü", ...new Set(rapor.nisler.map(n => n.karar))].map(k =>
+    el("button", {class: "cip", type: "button", "aria-pressed": String(k === filtre), onclick: () => { filtre = k; sonucCiz(); }}, k)));
+  katOzet(); altBilgi(); listele();
+}
+function listele() {
+  if (!rapor) return;
+  const q = $("ara").value.trim().toLocaleLowerCase("tr"), s = $("sirala").value;
+  const sec = rapor.nisler.map((n, i) => [n, i])
+    .filter(([n]) => (filtre === "Tümü" || n.karar === filtre) && (!q || (n.anahtar_kelime + " " + (n.kategori_yolu || "")).toLocaleLowerCase("tr").includes(q)))
+    .sort((a, b) => s === "ad" ? a[0].anahtar_kelime.localeCompare(b[0].anahtar_kelime, "tr") : deger(b[0], s) - deger(a[0], s));
+  $("liste").replaceChildren(...sec.slice(0, 500).map(([n, i]) => nisKarti(n, i)));
+  $("sayac").textContent = (sec.length === rapor.nisler.length ? "" : `${sec.length} / ${rapor.nisler.length} niş gösteriliyor. `) + (sec.length > 500 ? "İlk 500'ü listelendi; aramayla daraltın." : "");
+  if (!sec.length) $("liste").append(el("p", {class: "not"}, "Bu filtreye uyan niş yok."));
+}
+$("ara").addEventListener("input", listele);
+$("sirala").addEventListener("change", listele);
+function nisKarti(n, i) {
+  return el("button", {class: "nis", type: "button", onclick: () => { location.hash = "nis=" + i; }},
+    el("div", {class: "bas"}, el("h3", {}, n.anahtar_kelime), rozet(n.karar)),
+    n.kategori_yolu ? el("div", {class: "yol"}, n.kategori_yolu) : null,
+    el("div", {class: "puan"}, el("b", {style: "color:" + renk(n.skor)}, sayi(n.skor, 1)), cubuk(n.skor, renk(n.skor))),
+    el("div", {class: "uc"},
+      el("div", {}, el("span", {}, "Tahmini satış/ay"), el("strong", {}, sayi(n.satis_tahmini?.aylik))),
+      el("div", {}, el("span", {}, "Toplam ilan"), el("strong", {}, sayi(n.arz?.toplam_ilan) + (n.arz?.toplam_ilan_tavan ? "+" : ""))),
+      el("div", {}, el("span", {}, "Eğilim (12 ay)"), el("strong", {}, yuzde(n.talep?.trend_yuzde)))));
+}
+function katOzet() {
+  const k = rapor.kategori_ozeti;
+  if (!Array.isArray(k) || !k.length) { $("katOzet").replaceChildren(); return; }
+  $("katOzet").replaceChildren(el("details", {class: "blok", style: "margin-top:16px"}, el("summary", {}, "Ana kategorilere göre özet"),
+    el("div", {class: "tablo-sar", tabindex: "0", role: "region", "aria-label": "Ana kategori özeti"},
+      el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Ana kategori"), el("th", {class: "sayi"}, "Taranan"),
+        el("th", {class: "sayi"}, "Önerilir"), el("th", {class: "sayi"}, "Değerlendir"), el("th", {}, "En iyi niş"))),
+        el("tbody", {}, k.map(d => el("tr", {}, el("td", {}, d.ana_kategori), el("td", {class: "sayi"}, sayi(d.taranan)),
+          el("td", {class: "sayi"}, sayi(d.onerilir)), el("td", {class: "sayi"}, sayi(d.degerlendir)),
+          el("td", {}, d.en_iyi ? `${d.en_iyi} (${sayi(d.en_iyi_skor, 1)})` : "—"))))))));
+}
+function altBilgi() {
+  const ad = {trendyol: "Trendyol", dataforseo: "Google arama hacmi", dosya: "İçe aktarılan dosya", google_trends: "Google Trends", kesif: "Keşif"};
+  $("alt").replaceChildren(...(rapor.uyarilar || []).map(u => el("div", {class: "uyari"}, "⚠ " + u)),
+    el("p", {}, rapor.meta?.uyari || ""),
+    el("p", {}, "Kaynaklar: " + Object.entries(rapor.kaynak_durumu || {}).map(([k, v]) => `${ad[k] || k}: ${v}`).join(" · ")),
+    el("p", {}, "Puan: talep %30, rekabet %30, talep/arz %15, eğilim %15, fiyat %10. 65+ Önerilir, 45-65 Değerlendir."));
+}
+function kutu(b, a, al) { return el("div", {}, el("span", {}, b), el("strong", {}, a), al ? el("small", {}, al) : null); }
+function egri(seri) {
+  const v = seri.map(p => +p[1]).filter(x => !isNaN(x));
+  if (v.length < 2) return null;
+  const G = 600, Y = 120, P = 6, mx = Math.max(...v, 1), ns = "http://www.w3.org/2000/svg";
+  const nok = v.map((y, i) => `${(P + i * (G - 2 * P) / (v.length - 1)).toFixed(1)},${(Y - P - y / mx * (Y - 2 * P)).toFixed(1)}`).join(" ");
+  const svg = document.createElementNS(ns, "svg");
+  for (const [k, d] of Object.entries({viewBox: `0 0 ${G} ${Y}`, preserveAspectRatio: "none", class: "egri", role: "img", "aria-label": "İlgi eğrisi"})) svg.setAttribute(k, d);
+  const alan = document.createElementNS(ns, "polygon");
+  alan.setAttribute("points", `${P},${Y - P} ${nok} ${G - P},${Y - P}`); alan.setAttribute("fill", "var(--vurgu)"); alan.setAttribute("opacity", ".12");
+  const c = document.createElementNS(ns, "polyline");
+  for (const [k, d] of Object.entries({points: nok, fill: "none", stroke: "var(--vurgu)", "stroke-width": "2.5", "vector-effect": "non-scaling-stroke"})) c.setAttribute(k, d);
+  svg.append(alan, c);
+  return el("div", {}, svg, el("div", {class: "not", style: "display:flex;justify-content:space-between"},
+    el("span", {}, String(seri[0][0]).slice(0, 10)), el("span", {}, String(seri[seri.length - 1][0]).slice(0, 10))));
+}
+function trendSerisi(n) {
+  const gt = rapor.google_trends || {}, a = PA.asciiAnahtar(n.anahtar_kelime);
+  const k = Object.keys(gt).find(t => PA.asciiAnahtar(t) === a);
+  if (k && gt[k].length > 1) return gt[k];
+  const s = n.talep?.aylik_seri || [];
+  return s.length > 1 ? s.map(x => [`${x.yil}-${String(x.ay).padStart(2, "0")}`, x.arama]) : null;
+}
+function urunKarti(u, oneri) {
+  const url = guvenliUrl(u.url);
+  return el("div", {class: "urun" + (oneri ? " onr" : "")},
+    url ? el("a", {href: url, target: "_blank", rel: "noopener noreferrer"}, u.ad || "—") : el("b", {}, u.ad || "—"),
+    el("div", {class: "m"}, u.marka || "", u.reklam ? el("span", {class: "etiket"}, "reklam") : null),
+    el("div", {class: "d"}, el("span", {}, "💰 " + tl(u.fiyat)),
+      u.siparis_3g != null ? el("span", {}, "🛒 3 günde " + sayi(u.siparis_3g)) : null,
+      el("span", {}, "💬 " + sayi(u.yorum) + " yorum"),
+      u.puan != null ? el("span", {}, "⭐ " + sayi(u.puan, 1)) : null,
+      u.favori != null ? el("span", {}, "❤ " + sayi(u.favori)) : null),
+    oneri && u.neden ? el("div", {class: "not", style: "margin-top:6px"}, u.neden) : null);
+}
+function ayrinti(n) {
+  const t = n.talep || {}, s = n.satis_tahmini || {}, a = n.arz || {}, r = n.rekabet || {}, f = n.fiyat || {}, ig = n.ilgi || {};
+  const seri = trendSerisi(n), urunler = n.urunler?.length ? n.urunler : (n.dosya_satirlari || []);
+  const ad = {talep: "Talep", rekabet: "Rekabet (kolaylık)", oran: "Talep / arz", trend: "Eğilim", fiyat: "Fiyat bandı"};
+  $("ayrinti").replaceChildren(...[
+    el("div", {class: "blok dbas"}, el("div", {class: "bas", style: "align-items:center;flex-wrap:wrap"}, el("h1", {}, n.anahtar_kelime), rozet(n.karar)),
+      n.kategori_yolu ? el("div", {class: "yol"}, n.kategori_yolu + (n.cozulen_kategori ? ` (Trendyol eşlemesi: ${n.cozulen_kategori})` : "")) : null,
+      el("div", {class: "puan"}, el("b", {style: "color:" + renk(n.skor)}, sayi(n.skor, 1)), cubuk(n.skor, renk(n.skor))),
+      el("div", {class: "not"}, `Puanın %${sayi((n.veri_kapsami || 0) * 100)}'i veriye dayanıyor.`)),
+    el("div", {class: "blok"}, el("h2", {}, "Neden bu karar?"), el("ul", {class: "neden"}, (n.gerekce || []).map(g => el("li", {}, g))),
+      ...(n.uyarilar || []).map(u => el("div", {class: "uyari"}, "⚠ " + u))),
+    el("div", {class: "blok"}, el("h2", {}, "Rakamlar"), el("div", {class: "izgara"},
+      kutu("Tahmini satış / ay", sayi(s.aylik), s.guven ? "güven: " + s.guven : null),
+      kutu("Günlük / haftalık", `${sayi(s.gunluk, 1)} / ${sayi(s.haftalik)}`),
+      kutu("Aylık Google araması", sayi(t.aylik_arama)),
+      kutu("Eğilim (12 ay)", yuzde(t.trend_yuzde), t.trend_kaynak || null),
+      kutu("Toplam ilan", sayi(a.toplam_ilan) + (a.toplam_ilan_tavan ? "+" : ""), a.toplam_ilan_tavan ? "Trendyol üst sınırı" : null),
+      kutu("Marka / satıcı", `${sayi(a.marka_sayisi)} / ${sayi(a.satici_sayisi)}`, `örneklem ${sayi(a.orneklem)} ürün`),
+      kutu("İlk 10 ürünün yorumu", sayi(r.ilk10_yorum_medyani), "medyan, reklamsız"),
+      kutu("Lider marka", r.lider_marka || "—", r.lider_marka_payi != null ? "payı %" + sayi(r.lider_marka_payi * 100) : null),
+      kutu("Medyan fiyat", tl(f.medyan), f.p25 != null ? `${sayi(f.p25)}–${sayi(f.p75)} ₺ arası yaygın` : null),
+      ig.favori_toplam != null ? kutu("Favori toplamı", sayi(ig.favori_toplam), `ilk ${sayi(ig.orneklem)} ürün`) : null),
+      s.yontem ? el("p", {class: "not"}, "Satış yöntemi: " + s.yontem) : null),
+    seri ? el("div", {class: "blok"}, el("h2", {}, "İlgi eğrisi"), egri(seri)) : null,
+    Object.keys(n.bilesenler || {}).length ? el("div", {class: "blok"}, el("h2", {}, "Puan bileşenleri"),
+      Object.entries(n.bilesenler).map(([k, v]) => el("div", {class: "bilesen"}, el("span", {}, ad[k] || k), cubuk(v, renk(v)), el("b", {}, sayi(v))))) : null,
+    n.urun_onerileri?.length ? el("div", {class: "blok"}, el("h2", {}, "Ürün önerileri"),
+      el("p", {class: "not", style: "margin-top:-4px"}, "Çok sipariş alıp az yorumu olan ürünler: yeni girene açık işaret."),
+      el("div", {class: "urunler"}, n.urun_onerileri.map(u => urunKarti(u, true)))) : null,
+    urunler.length ? el("details", {class: "blok"}, el("summary", {}, `Tüm ürünler (${urunler.length})`),
+      el("div", {class: "urunler", style: "margin-top:8px"}, urunler.map(u => urunKarti(u, false)))) : null].filter(Boolean));
+}
+$("geri").addEventListener("click", () => { if (history.length > 1) history.back(); else location.hash = "sonuc"; });
+
+/* ---------- sekme / adres yönlendirme ---------- */
+function yonlendir() {
+  const h = location.hash.replace(/^#/, "");
+  const m = h.match(/^nis=(\d+)$/), n = m && rapor ? rapor.nisler[+m[1]] : null;
+  const sekme = n ? "sonuc" : (["analiz", "sonuc", "ayar"].includes(h) ? h : "analiz");
+  for (const s of ["analiz", "sonuc", "ayar"]) {
+    $("v-" + s).classList.toggle("gizli", s !== sekme);
+    if (s === sekme) $("s-" + s).setAttribute("aria-current", "page"); else $("s-" + s).removeAttribute("aria-current");
+  }
+  if (sekme === "sonuc") {
+    $("sonucListe").classList.toggle("gizli", !rapor || !!n);
+    $("sonucAyrinti").classList.toggle("gizli", !n);
+    if (n) { ayrinti(n); window.scrollTo(0, 0); document.title = n.anahtar_kelime + " · Pazar Analizi"; }
+    else { document.title = "Sonuçlar · Pazar Analizi"; }
+  } else document.title = "Pazar Analizi";
+}
+window.addEventListener("hashchange", yonlendir);
+window.addEventListener("beforeunload", e => { if (calisiyor) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- açılış ---------- */
+(async function baslangic() {
+  ayarlariDoldur(); trendsLinkleri(); ekDurum();
+  const p = new URLSearchParams(location.search).get("veri");
+  let yuklendi = false;
+  if (p && /^[\w\-./]+\.json$/i.test(p) && !p.includes("..") && !p.startsWith("/")) {
+    try { const c = await fetch(p, {cache: "no-store"}); if (c.ok) yuklendi = raporYukle(await c.json(), false); } catch (e) {}
+  }
+  if (!yuklendi) { const s = depo.oku("pazarAnalizSon", null); if (s) raporYukle(s, false); }
+  modSec(ayar.mod === "kesif" ? "kesif" : "kendi");
+  yonlendir();
+})();
+</script>
+</body>
+</html>
