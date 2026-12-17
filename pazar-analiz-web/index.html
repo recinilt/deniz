@@ -36,6 +36,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .dug.ana{background:var(--vurgu);border-color:var(--vurgu);color:#fff;font-weight:600}
 .dug.dur{background:var(--kotu);border-color:var(--kotu);color:#fff}
 .dug.genis{width:100%;min-height:52px;font-size:1.05rem}
+.dug.sar{white-space:normal;text-align:center;height:auto;padding:10px 16px;line-height:1.35;overflow-wrap:anywhere;border-radius:16px}
 .dug:disabled{opacity:.5;cursor:default}
 .dug:focus-visible,.nis:focus-visible,.cip:focus-visible,.sekmeler a:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
 .blok{background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--golge)}
@@ -975,9 +976,9 @@ function kelimeListesi() {
 }
 function trendsLinkleri() {
   const l = PA.trendsLinkleri(kelimeListesi());
-  $("trendsLinkler").replaceChildren(...l.map((x, i) => el("a", {class: "dug", href: x.url, target: "_blank", rel: "noopener"},
+  $("trendsLinkler").replaceChildren(...l.map((x, i) => el("a", {class: "dug sar", href: x.url, target: "_blank", rel: "noopener"},
     `🌐 Google Trends'te aç${l.length > 1 ? ` (${i + 1}/${l.length})` : ""}: ${x.grup.join(", ")}`)),
-    l.length ? el("p", {class: "not", style: "margin:0"}, "Açılan sayfada grafiğin sağ üstündeki indir (⤓) simgesine basın, sonra aşağıdan o CSV'yi ekleyin.") : null);
+    l.length ? el("p", {class: "not", style: "margin:0"}, "Bilgisayarda: açılan sayfada grafiğin sağ üstündeki indir (⤓) simgesine basın, sonra aşağıdan o CSV'yi ekleyin. Telefonda Google indirme düğmesini göstermiyor; telefonda eğilim için Ayarlar'dan DataForSEO Trends'i açın.") : null);
 }
 $("dosyaEk").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = "";
