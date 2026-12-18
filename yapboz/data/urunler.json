@@ -67,5 +67,77 @@
     "guncelleme": "2026-12-18",
     "sira": 1,
     "taslak": false
+  },
+  {
+    "id": "Y0002",
+    "slug": "peri-evi-3d-yapboz-34-parca",
+    "baslik": "Peri Evi 3D Yapboz — 34 Parça",
+    "ad": "Peri Evi",
+    "kisa_aciklama": "Yedi katmanda kurulan, yapıştırıcısız 34 parçalık 3D peri evi yapbozu (puzzle). Pimli ve kırlangıç kuyruklu geçmelerle tek parça gibi durur.",
+    "aciklama": "Peri Evi, 7 katmandan ve 34 parçadan oluşan 3D baskı bir yapbozdur. Taş tabandan başlayıp kat kat yukarı, çatı ve bacaya kadar kurarsınız; her parça yalnızca kendi yerine oturur.\n\nParçalar yapıştırıcı olmadan, pimler ve kayarak kilitlenen dört kırlangıç kuyruğu rayıyla birbirine bağlanır. Her katman bir öncekine göre döndürülmüştür; böylece derzler üst üste gelmez.\n\nÇatı katmanları büyük tek parçalardır; en üstteki parça bacayı taşır ve en son takılır. Çok zor seviyededir: sabırlı yetişkinler ve büyük çocuklar için, masa ya da raf süsü ve hediye olarak uygundur.\n\nNot: Bu model henüz baskıda denenmemiş bir tasarımdır; ilk üretimler sipariş üzerine, kontrol edilerek yapılır.",
+    "kategori": "Ev serisi",
+    "etiketler": [
+      "3d yapboz",
+      "puzzle",
+      "peri evi",
+      "3d baskı",
+      "hediye"
+    ],
+    "fiyat": 1149,
+    "eski_fiyat": null,
+    "stok": "uretimde",
+    "uretim_suresi_gun": 3,
+    "parca_sayisi": 34,
+    "katman_sayisi": 7,
+    "zorluk": "Çok zor (31+ parça)",
+    "olcu_mm": "80 × 89 × 100",
+    "agirlik_g": 150,
+    "malzeme": "PLA",
+    "renk": "Katman katman renkli (taban krem, kırmızı, yeşil, mavi, mor, turuncu, pembe)",
+    "ozellikler": [
+      "Yapıştırıcısız",
+      "Pimli geçme",
+      "Kırlangıç kuyruğu",
+      "7 katman"
+    ],
+    "shopier_url": "",
+    "gorseller": [
+      "img/Y0002/1.webp",
+      "img/Y0002/4.webp",
+      "img/Y0002/7.webp",
+      "img/Y0002/10.webp",
+      "img/Y0002/13.webp",
+      "img/Y0002/16.webp",
+      "img/Y0002/18.webp"
+    ],
+    "video": "video/Y0002.mp4",
+    "video_poster": "img/Y0002/video-kapak.webp",
+    "sss": [
+      {
+        "soru": "Yapıştırıcı gerekiyor mu?",
+        "cevap": "Hayır. Parçalar pim ve kırlangıç kuyruğu geçmeleriyle kilitlenir."
+      },
+      {
+        "soru": "Parçaları karıştırırsam ne olur?",
+        "cevap": "Her parçanın numarası var ve her parça yalnızca kendi yerine oturur."
+      },
+      {
+        "soru": "Kurulum ne kadar sürer?",
+        "cevap": "Çok zor seviyedir; 34 parça yaklaşık 21 adımda takılır. Sakin çalışırsanız bir ila iki saat ayırın."
+      },
+      {
+        "soru": "Hangi malzemeden basılıyor?",
+        "cevap": "PLA filamentten, parçalar birbirine tam oturacak toleransla basılır. Çatı parçaları için baskıda destek kullanılabilir."
+      },
+      {
+        "soru": "Çocuklar için uygun mu?",
+        "cevap": "Küçük parça içerir; 3 yaş altı için uygun değildir. Yetişkin ya da büyük çocuk için önerilir."
+      }
+    ],
+    "seo_baslik": "Peri Evi 3D Yapboz 34 Parça | 3D Puzzle",
+    "seo_aciklama": "34 parçalı, yapıştırıcısız 3D peri evi yapbozu (puzzle). 7 katman, pim ve kırlangıç kuyruğu geçmeli. 3D baskı, PLA.",
+    "guncelleme": "2026-12-18",
+    "taslak": true,
+    "sira": 2
   }
 ]
