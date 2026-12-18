@@ -45,7 +45,7 @@
       kategori: "", etiketler: [], fiyat: 0, eski_fiyat: null,
       stok: "uretimde", uretim_suresi_gun: 3,
       parca_sayisi: 0, katman_sayisi: 0, zorluk: "", olcu_mm: "", agirlik_g: 0,
-      malzeme: "PLA", renk: "", ozellikler: [],
+      malzeme: "PLA", renk: "", renkler: [], ozellikler: [],
       shopier_url: "", gorseller: [], video: "", video_poster: "",
       sss: [{ soru: "", cevap: "" }],
       seo_baslik: "", seo_aciklama: "", guncelleme: ""
@@ -67,6 +67,7 @@
       "- stok: \"stokta\" | \"uretimde\" | \"tukendi\". uretim_suresi_gun: tam sayı.",
       "- parca_sayisi ve katman_sayisi: tam sayı. zorluk: \"Çok kolay\" | \"Kolay\" | \"Orta\" | \"Zor\" | \"Çok zor\" (+ parça aralığı). olcu_mm: \"75 × 78 × 100\". agirlik_g: gram.",
       "- malzeme: PLA / PETG / TPU gibi. renk: kısa metin. ozellikler: 2-4 kısa etiket (ör. \"Yapıştırıcısız\", \"Pimli geçme\").",
+      "- renkler: isteğe bağlı liste; her biri {ad, hex (#RRGGBB), durum: \"elimde\" | \"siparis\", gorsel: \"img/<id>/renk-<slug>.webp\", silk: true|false}. Doluysa ürün sayfasında renk seçimi zorunlu olur ve seçilen rengin görseli galeride açılır; boşsa renk seçici gösterilmez.",
       "- sss: 3-5 kısa soru-cevap (kurulum, dayanıklılık, yaş uygunluğu, parça karışması).",
       "- seo_baslik: en fazla 60 karakter. seo_aciklama: en fazla 155 karakter.",
       "- shopier_url: verdiysem yaz (https://www.shopier.com/123456), vermediysem \"\".",
@@ -92,6 +93,16 @@
     if (!u.kategori) uyari.push("Kategori boş");
     if (!u.gorseller || !u.gorseller.length) hata.push("En az 1 görsel gerekli");
     if (!(Number(u.parca_sayisi) > 0)) uyari.push("Parça sayısı girilmemiş");
+    if (u.renkler && u.renkler.length) {
+      u.renkler.forEach((k, i) => {
+        if (!k || !k.ad) hata.push("Renk " + (i + 1) + ": ad boş");
+        else {
+          if (!/^#[0-9a-fA-F]{6}$/.test(k.hex || "")) hata.push("Renk '" + k.ad + "': hex #RRGGBB biçiminde olmalı");
+          if (k.durum !== "elimde" && k.durum !== "siparis") hata.push("Renk '" + k.ad + "': durum 'elimde' ya da 'siparis' olmalı");
+          if (!k.gorsel) uyari.push("Renk '" + k.ad + "': görsel yok — galeri değişmez");
+        }
+      });
+    }
     if (u.shopier_url) {
       if (!/^https:\/\/(www\.)?shopier\.com\/[A-Za-z0-9_\-\/]+$/.test(u.shopier_url)) hata.push("Shopier linki https://www.shopier.com/... biçiminde olmalı");
     } else if (u.stok !== "tukendi") uyari.push("Shopier linki yok — 'Satın al' yerine 'WhatsApp ile sipariş' gösterilecek");
@@ -149,9 +160,24 @@ ${ld}
   }
 
   /* ---------------- bileşenler ---------------- */
+  function renkVar(u) { return Array.isArray(u.renkler) && u.renkler.filter((k) => k && k.ad).length > 0; }
+  function renkSecici(u, r) {
+    if (!renkVar(u)) return "";
+    const L = u.renkler.filter((k) => k && k.ad);
+    const dugme = (k) => `<button type="button" class="rk" role="radio" aria-checked="false" data-ad="${esc(k.ad)}" data-durum="${esc(k.durum)}" data-src="${k.gorsel ? r + esc(k.gorsel) : ""}" style="--c:${esc(k.hex)}"><i class="dot${k.silk ? " silk" : ""}"></i><span>${esc(k.ad)}</span></button>`;
+    const el = L.filter((k) => k.durum !== "siparis"), sp = L.filter((k) => k.durum === "siparis");
+    return `<fieldset class="renkler" id="renkler" data-ek="2-3"><legend>Renk seçin <b class="zor" title="zorunlu">*</b></legend>
+${el.length ? `<p class="rk-grup">Elimde — normal hazırlık süresi</p><div class="rk-list" role="radiogroup" aria-label="Elimdeki renkler">${el.map(dugme).join("")}</div>` : ""}
+${sp.length ? `<p class="rk-grup">Sipariş üzerine — temin edilip basılır, hazırlık yaklaşık 2-3 iş günü uzar</p><div class="rk-list" role="radiogroup" aria-label="Sipariş üzerine renkler">${sp.map(dugme).join("")}</div>` : ""}
+<p class="rk-not" id="rk-not" aria-live="polite">Sipariş için renk seçimi zorunludur. Silk renkler ışıltılı, saten görünümlüdür.</p></fieldset>`;
+  }
   function satinAl(u, ctx, r) {
     const a = ctx.ayarlar;
     const msg = "Merhaba, \"" + u.baslik + "\" (" + u.id + ") hakkında bilgi / sipariş vermek istiyorum.";
+    if (u.stok !== "tukendi" && renkVar(u)) {
+      if (u.shopier_url) return '<a class="btn btn-main is-off" href="#renkler" data-sip data-mod="shop" data-url="' + esc(u.shopier_url) + '" data-on="Shopier ile satın al" data-off="Önce renk seçin" aria-disabled="true">Önce renk seçin</a><a class="btn btn-ghost" href="' + esc(waLink(a, msg)) + '" target="_blank" rel="noopener">WhatsApp\'tan sor</a><p class="muted small-t rk-shop" hidden></p>';
+      return '<a class="btn btn-main btn-wa is-off" href="#renkler" data-sip data-mod="wa" data-url="' + esc(waLink(a, "")) + '" data-msg="' + esc("Merhaba, \"" + u.baslik + "\" (" + u.id + ") sipariş vermek istiyorum.") + '" data-on="WhatsApp ile sipariş ver" data-off="Önce renk seçin" aria-disabled="true">Önce renk seçin</a><p class="muted small-t">Shopier satın alma bağlantısı yakında eklenecek.</p>';
+    }
     if (u.stok === "tukendi") return '<p class="muted"><b>Şu an tükendi.</b> Yeniden basım için WhatsApp\'tan yazın.</p><a class="btn btn-ghost" href="' + esc(waLink(a, msg)) + '" target="_blank" rel="noopener">WhatsApp\'tan sor</a>';
     if (u.shopier_url) return '<a class="btn btn-main" href="' + esc(u.shopier_url) + '" target="_blank" rel="noopener">Shopier ile satın al</a><a class="btn btn-ghost" href="' + esc(waLink(a, msg)) + '" target="_blank" rel="noopener">WhatsApp\'tan sor</a>';
     return '<a class="btn btn-main btn-wa" href="' + esc(waLink(a, msg)) + '" target="_blank" rel="noopener">WhatsApp ile sipariş ver</a><p class="muted small-t">Shopier satın alma bağlantısı yakında eklenecek.</p>';
@@ -220,7 +246,7 @@ ${video}
       image: (u.gorseller || []).map(abs), sku: u.id, category: "3D yapboz", brand: { "@type": "Brand", name: a.site_adi },
     };
     if (u.malzeme) ld.material = u.malzeme;
-    if (u.renk) ld.color = u.renk;
+    if (renkVar(u)) ld.color = u.renkler.filter((k) => k && k.ad).map((k) => k.ad).join(", "); else if (u.renk) ld.color = u.renk;
     if (s) ld.url = s + "urun/" + u.slug + "/";
     if (Number(u.fiyat) > 0 && s) {
       ld.offers = { "@type": "Offer", price: Number(u.fiyat).toFixed(2), priceCurrency: "TRY", itemCondition: "https://schema.org/NewCondition", availability: stokBilgi(u).schema, url: u.shopier_url || ld.url };
@@ -233,14 +259,19 @@ ${video}
     const ozel = (u.ozellikler || []).filter(Boolean);
     const satirlar = [
       ["Parça sayısı", Number(u.parca_sayisi) > 0 ? u.parca_sayisi + " parça" : ""], ["Katman", Number(u.katman_sayisi) > 0 ? u.katman_sayisi + " katman" : ""],
-      ["Zorluk", u.zorluk], ["Tamamlanmış boyut", u.olcu_mm ? "yaklaşık " + u.olcu_mm + " mm" : ""], ["Malzeme", u.malzeme], ["Renk", u.renk],
+      ["Zorluk", u.zorluk], ["Tamamlanmış boyut", u.olcu_mm ? "yaklaşık " + u.olcu_mm + " mm" : ""], ["Malzeme", u.malzeme], ["Renk", renkVar(u) ? u.renkler.filter((k) => k && k.ad).map((k) => k.ad).join(", ") : u.renk],
       ["Ağırlık", Number(u.agirlik_g) > 0 ? u.agirlik_g + " g" : ""], ["Ürün kodu", u.id],
     ].filter((x) => x[1]).map((x) => "<tr><th>" + esc(x[0]) + "</th><td>" + esc(x[1]) + "</td></tr>").join("");
     const chips = [Number(u.parca_sayisi) > 0 ? u.parca_sayisi + " parça" : "", Number(u.katman_sayisi) > 0 ? u.katman_sayisi + " katman" : "", u.malzeme].concat(ozel).filter(Boolean).map((x) => "<li>" + esc(x) + "</li>").join("");
     const thumbs = g.map((x, i) => `<button class="th${i === 0 ? " on" : ""}" type="button" data-src="${r}${esc(x)}" data-alt="${esc(u.baslik)} ${i + 1}" aria-label="Görsel ${i + 1}"><img src="${r}${esc(x)}" alt="" width="120" height="120" loading="lazy"></button>`).join("");
+    const stickyBtn = u.stok !== "tukendi" && renkVar(u)
+      ? (u.shopier_url ? `<a class="btn btn-main small is-off" href="#renkler" data-sip data-mod="shop" data-url="${esc(u.shopier_url)}" data-on="Satın al" data-off="Renk seçin" aria-disabled="true">Renk seçin</a>`
+        : `<a class="btn btn-main small is-off" href="#renkler" data-sip data-mod="wa" data-url="${esc(waLink(a, ""))}" data-msg="${esc("Merhaba, \"" + u.baslik + "\" (" + u.id + ") sipariş vermek istiyorum.")}" data-on="Sipariş ver" data-off="Renk seçin" aria-disabled="true">Renk seçin</a>`)
+      : "";
     const adimlar = [["Ana sayfa", ""], [u.baslik, "urun/" + u.slug + "/"]];
     const msg = "Merhaba, \"" + u.baslik + "\" (" + u.id + ") hakkında soru sormak istiyorum.";
     const sticky = u.shopier_url && u.stok !== "tukendi" ? ["Satın al", u.shopier_url] : ["Sipariş ver", waLink(a, msg)];
+    const stickyNormal = `<a class="btn btn-main small" href="${esc(sticky[1])}" target="_blank" rel="noopener">${sticky[0]}</a>`;
     const video = u.video ? `<section class="sec"><div class="wrap narrow"><h2>Montaj videosu</h2>
 <video controls preload="none" playsinline${u.video_poster ? ` poster="${r}${esc(u.video_poster)}"` : ""} width="1280" height="720"><source src="${r}${esc(u.video)}" type="video/mp4"></video>
 <p class="muted center">Parçalar sırayla yükselir ve yerine oturur; tamamlanan yapboz 360° döner.</p></div></section>` : "";
@@ -255,6 +286,7 @@ ${video}
     <p class="lead">${esc(u.kisa_aciklama || "")}</p>
     <ul class="chips">${chips}</ul>
     ${fiyatHtml(u, "buyuk")}
+    ${renkSecici(u, r)}
     <div class="actions col">${satinAl(u, ctx, r)}</div>
     <p class="muted small-t">Siparişe göre basılır · hazırlık yaklaşık ${Number(u.uretim_suresi_gun) || 3} iş günü${a.kargo_bilgi ? " · " + esc(a.kargo_bilgi) : ""} · Shopier ile güvenli ödeme</p>
     <table class="spec"><tbody>${satirlar}</tbody></table>
@@ -265,7 +297,7 @@ ${video}
 ${(u.sss || []).some((q) => q.soru && q.cevap) ? `<section class="sec alt"><div class="wrap narrow"><h2>Sık sorulanlar</h2>${sssHtml(u.sss)}</div></section>` : ""}
 ${benzer.length ? `<section class="sec"><div class="wrap"><h2>Diğer yapbozlar</h2><div class="grid">${benzer.map((x) => kart(x, r)).join("")}</div></div></section>` : ""}
 <section class="sec ${benzer.length ? "alt" : ""}"><div class="wrap narrow center"><div class="actions">${satinAl(u, ctx, r)}</div></div></section>
-<div class="sticky"><span>${esc(kisaAd(u))} · ${Number(u.parca_sayisi) > 0 ? esc(u.parca_sayisi) + " parça" : "yapboz"}</span><a class="btn btn-main small" href="${esc(sticky[1])}" target="_blank" rel="noopener">${sticky[0]}</a></div>`;
+<div class="sticky"><span class="st-ad">${esc(kisaAd(u))} · ${Number(u.parca_sayisi) > 0 ? esc(u.parca_sayisi) + " parça" : "yapboz"}</span>${stickyBtn || stickyNormal}</div>`;
     const ld = [urunLd(u, ctx), breadcrumbLd(ctx, adimlar)];
     const sss = (u.sss || []).filter((q) => q.soru && q.cevap);
     if (sss.length) ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: sss.map((q) => ({ "@type": "Question", name: q.soru, acceptedAnswer: { "@type": "Answer", text: q.cevap } })) });

@@ -38,6 +38,8 @@ td img{width:44px;height:44px;object-fit:contain;background:var(--z);border-radi
 .rozet{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:1px 8px}
 .r-h{background:#fee2e2;color:#7f1d1d}.r-u{background:#fef3c7;color:#78350f}.r-ok{background:#dcfce7;color:#14532d}.r-t{background:#e5e7eb;color:#374151}
 .mesajlar{margin:0;padding-left:18px;font-size:.88rem}.mesajlar .h{color:var(--h)}.mesajlar .u{color:var(--u)}
+.renk-satir{display:grid;gap:6px;grid-template-columns:1.2fr 70px 1fr 70px 2fr auto auto;align-items:end;margin-bottom:6px}.renk-satir input[type=color]{height:38px;padding:2px}
+@media (max-width:820px){.renk-satir{grid-template-columns:1fr 1fr}}
 .sss-satir{display:grid;gap:6px;grid-template-columns:1fr 2fr auto;align-items:end;margin-bottom:6px}
 @media (max-width:820px){.sss-satir{grid-template-columns:1fr}}
 .gorseller{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -130,6 +132,11 @@ video.onizle{max-width:320px;border-radius:10px;background:#000;display:block;ma
           <label>Renk<input name="renk"></label>
           <label class="gen">Öne çıkan özellikler<input name="ozellikler" placeholder="virgülle: Yapıştırıcısız, Pimli geçme"><small>Ürün sayfasında etiket olarak görünür.</small></label>
         </div>
+      </div>
+      <div class="kutu"><h2>Renkler (renk seçimi)</h2>
+        <p class="ipucu">Doluysa ürün sayfasında renk seçimi ZORUNLU olur ve seçilen rengin görseli galeride açılır. Boşsa renk seçici görünmez. Durum: “elimde” normal hazırlık, “sipariş” +2-3 iş günü notu. Görsel dosyası img/&lt;kod&gt;/ altında olmalı.</p>
+        <div id="renk-liste"></div>
+        <button type="button" id="renk-ekle">＋ Renk ekle</button>
       </div>
       <div class="kutu"><h2>Metinler</h2>
         <div class="izg">
@@ -342,8 +349,24 @@ function formAc(id) {
     else el.value = u[el.name] ?? "";
   }
   $("#sss-liste").innerHTML = ""; (u.sss || []).forEach(sssSatir);
+  $("#renk-liste").innerHTML = ""; (u.renkler || []).forEach(renkSatir);
   sayacGuncelle(); gorselCiz(); videoDurum(); mesajGoster(U.dogrula(u, veri.urunler)); sekme("duzenle");
 }
+function renkSatir(k = {}) {
+  const d = document.createElement("div"); d.className = "renk-satir";
+  d.innerHTML = `<label>Ad<input data-r="ad" value="${esc(k.ad || "")}"></label><label>Renk<input type="color" data-r="hex" value="${esc(k.hex || "#888888")}"></label><label>Durum<select data-r="durum"><option value="elimde"${k.durum === "siparis" ? "" : " selected"}>Elimde</option><option value="siparis"${k.durum === "siparis" ? " selected" : ""}>Sipariş üzerine</option></select></label><label>Silk<input type="checkbox" data-r="silk"${k.silk ? " checked" : ""}></label><label>Görsel yolu<input data-r="gorsel" value="${esc(k.gorsel || "")}" placeholder="img/Y0002/renk-siyah.webp"></label><button type="button" class="kucuk" data-r-sec>🖼️ Görsel seç</button><button type="button" class="kucuk tehlike" data-r-sil>✕</button>`;
+  $("[data-r-sil]", d).addEventListener("click", () => d.remove());
+  $("[data-r-sec]", d).addEventListener("click", () => {
+    const u = secili(); if (!u || !klasorGerekli()) return; const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+    inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try {
+      const r = await resimIsle(f, { uzunKenar: 1600, filigran: "" }); const ad = U.slugla($('[data-r="ad"]', d).value || "renk");
+      const yol = "img/" + u.id + "/renk-" + ad + ".webp"; await FS.yaz(yol, r.blob); $('[data-r="gorsel"]', d).value = yol; yuzen("Renk görseli yazıldı: " + yol);
+    } catch (err) { alert(err.message); } };
+    inp.click();
+  });
+  $("#renk-liste").appendChild(d);
+}
+$("#renk-ekle").addEventListener("click", () => renkSatir());
 function sssSatir(s = {}) {
   const d = document.createElement("div"); d.className = "sss-satir";
   d.innerHTML = `<label>Soru<input data-s="soru" value="${esc(s.soru || "")}"></label><label>Cevap<textarea data-s="cevap" rows="2">${esc(s.cevap || "")}</textarea></label><button type="button" class="kucuk tehlike">✕</button>`;
@@ -362,6 +385,7 @@ function formdanOku() {
     else y[el.name] = el.value.trim();
   }
   y.slug = y.slug || benzersizSlug(U.slugla(y.baslik), y.id);
+  y.renkler = $$(".renk-satir", form).map((d) => ({ ad: $('[data-r="ad"]', d).value.trim(), hex: $('[data-r="hex"]', d).value, durum: $('[data-r="durum"]', d).value, gorsel: $('[data-r="gorsel"]', d).value.trim(), silk: $('[data-r="silk"]', d).checked })).filter((k) => k.ad);
   y.sss = $$(".sss-satir", form).map((d) => ({ soru: $('[data-s="soru"]', d).value.trim(), cevap: $('[data-s="cevap"]', d).value.trim() })).filter((s) => s.soru || s.cevap);
   y.guncelleme = new Date().toISOString().slice(0, 10);
   return y;
@@ -502,6 +526,7 @@ function normallestir(h) {
   LISTE.forEach((k) => { if (typeof u[k] === "string") u[k] = u[k].split(",").map((x) => x.trim()).filter(Boolean); if (!Array.isArray(u[k])) u[k] = []; });
   if (Array.isArray(u.aciklama)) u.aciklama = u.aciklama.join("\n\n");
   u.sss = (Array.isArray(u.sss) ? u.sss : []).filter((s) => s && (s.soru || s.cevap));
+  u.renkler = (Array.isArray(u.renkler) ? u.renkler : []).filter((k) => k && k.ad).map((k) => ({ ad: String(k.ad), hex: k.hex || "#888888", durum: k.durum === "siparis" ? "siparis" : "elimde", gorsel: k.gorsel || "", silk: !!k.silk }));
   u.stok = U.STOK[u.stok] ? u.stok : "uretimde"; u.slug = U.slugla(u.slug || u.baslik);
   return u;
 }

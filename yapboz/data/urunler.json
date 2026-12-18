@@ -24,11 +24,105 @@
     "olcu_mm": "75 × 78 × 100",
     "agirlik_g": 130,
     "malzeme": "PLA",
-    "renk": "Katman katman renkli (taban krem, kırmızı, yeşil, mavi, mor)",
+    "renk": "Seçtiğiniz renkte (13 seçenek; Silk ve mat PLA)",
+    "renkler": [
+      {
+        "ad": "Silk Sarı",
+        "hex": "#d4a83a",
+        "durum": "elimde",
+        "gorsel": "img/Y0001/renk-silk-sari.webp",
+        "silk": true
+      },
+      {
+        "ad": "Silk Kırmızı",
+        "hex": "#b3252b",
+        "durum": "elimde",
+        "gorsel": "img/Y0001/renk-silk-kirmizi.webp",
+        "silk": true
+      },
+      {
+        "ad": "Silk Gri",
+        "hex": "#8a9096",
+        "durum": "elimde",
+        "gorsel": "img/Y0001/renk-silk-gri.webp",
+        "silk": true
+      },
+      {
+        "ad": "Siyah",
+        "hex": "#1f1f22",
+        "durum": "elimde",
+        "gorsel": "img/Y0001/renk-siyah.webp",
+        "silk": false
+      },
+      {
+        "ad": "Yeşil",
+        "hex": "#2e8b4f",
+        "durum": "elimde",
+        "gorsel": "img/Y0001/renk-yesil.webp",
+        "silk": false
+      },
+      {
+        "ad": "Kahverengi",
+        "hex": "#6b4428",
+        "durum": "elimde",
+        "gorsel": "img/Y0001/renk-kahverengi.webp",
+        "silk": false
+      },
+      {
+        "ad": "Pembe",
+        "hex": "#e86fa0",
+        "durum": "elimde",
+        "gorsel": "img/Y0001/renk-pembe.webp",
+        "silk": false
+      },
+      {
+        "ad": "Beyaz",
+        "hex": "#ededed",
+        "durum": "siparis",
+        "gorsel": "img/Y0001/renk-beyaz.webp",
+        "silk": false
+      },
+      {
+        "ad": "Mavi",
+        "hex": "#2f6fc4",
+        "durum": "siparis",
+        "gorsel": "img/Y0001/renk-mavi.webp",
+        "silk": false
+      },
+      {
+        "ad": "Turuncu",
+        "hex": "#ee7a1e",
+        "durum": "siparis",
+        "gorsel": "img/Y0001/renk-turuncu.webp",
+        "silk": false
+      },
+      {
+        "ad": "Mor",
+        "hex": "#7b4db5",
+        "durum": "siparis",
+        "gorsel": "img/Y0001/renk-mor.webp",
+        "silk": false
+      },
+      {
+        "ad": "Silk Gümüş",
+        "hex": "#acb4b5",
+        "durum": "siparis",
+        "gorsel": "img/Y0001/renk-silk-gumus.webp",
+        "silk": true
+      },
+      {
+        "ad": "Silk Mavi",
+        "hex": "#4c9fd6",
+        "durum": "siparis",
+        "gorsel": "img/Y0001/renk-silk-mavi.webp",
+        "silk": true
+      }
+    ],
     "ozellikler": [
       "Yapıştırıcısız",
       "Pimli geçme",
-      "Kırlangıç kuyruğu"
+      "Kırlangıç kuyruğu",
+      "Renk seçenekli"
     ],
     "shopier_url": "",
     "gorseller": [
@@ -58,15 +152,15 @@
         "cevap": "Katmanlar birbirine göre döndürülmüş ve pimlerle bağlanmıştır; tamamlanan elma tek parça gibi taşınabilir. Düşürmeyin, bu bir oyuncak değil, sergi yapbozudur."
       },
       {
-        "soru": "Çocuklar için uygun mu?",
-        "cevap": "Küçük parça içerir; 3 yaş altı çocuklar için uygun değildir. Çok zor seviyededir, yetişkin ya da büyük çocuk için önerilir."
+        "soru": "Hangi renkleri seçebilirim?",
+        "cevap": "Ürün sayfasında renk seçmeniz gerekir. Elimdeki renkler (Silk Sarı, Silk Kırmızı, Silk Gri, Siyah, Yeşil, Kahverengi, Pembe) normal hazırlık süresiyle basılır. Beyaz, Mavi, Turuncu, Mor, Silk Gümüş ve Silk Mavi sipariş üzerine temin edilir; hazırlık yaklaşık 2-3 iş günü uzar. Renk fiyatı değiştirmez. Parçalar seçtiğiniz tek renkte basılır; görsellerdeki hafif ton farkı yalnızca katmanları ayırt etmek içindir."
       }
     ],
     "seo_baslik": "Elma 3D Yapboz 37 Parça | 3D Puzzle",
     "seo_aciklama": "37 parçalı, yapıştırıcısız 3D elma yapbozu (puzzle). Katman katman kurulur, pim ve kırlangıç kuyruğu ile birbirine geçer. 3D baskı, PLA.",
     "guncelleme": "2026-12-18",
-    "sira": 1,
-    "taslak": false
+    "taslak": false,
+    "sira": 1
   },
   {
     "id": "Y0002",
@@ -93,22 +187,114 @@
     "olcu_mm": "80 × 89 × 100",
     "agirlik_g": 150,
     "malzeme": "PLA",
-    "renk": "Katman katman renkli (taban krem, kırmızı, yeşil, mavi, mor, turuncu, pembe)",
+    "renk": "Seçtiğiniz renkte (13 seçenek; Silk ve mat PLA)",
+    "renkler": [
+      {
+        "ad": "Silk Sarı",
+        "hex": "#d4a83a",
+        "durum": "elimde",
+        "gorsel": "img/Y0002/renk-silk-sari.webp",
+        "silk": true
+      },
+      {
+        "ad": "Silk Kırmızı",
+        "hex": "#b3252b",
+        "durum": "elimde",
+        "gorsel": "img/Y0002/renk-silk-kirmizi.webp",
+        "silk": true
+      },
+      {
+        "ad": "Silk Gri",
+        "hex": "#8a9096",
+        "durum": "elimde",
+        "gorsel": "img/Y0002/renk-silk-gri.webp",
+        "silk": true
+      },
+      {
+        "ad": "Siyah",
+        "hex": "#1f1f22",
+        "durum": "elimde",
+        "gorsel": "img/Y0002/renk-siyah.webp",
+        "silk": false
+      },
+      {
+        "ad": "Yeşil",
+        "hex": "#2e8b4f",
+        "durum": "elimde",
+        "gorsel": "img/Y0002/renk-yesil.webp",
+        "silk": false
+      },
+      {
+        "ad": "Kahverengi",
+        "hex": "#6b4428",
+        "durum": "elimde",
+        "gorsel": "img/Y0002/renk-kahverengi.webp",
+        "silk": false
+      },
+      {
+        "ad": "Pembe",
+        "hex": "#e86fa0",
+        "durum": "elimde",
+        "gorsel": "img/Y0002/renk-pembe.webp",
+        "silk": false
+      },
+      {
+        "ad": "Beyaz",
+        "hex": "#ededed",
+        "durum": "siparis",
+        "gorsel": "img/Y0002/renk-beyaz.webp",
+        "silk": false
+      },
+      {
+        "ad": "Mavi",
+        "hex": "#2f6fc4",
+        "durum": "siparis",
+        "gorsel": "img/Y0002/renk-mavi.webp",
+        "silk": false
+      },
+      {
+        "ad": "Turuncu",
+        "hex": "#ee7a1e",
+        "durum": "siparis",
+        "gorsel": "img/Y0002/renk-turuncu.webp",
+        "silk": false
+      },
+      {
+        "ad": "Mor",
+        "hex": "#7b4db5",
+        "durum": "siparis",
+        "gorsel": "img/Y0002/renk-mor.webp",
+        "silk": false
+      },
+      {
+        "ad": "Silk Gümüş",
+        "hex": "#acb4b5",
+        "durum": "siparis",
+        "gorsel": "img/Y0002/renk-silk-gumus.webp",
+        "silk": true
+      },
+      {
+        "ad": "Silk Mavi",
+        "hex": "#4c9fd6",
+        "durum": "siparis",
+        "gorsel": "img/Y0002/renk-silk-mavi.webp",
+        "silk": true
+      }
+    ],
     "ozellikler": [
       "Yapıştırıcısız",
       "Pimli geçme",
       "Kırlangıç kuyruğu",
-      "7 katman"
+      "7 katman",
+      "Renk seçenekli"
     ],
     "shopier_url": "",
     "gorseller": [
       "img/Y0002/1.webp",
+      "img/Y0002/2.webp",
+      "img/Y0002/3.webp",
       "img/Y0002/4.webp",
-      "img/Y0002/7.webp",
-      "img/Y0002/10.webp",
-      "img/Y0002/13.webp",
-      "img/Y0002/16.webp",
-      "img/Y0002/18.webp"
+      "img/Y0002/5.webp"
     ],
     "video": "video/Y0002.mp4",
     "video_poster": "img/Y0002/video-kapak.webp",
@@ -130,8 +316,8 @@
         "cevap": "PLA filamentten, parçalar birbirine tam oturacak toleransla basılır. Çatı parçaları için baskıda destek kullanılabilir."
       },
       {
-        "soru": "Çocuklar için uygun mu?",
-        "cevap": "Küçük parça içerir; 3 yaş altı için uygun değildir. Yetişkin ya da büyük çocuk için önerilir."
+        "soru": "Hangi renkleri seçebilirim?",
+        "cevap": "Ürün sayfasında renk seçmeniz gerekir. Elimdeki renkler (Silk Sarı, Silk Kırmızı, Silk Gri, Siyah, Yeşil, Kahverengi, Pembe) normal hazırlık süresiyle basılır. Beyaz, Mavi, Turuncu, Mor, Silk Gümüş ve Silk Mavi sipariş üzerine temin edilir; hazırlık yaklaşık 2-3 iş günü uzar. Renk fiyatı değiştirmez. Parçalar seçtiğiniz tek renkte basılır; görsellerdeki hafif ton farkı yalnızca katmanları ayırt etmek içindir."
       }
     ],
     "seo_baslik": "Peri Evi 3D Yapboz 34 Parça | 3D Puzzle",
