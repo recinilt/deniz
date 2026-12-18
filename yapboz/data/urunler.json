@@ -1,0 +1,70 @@
+[
+  {
+    "id": "Y0001",
+    "slug": "elma-3d-yapboz-37-parca",
+    "baslik": "Elma 3D Yapboz — 37 Parça",
+    "ad": "Elma",
+    "kisa_aciklama": "Katman katman kurulan, yapıştırıcısız 37 parçalık 3D elma yapbozu (puzzle). Parçalar pim ve kırlangıç kuyruğuyla geçer; kurulunca tek parça gibi durur.",
+    "aciklama": "Elma, 5 katmandan ve 37 parçadan oluşan 3D baskı bir yapbozdur. Alttaki tabandan başlayıp üste doğru katman katman kurarsınız; her parça yalnızca kendi yerine oturur.\n\nParçalar yapıştırıcı olmadan, pimler ve kayarak kilitlenen kırlangıç kuyruğu kanallarıyla birbirine bağlanır. Her katman bir öncekine göre döndürülmüştür; böylece derzler üst üste gelmez ve tamamlanan elma sağlam, tek parça gibi durur.\n\nHer parçanın üzerinde numarası vardır. Son parça (sap ve yaprak) en son takılır. Tamamlanan yapboz masada, rafta ya da hediye olarak sergilenebilir.",
+    "kategori": "Meyve serisi",
+    "etiketler": [
+      "3d yapboz",
+      "puzzle",
+      "elma",
+      "3d baskı",
+      "hediye"
+    ],
+    "fiyat": 899,
+    "eski_fiyat": null,
+    "stok": "uretimde",
+    "uretim_suresi_gun": 3,
+    "parca_sayisi": 37,
+    "katman_sayisi": 5,
+    "zorluk": "Çok zor (31+ parça)",
+    "olcu_mm": "75 × 78 × 100",
+    "agirlik_g": 130,
+    "malzeme": "PLA",
+    "renk": "Katman katman renkli (taban krem, kırmızı, yeşil, mavi, mor)",
+    "ozellikler": [
+      "Yapıştırıcısız",
+      "Pimli geçme",
+      "Kırlangıç kuyruğu"
+    ],
+    "shopier_url": "",
+    "gorseller": [
+      "img/Y0001/1.webp",
+      "img/Y0001/2.webp",
+      "img/Y0001/3.webp",
+      "img/Y0001/4.webp",
+      "img/Y0001/5.webp"
+    ],
+    "video": "video/Y0001.mp4",
+    "video_poster": "img/Y0001/video-kapak.webp",
+    "sss": [
+      {
+        "soru": "Yapıştırıcı gerekiyor mu?",
+        "cevap": "Hayır. Parçalar pim ve kırlangıç kuyruğu geçmeleriyle kilitlenir; yapıştırıcı gerekmez."
+      },
+      {
+        "soru": "Parçaları karıştırırsam ne olur?",
+        "cevap": "Her parçanın numarası var ve her parça yalnızca kendi yerine oturur. Yanlış yere takılmaz."
+      },
+      {
+        "soru": "Hangi malzemeden basılıyor?",
+        "cevap": "PLA filamentten, parçalar birbirine tam oturacak toleransla basılır."
+      },
+      {
+        "soru": "Tamamlanınca dağılır mı?",
+        "cevap": "Katmanlar birbirine göre döndürülmüş ve pimlerle bağlanmıştır; tamamlanan elma tek parça gibi taşınabilir. Düşürmeyin, bu bir oyuncak değil, sergi yapbozudur."
+      },
+      {
+        "soru": "Çocuklar için uygun mu?",
+        "cevap": "Küçük parça içerir; 3 yaş altı çocuklar için uygun değildir. Çok zor seviyededir, yetişkin ya da büyük çocuk için önerilir."
+      }
+    ],
+    "seo_baslik": "Elma 3D Yapboz 37 Parça | 3D Puzzle",
+    "seo_aciklama": "37 parçalı, yapıştırıcısız 3D elma yapbozu (puzzle). Katman katman kurulur, pim ve kırlangıç kuyruğu ile birbirine geçer. 3D baskı, PLA.",
+    "guncelleme": "2026-12-18",
+    "sira": 1
+  }
+]

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Yönetim paneli</title>
+<link rel="icon" href="assets/ikon.svg" type="image/svg+xml">
+<style>
+:root{--z:#f4f5f7;--k:#fff;--y:#16181d;--s:#5b6270;--c:#dfe3e8;--a:#c4342c;--h:#b91c1c;--u:#b45309;--ok:#15803d;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:var(--z);color:var(--y)}
+header{position:sticky;top:0;z-index:10;background:var(--k);border-bottom:1px solid var(--c);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:1.05rem;margin:0 12px 0 0;display:flex;gap:8px;align-items:center}
+header h1 img{width:24px;height:24px}
+.durum{font-size:.85rem;color:var(--s)}.durum b{color:var(--y)}.bosluk{flex:1}
+nav.sekmeler{display:flex;gap:4px;flex-wrap:wrap;padding:8px 16px;background:var(--k);border-bottom:1px solid var(--c);position:sticky;top:57px;z-index:9}
+nav.sekmeler button{border:0;background:none;padding:8px 14px;border-radius:8px;font:inherit;font-weight:600;color:var(--s);cursor:pointer}
+nav.sekmeler button[aria-selected=true]{background:var(--z);color:var(--y)}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section[role=tabpanel]{display:none}section[role=tabpanel].acik{display:block}
+.kutu{background:var(--k);border:1px solid var(--c);border-radius:12px;padding:16px;margin-bottom:16px}
+.kutu h2{margin:0 0 12px;font-size:1.1rem}.kutu h3{margin:16px 0 8px;font-size:1rem}
+button,.btn{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--c);background:var(--k);color:var(--y);padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+button.ana{background:var(--a);border-color:var(--a);color:#fff}
+button.tehlike{color:var(--h);border-color:#fecaca}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.kucuk{padding:4px 8px;font-size:.85rem}
+input,select,textarea{font:inherit;color:var(--y);background:var(--k);border:1px solid var(--c);border-radius:8px;padding:7px 9px;width:100%}
+textarea{resize:vertical}input[type=checkbox]{width:auto}
+label{display:flex;flex-direction:column;gap:3px;font-weight:600;font-size:.88rem}
+label small,.ipucu{font-weight:400;color:var(--s);font-size:.8rem}
+.izg{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.izg .gen{grid-column:1/-1}
+.satir{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--c);text-align:left;vertical-align:middle}th{background:var(--z)}
+td img{width:44px;height:44px;object-fit:contain;background:var(--z);border-radius:6px}
+.rozet{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:1px 8px}
+.r-h{background:#fee2e2;color:#7f1d1d}.r-u{background:#fef3c7;color:#78350f}.r-ok{background:#dcfce7;color:#14532d}.r-t{background:#e5e7eb;color:#374151}
+.mesajlar{margin:0;padding-left:18px;font-size:.88rem}.mesajlar .h{color:var(--h)}.mesajlar .u{color:var(--u)}
+.sss-satir{display:grid;gap:6px;grid-template-columns:1fr 2fr auto;align-items:end;margin-bottom:6px}
+@media (max-width:820px){.sss-satir{grid-template-columns:1fr}}
+.gorseller{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.gorsel{width:130px;border:1px solid var(--c);border-radius:10px;overflow:hidden;background:var(--z)}
+.gorsel img{width:130px;height:130px;object-fit:contain;display:block}
+.gorsel .satir{padding:4px;justify-content:space-between;gap:2px}
+.birak{border:2px dashed var(--c);border-radius:12px;padding:18px;text-align:center;color:var(--s);cursor:pointer;background:var(--z)}
+.birak.uzerinde{border-color:var(--a);color:var(--a)}
+.gunluk{background:#0f1115;color:#d1fae5;font:12px/1.5 ui-monospace,Consolas,monospace;border-radius:10px;padding:12px;max-height:360px;overflow:auto;white-space:pre-wrap}
+.uyari-bant{background:#fef3c7;color:#78350f;border:1px solid #fde68a;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.hata-bant{background:#fee2e2;color:#7f1d1d;border:1px solid #fecaca;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.ok-bant{background:#dcfce7;color:#14532d;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.sayac{font-size:.75rem;color:var(--s);font-weight:400}.sayac.asim{color:var(--h);font-weight:700}
+.yuzen{position:fixed;right:16px;bottom:16px;background:var(--y);color:#fff;padding:10px 16px;border-radius:10px;z-index:50;font-weight:600;max-width:80vw}
+video.onizle{max-width:320px;border-radius:10px;background:#000;display:block;margin:8px 0}
+[hidden]{display:none!important}
+</style>
+<script src="assets/uretici.js"></script>
+</head>
+<body>
+<header>
+  <h1><img src="assets/ikon.svg" alt="">Yönetim paneli</h1>
+  <span class="durum" id="klasor-durum">Klasör seçilmedi</span>
+  <button type="button" id="klasor-sec">📁 Site klasörünü seç</button>
+  <button type="button" id="izin-yenile" hidden>🔓 Klasör iznini yenile</button>
+  <span class="bosluk"></span>
+  <span class="durum" id="degisim-durum"></span>
+  <button type="button" class="ana" id="ust-olustur" disabled>⚙️ Siteyi oluştur</button>
+</header>
+<nav class="sekmeler" role="tablist">
+  <button role="tab" aria-selected="true" data-sekme="urunler">Yapbozlar</button>
+  <button role="tab" aria-selected="false" data-sekme="duzenle">Yapboz düzenle</button>
+  <button role="tab" aria-selected="false" data-sekme="ice">JSON içe aktar</button>
+  <button role="tab" aria-selected="false" data-sekme="ayarlar">Ayarlar</button>
+  <button role="tab" aria-selected="false" data-sekme="yayin">Siteyi oluştur &amp; yayınla</button>
+</nav>
+<main>
+  <div class="hata-bant" id="tarayici-uyari" hidden>Bu tarayıcı klasöre yazmayı desteklemiyor. Paneli <b>Chrome</b> veya <b>Edge</b> ile, <b>PANELI-AC.bat</b> (ya da VS Code Live Server) üzerinden açın: http://localhost:8765/yonetim.html</div>
+  <div class="uyari-bant" id="klasor-uyari">Başlamak için <b>📁 Site klasörünü seç</b> düğmesiyle bilgisayarınızdaki site klasörünü (içinde <code>data</code> ve <code>assets</code> olan; ör. depodaki <code>yapboz</code> klasörü) seçin.</div>
+
+  <!-- YAPBOZLAR -->
+  <section role="tabpanel" id="s-urunler" class="acik">
+    <div class="kutu">
+      <div class="satir" style="margin-bottom:12px">
+        <button type="button" class="ana" id="yeni-urun">＋ Yeni yapboz</button>
+        <input id="urun-ara" type="search" placeholder="Ara: başlık, kod, kategori…" style="max-width:320px">
+        <span class="bosluk"></span><span class="durum" id="urun-sayi"></span>
+      </div>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th></th><th>Kod</th><th>Başlık</th><th>Parça</th><th>Fiyat</th><th>Stok</th><th>Durum</th><th>Sıra</th><th></th></tr></thead>
+        <tbody id="urun-tablo"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- DÜZENLE -->
+  <section role="tabpanel" id="s-duzenle">
+    <div class="kutu" id="duzenle-bos"><p>Düzenlemek için <b>Yapbozlar</b> sekmesinden bir yapboz seçin ya da yeni ekleyin.</p></div>
+    <form id="urun-form" hidden autocomplete="off">
+      <div class="kutu">
+        <div class="satir"><h2 style="margin:0" id="form-baslik">Yapboz</h2><span class="bosluk"></span>
+          <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" name="taslak"> Taslak (sitede gösterme)</label>
+          <button type="submit" class="ana">💾 Kaydet</button></div>
+        <div id="form-mesaj" style="margin-top:10px"></div>
+      </div>
+      <div class="kutu"><h2>Temel bilgiler</h2>
+        <div class="izg">
+          <label>Ürün kodu<input name="id" readonly><small>Otomatik; görsel klasörü bu koda bağlıdır.</small></label>
+          <label class="gen">Başlık <span class="sayac" data-sayac="baslik" data-sinir="90"></span><input name="baslik" required maxlength="140" placeholder="Elma 3D Yapboz — 37 Parça"></label>
+          <label>Kısa ad<input name="ad" placeholder="Elma"><small>Düğme ve çubuklarda kullanılır.</small></label>
+          <label>Adres (slug)<input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="otomatik"><small>Boşsa başlıktan üretilir. Yayından sonra değiştirmeyin.</small></label>
+          <label>Kategori<input name="kategori" list="kategori-liste" placeholder="Meyve serisi"></label>
+          <label>Etiketler<input name="etiketler" placeholder="virgülle: 3d yapboz, elma"></label>
+          <label>Sıra<input name="sira" type="number" min="1" step="1"><small>Küçük sayı önde; 1. sıradaki ana sayfa vitrinindedir.</small></label>
+          <label>Fiyat (TL)<input name="fiyat" type="number" min="0" step="0.01"><small>0 ise fiyat gösterilmez.</small></label>
+          <label>Eski fiyat (TL)<input name="eski_fiyat" type="number" min="0" step="0.01"><small>İndirim göstermek için.</small></label>
+          <label>Stok<select name="stok"><option value="stokta">Stokta</option><option value="uretimde">Siparişe üretim</option><option value="tukendi">Tükendi</option></select></label>
+          <label>Hazırlık (iş günü)<input name="uretim_suresi_gun" type="number" min="0" step="1"></label>
+          <label class="gen">Shopier ürün linki<input name="shopier_url" type="url" placeholder="https://www.shopier.com/655165"><small>Shopier'de ürünün altındaki link. Boşsa “WhatsApp ile sipariş” gösterilir.</small></label>
+        </div>
+      </div>
+      <div class="kutu"><h2>Yapboz bilgileri</h2>
+        <div class="izg">
+          <label>Parça sayısı<input name="parca_sayisi" type="number" min="0" step="1"></label>
+          <label>Katman sayısı<input name="katman_sayisi" type="number" min="0" step="1"></label>
+          <label>Zorluk<input name="zorluk" list="zorluk-liste" placeholder="Çok zor (31+ parça)"></label>
+          <label>Tamamlanmış boyut (mm)<input name="olcu_mm" placeholder="75 × 78 × 100"></label>
+          <label>Ağırlık (g)<input name="agirlik_g" type="number" min="0" step="1"></label>
+          <label>Malzeme<input name="malzeme" list="malzeme-liste"></label>
+          <label>Renk<input name="renk"></label>
+          <label class="gen">Öne çıkan özellikler<input name="ozellikler" placeholder="virgülle: Yapıştırıcısız, Pimli geçme"><small>Ürün sayfasında etiket olarak görünür.</small></label>
+        </div>
+      </div>
+      <div class="kutu"><h2>Metinler</h2>
+        <div class="izg">
+          <label class="gen">Kısa açıklama <span class="sayac" data-sayac="kisa_aciklama" data-sinir="160"></span><textarea name="kisa_aciklama" rows="2"></textarea></label>
+          <label class="gen">Açıklama<textarea name="aciklama" rows="8"></textarea><small>Paragraflar arasında boş satır bırakın.</small></label>
+          <label class="gen">SEO başlık <span class="sayac" data-sayac="seo_baslik" data-sinir="60"></span><input name="seo_baslik"></label>
+          <label class="gen">SEO açıklama <span class="sayac" data-sayac="seo_aciklama" data-sinir="155"></span><textarea name="seo_aciklama" rows="2"></textarea></label>
+        </div>
+      </div>
+      <div class="kutu"><h2>Görseller</h2>
+        <p class="ipucu">İlk görsel kapak olur (ana sayfa, kart ve paylaşım görseli). En az 1 görsel zorunlu; Google en az 500×500 piksel ister. Görseller WebP'ye çevrilir, uzun kenar 1600 px'e küçültülür, EXIF bilgileri silinir. Önerilen: kare (1:1) görsel.</p>
+        <div class="gorseller" id="gorsel-liste"></div>
+        <div class="birak" id="gorsel-birak" tabindex="0">📷 Görselleri buraya bırakın veya tıklayın<input type="file" id="gorsel-dosya" accept="image/*" multiple hidden></div>
+        <label style="flex-direction:row;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="filigran-ac"> Filigran ekle (<span id="filigran-metin">Ayarlar'da tanımlı değil</span>)</label>
+        <h3>Montaj videosu (isteğe bağlı)</h3>
+        <p class="ipucu">MP4 seçin (önerilen ≤ 25 MB; GitHub dosya sınırı 100 MB). Kapak görseli videodan otomatik üretilir.</p>
+        <p id="video-durum" class="ipucu"></p>
+        <video class="onizle" id="video-onizle" controls hidden></video>
+        <div class="satir">
+          <button type="button" id="video-yukle">🎬 Video seç</button><input type="file" id="video-dosya" accept="video/mp4" hidden>
+          <button type="button" class="tehlike" id="video-sil">Videoyu kaldır</button>
+        </div>
+      </div>
+      <div class="kutu"><h2>Sık sorulanlar (ürüne özel)</h2>
+        <div id="sss-liste"></div>
+        <button type="button" id="sss-ekle">＋ Soru ekle</button>
+      </div>
+      <div class="kutu satir"><button type="submit" class="ana">💾 Kaydet</button><span class="ipucu">Kaydettikten sonra “Siteyi oluştur” ile sayfalar güncellenir.</span></div>
+    </form>
+  </section>
+
+  <!-- JSON İÇE AKTAR -->
+  <section role="tabpanel" id="s-ice">
+    <div class="kutu"><h2>1. Claude'a doldurt</h2>
+      <p>Talimatı kopyalayıp Claude'a yapboz bilgisiyle (ad, parça sayısı, ölçü, fiyat, Shopier linki) birlikte yapıştırın. Dönen JSON'u aşağıya yapıştırın. Hazır bir güncelleme zipindeki <code>.json</code> dosyasını da seçebilirsiniz.</p>
+      <div class="satir"><button type="button" id="talimat-kopyala">📋 Claude talimatını kopyala</button><button type="button" id="sablon-indir">⬇️ Boş şablonu indir (.json)</button></div>
+    </div>
+    <div class="kutu"><h2>2. JSON'u yapıştır veya dosya seç</h2>
+      <textarea id="ice-metin" rows="12" placeholder='{ "baslik": "...", ... }  veya  [ {...}, {...} ]'></textarea>
+      <div class="satir" style="margin-top:8px"><input type="file" id="ice-dosya" accept=".json,application/json" style="max-width:320px"><button type="button" id="ice-kontrol">🔍 Kontrol et</button></div>
+      <div id="ice-sonuc" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- AYARLAR -->
+  <section role="tabpanel" id="s-ayarlar">
+    <form id="ayar-form" class="kutu"><h2>Site ayarları</h2><div class="izg" id="ayar-alanlar"></div>
+      <div class="satir" style="margin-top:14px"><button type="submit" class="ana">💾 Ayarları kaydet</button><span class="ipucu">Kaydettikten sonra “Siteyi oluştur” deyin.</span></div>
+    </form>
+  </section>
+
+  <!-- YAYIN -->
+  <section role="tabpanel" id="s-yayin">
+    <div class="kutu"><h2>Siteyi oluştur</h2>
+      <p>Tüm yapboz sayfalarını, bilgi sayfalarını, <code>sitemap.xml</code>'i, <code>robots.txt</code>'yi ve paylaşım görsellerini yeniden üretir; silinen yapbozların eski sayfalarını kaldırır.</p>
+      <div class="satir"><button type="button" class="ana" id="olustur">⚙️ Siteyi oluştur</button><a class="btn" href="index.html" target="_blank">👁️ Siteyi önizle</a></div>
+      <div id="olustur-sonuc" style="margin-top:12px"></div>
+      <div class="gunluk" id="gunluk" hidden></div>
+    </div>
+    <div class="kutu"><h2>Yayınla</h2>
+      <ol>
+        <li><b>GitHub Desktop</b>'ı açın → sol altta değişiklikleri görün → özet yazın → <b>Commit to main</b>.</li>
+        <li><b>Push origin</b>'e basın.</li>
+        <li>GitHub Pages birkaç dakika içinde güncellenir. Namecheap hosting'e geçtiyseniz GitHub Actions dosyaları otomatik yükler (README'de).</li>
+      </ol>
+    </div>
+  </section>
+</main>
+<datalist id="kategori-liste"></datalist>
+<datalist id="malzeme-liste"><option>PLA</option><option>PETG</option><option>ASA</option><option>ABS</option><option>TPU</option></datalist>
+<datalist id="zorluk-liste"><option>Çok kolay (2-4 parça)</option><option>Kolay (5-8 parça)</option><option>Orta (9-15 parça)</option><option>Zor (16-30 parça)</option><option>Çok zor (31+ parça)</option></datalist>
+
+<script>
+"use strict";
+const U = window.Uretici;
+const $ = (s, k = document) => k.querySelector(s);
+const $$ = (s, k = document) => Array.from(k.querySelectorAll(s));
+const esc = U.esc;
+const veri = { ayarlar: {}, urunler: [] };
+let kokKlasor = null, seciliId = null, siteEski = false;
+const nesneURL = [];
+
+function yuzen(metin, sure = 2600) { const d = document.createElement("div"); d.className = "yuzen"; d.textContent = metin; document.body.appendChild(d); setTimeout(() => d.remove(), sure); }
+function siteEskiIsaretle(v = true) { siteEski = v; $("#degisim-durum").innerHTML = v ? '<b style="color:#b45309">● Değişiklik var — siteyi oluşturun</b>' : ""; }
+window.addEventListener("beforeunload", (e) => { if (siteEski) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ================= Dosya sistemi ================= */
+const FS = {
+  async dizin(yol, olustur = false) { let d = kokKlasor; for (const p of yol.split("/").filter(Boolean)) d = await d.getDirectoryHandle(p, { create: olustur }); return d; },
+  ayir(yol) { const i = yol.lastIndexOf("/"); return i < 0 ? ["", yol] : [yol.slice(0, i), yol.slice(i + 1)]; },
+  async dosya(yol) { const [d, a] = this.ayir(yol); return (await this.dizin(d)).getFileHandle(a); },
+  async var(yol) { try { await this.dosya(yol); return true; } catch { return false; } },
+  async okuMetin(yol) { try { return await (await (await this.dosya(yol)).getFile()).text(); } catch { return null; } },
+  async okuBlob(yol) { try { return await (await this.dosya(yol)).getFile(); } catch { return null; } },
+  async yaz(yol, icerik) { const [d, a] = this.ayir(yol); const h = await (await this.dizin(d, true)).getFileHandle(a, { create: true }); const w = await h.createWritable(); await w.write(icerik); await w.close(); },
+  async sil(yol) { const [d, a] = this.ayir(yol); try { await (await this.dizin(d)).removeEntry(a, { recursive: true }); return true; } catch { return false; } },
+  async listele(yol) { const out = []; try { for await (const [ad, h] of (await this.dizin(yol)).entries()) out.push({ ad, tur: h.kind }); } catch { /* klasör yok */ } return out; },
+  async dizinBosMu(yol) { return (await this.listele(yol)).length === 0; },
+};
+const idb = {
+  ac() { return new Promise((r, h) => { const q = indexedDB.open("yapboz-panel", 1); q.onupgradeneeded = () => q.result.createObjectStore("k"); q.onsuccess = () => r(q.result); q.onerror = () => h(q.error); }); },
+  async al(k) { const db = await this.ac(); return new Promise((r) => { const t = db.transaction("k").objectStore("k").get(k); t.onsuccess = () => r(t.result); t.onerror = () => r(null); }); },
+  async yaz(k, v) { const db = await this.ac(); return new Promise((r) => { const t = db.transaction("k", "readwrite"); t.objectStore("k").put(v, k); t.oncomplete = () => r(); t.onerror = () => r(); }); },
+};
+async function klasorBagla(h, sessiz) {
+  kokKlasor = h;
+  const ok = (await FS.var("data/urunler.json")) || (await FS.var("assets/uretici.js"));
+  if (!ok && !sessiz && !confirm("Bu klasörde data/urunler.json ya da assets/uretici.js bulunamadı. Site klasörü olduğundan emin misiniz?")) { kokKlasor = null; return; }
+  try { if (!window.__TEST_KOK__) await idb.yaz("klasor", h); } catch { /* yok say */ }
+  $("#klasor-durum").innerHTML = "Klasör: <b>" + esc(h.name) + "</b>";
+  $("#klasor-uyari").hidden = true; $("#izin-yenile").hidden = true; $("#ust-olustur").disabled = false;
+  await veriYukle();
+}
+async function veriYukle() {
+  const oku = async (yol, varsayilan) => {
+    const t = await FS.okuMetin(yol); if (t == null) return varsayilan;
+    try { return JSON.parse(t); } catch (e) { alert(yol + " okunamadı (JSON hatası): " + e.message); throw e; }
+  };
+  veri.ayarlar = await oku("data/ayarlar.json", {});
+  veri.urunler = await oku("data/urunler.json", []);
+  tabloCiz(); ayarCiz(); listeleriGuncelle();
+}
+$("#klasor-sec").addEventListener("click", async () => {
+  try { const h = await window.showDirectoryPicker({ id: "yapboz-site", mode: "readwrite" }); await klasorBagla(h); }
+  catch (e) { if (e.name !== "AbortError") alert("Klasör açılamadı: " + e.message); }
+});
+$("#izin-yenile").addEventListener("click", async () => { const h = await idb.al("klasor"); if (h && (await h.requestPermission({ mode: "readwrite" })) === "granted") await klasorBagla(h, true); });
+async function baslat() {
+  if (window.__TEST_KOK__) { if (window.__TEST_HAZIR__) await window.__TEST_HAZIR__; await klasorBagla(window.__TEST_KOK__, true); return; }
+  if (!("showDirectoryPicker" in window)) { $("#tarayici-uyari").hidden = false; $("#klasor-sec").disabled = true; return; }
+  try {
+    const h = await idb.al("klasor");
+    if (h) {
+      const izin = await h.queryPermission({ mode: "readwrite" });
+      if (izin === "granted") await klasorBagla(h, true);
+      else { $("#izin-yenile").hidden = false; $("#klasor-durum").innerHTML = "Son klasör: <b>" + esc(h.name) + "</b> (izin gerekli)"; }
+    }
+  } catch { /* ilk açılış */ }
+}
+
+/* ================= Sekmeler ================= */
+function sekme(ad) {
+  $$("nav.sekmeler button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.sekme === ad)));
+  $$("section[role=tabpanel]").forEach((s) => s.classList.toggle("acik", s.id === "s-" + ad));
+  window.scrollTo(0, 0);
+}
+$$("nav.sekmeler button").forEach((b) => b.addEventListener("click", () => sekme(b.dataset.sekme)));
+function klasorGerekli() { if (!kokKlasor) { alert("Önce site klasörünü seçin."); return false; } return true; }
+
+/* ================= Yapboz listesi ================= */
+function listeleriGuncelle() {
+  $("#kategori-liste").innerHTML = Array.from(new Set(veri.urunler.map((u) => u.kategori).filter(Boolean))).map((k) => `<option>${esc(k)}</option>`).join("");
+  $("#filigran-metin").textContent = veri.ayarlar.filigran ? "“" + veri.ayarlar.filigran + "”" : "Ayarlar'da tanımlı değil";
+  $("#filigran-ac").disabled = !veri.ayarlar.filigran; $("#filigran-ac").checked = !!veri.ayarlar.filigran;
+}
+async function onizlemeURL(yol) { const b = await FS.okuBlob(yol); if (!b) return ""; const u = URL.createObjectURL(b); nesneURL.push(u); return u; }
+async function tabloCiz() {
+  nesneURL.splice(0).forEach((u) => URL.revokeObjectURL(u));
+  const q = U.sadelestir($("#urun-ara").value.trim());
+  const liste = veri.urunler.slice().sort((a, b) => (Number(a.sira) || 9999) - (Number(b.sira) || 9999)).filter((u) => !q || U.sadelestir([u.id, u.baslik, u.kategori].join(" ")).includes(q));
+  $("#urun-sayi").textContent = veri.urunler.length + " yapboz";
+  const tb = $("#urun-tablo");
+  tb.innerHTML = liste.map((u) => {
+    const d = U.dogrula(u, veri.urunler);
+    const durum = u.taslak ? '<span class="rozet r-t">Taslak</span>' : d.hata.length ? `<span class="rozet r-h" title="${esc(d.hata.join("\n"))}">${d.hata.length} hata</span>` : d.uyari.length ? `<span class="rozet r-u" title="${esc(d.uyari.join("\n"))}">${d.uyari.length} uyarı</span>` : '<span class="rozet r-ok">Hazır</span>';
+    return `<tr data-id="${esc(u.id)}"><td><img data-onizle="${esc((u.gorseller || [])[0] || "")}" alt=""></td><td>${esc(u.id)}</td><td>${esc(u.baslik)}</td><td>${esc(u.parca_sayisi || "")}</td><td>${Number(u.fiyat) > 0 ? U.tl(u.fiyat) : "—"}</td><td>${esc((U.STOK[u.stok] || {}).ad || u.stok)}</td><td>${durum}</td><td>${esc(u.sira ?? "")}</td>
+      <td><div class="satir"><button class="kucuk" data-islem="duzenle">Düzenle</button><button class="kucuk" data-islem="kopyala">Kopyala</button><button class="kucuk tehlike" data-islem="sil">Sil</button></div></td></tr>`;
+  }).join("") || '<tr><td colspan="9">Yapboz yok.</td></tr>';
+  for (const img of $$("img[data-onizle]", tb)) if (img.dataset.onizle) img.src = await onizlemeURL(img.dataset.onizle);
+}
+$("#urun-ara").addEventListener("input", tabloCiz);
+$("#urun-tablo").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-islem]"); if (!b) return;
+  const id = b.closest("tr").dataset.id, u = veri.urunler.find((x) => x.id === id);
+  if (b.dataset.islem === "duzenle") formAc(id);
+  if (b.dataset.islem === "kopyala") {
+    const k = JSON.parse(JSON.stringify(u));
+    k.id = yeniId(); k.baslik = u.baslik + " (kopya)"; k.gorseller = []; k.video = ""; k.video_poster = ""; k.taslak = true; k.shopier_url = "";
+    k.slug = benzersizSlug(U.slugla(k.baslik)); k.sira = veri.urunler.length + 1;
+    veri.urunler.push(k); await urunleriYaz(); tabloCiz(); formAc(k.id);
+  }
+  if (b.dataset.islem === "sil") {
+    if (!confirm(u.baslik + " silinsin mi? Görselleri ve videosu da silinecek.")) return;
+    veri.urunler = veri.urunler.filter((x) => x.id !== id);
+    await urunleriYaz(); await FS.sil("img/" + id); await FS.sil("video/" + id + ".mp4"); tabloCiz(); yuzen("Silindi. Siteyi oluşturunca sayfası da kaldırılır.");
+  }
+});
+function yeniId() { const n = veri.urunler.map((u) => parseInt(String(u.id).replace(/\D/g, ""), 10) || 0); return "Y" + String((n.length ? Math.max(...n) : 0) + 1).padStart(4, "0"); }
+function benzersizSlug(s, haricId) { let t = s || "yapboz", i = 2; while (veri.urunler.some((u) => u.slug === t && u.id !== haricId)) t = s + "-" + i++; return t; }
+async function urunleriYaz() { await FS.yaz("data/urunler.json", JSON.stringify(veri.urunler, null, 2) + "\n"); siteEskiIsaretle(true); }
+$("#yeni-urun").addEventListener("click", async () => {
+  if (!klasorGerekli()) return;
+  const u = U.urunSablonu(); u.id = yeniId(); u.taslak = true; u.sira = veri.urunler.length + 1; u.sss = []; u.guncelleme = new Date().toISOString().slice(0, 10);
+  veri.urunler.push(u); await urunleriYaz(); tabloCiz(); formAc(u.id);
+});
+
+/* ================= Yapboz formu ================= */
+const form = $("#urun-form");
+const SAYI = ["fiyat", "eski_fiyat", "uretim_suresi_gun", "agirlik_g", "sira", "parca_sayisi", "katman_sayisi"];
+const LISTE = ["etiketler", "ozellikler"];
+function secili() { return veri.urunler.find((u) => u.id === seciliId); }
+function formAc(id) {
+  seciliId = id; const u = secili(); if (!u) return;
+  $("#duzenle-bos").hidden = true; form.hidden = false;
+  $("#form-baslik").textContent = u.id + " — " + (u.baslik || "Yeni yapboz");
+  for (const el of form.elements) {
+    if (!el.name || el.closest(".sss-satir")) continue;
+    if (el.type === "checkbox") el.checked = !!u[el.name];
+    else if (LISTE.includes(el.name)) el.value = (u[el.name] || []).join(", ");
+    else el.value = u[el.name] ?? "";
+  }
+  $("#sss-liste").innerHTML = ""; (u.sss || []).forEach(sssSatir);
+  sayacGuncelle(); gorselCiz(); videoDurum(); mesajGoster(U.dogrula(u, veri.urunler)); sekme("duzenle");
+}
+function sssSatir(s = {}) {
+  const d = document.createElement("div"); d.className = "sss-satir";
+  d.innerHTML = `<label>Soru<input data-s="soru" value="${esc(s.soru || "")}"></label><label>Cevap<textarea data-s="cevap" rows="2">${esc(s.cevap || "")}</textarea></label><button type="button" class="kucuk tehlike">✕</button>`;
+  $("button", d).addEventListener("click", () => d.remove()); $("#sss-liste").appendChild(d);
+}
+$("#sss-ekle").addEventListener("click", () => sssSatir());
+function sayacGuncelle() { $$("[data-sayac]").forEach((s) => { const el = form.elements[s.dataset.sayac], n = el.value.length, sinir = Number(s.dataset.sinir); s.textContent = n + "/" + sinir; s.classList.toggle("asim", n > sinir); }); }
+form.addEventListener("input", (e) => { if (e.target.name in { baslik: 1, kisa_aciklama: 1, seo_baslik: 1, seo_aciklama: 1 }) sayacGuncelle(); });
+function formdanOku() {
+  const u = secili(), y = JSON.parse(JSON.stringify(u));
+  for (const el of form.elements) {
+    if (!el.name || el.closest(".sss-satir") || el.name === "id") continue;
+    if (el.type === "checkbox") y[el.name] = el.checked;
+    else if (LISTE.includes(el.name)) y[el.name] = el.value.split(",").map((x) => x.trim()).filter(Boolean);
+    else if (SAYI.includes(el.name)) y[el.name] = el.value === "" ? (el.name === "eski_fiyat" ? null : 0) : Number(el.value);
+    else y[el.name] = el.value.trim();
+  }
+  y.slug = y.slug || benzersizSlug(U.slugla(y.baslik), y.id);
+  y.sss = $$(".sss-satir", form).map((d) => ({ soru: $('[data-s="soru"]', d).value.trim(), cevap: $('[data-s="cevap"]', d).value.trim() })).filter((s) => s.soru || s.cevap);
+  y.guncelleme = new Date().toISOString().slice(0, 10);
+  return y;
+}
+function mesajGoster(d) {
+  const kutu = $("#form-mesaj");
+  if (!d.hata.length && !d.uyari.length) { kutu.innerHTML = '<div class="ok-bant">✓ Yapboz yayına hazır.</div>'; return; }
+  kutu.innerHTML = `<ul class="mesajlar">${d.hata.map((h) => `<li class="h">Hata: ${esc(h)}</li>`).join("")}${d.uyari.map((h) => `<li class="u">Uyarı: ${esc(h)}</li>`).join("")}</ul>`;
+}
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const y = formdanOku();
+  const d = U.dogrula(y, veri.urunler.map((x) => (x.id === y.id ? y : x)));
+  if (d.hata.length && !y.taslak) {
+    if (!confirm("Yapbozun " + d.hata.length + " hatası var:\n\n• " + d.hata.join("\n• ") + "\n\nTaslak olarak kaydedilsin mi? (Taslaklar sitede görünmez)")) { mesajGoster(d); return; }
+    y.taslak = true; form.elements.taslak.checked = true;
+  }
+  veri.urunler[veri.urunler.findIndex((x) => x.id === y.id)] = y;
+  await urunleriYaz();
+  form.elements.slug.value = y.slug; $("#form-baslik").textContent = y.id + " — " + y.baslik;
+  mesajGoster(d); tabloCiz(); listeleriGuncelle(); yuzen("Kaydedildi" + (y.taslak ? " (taslak)" : ""));
+});
+
+/* ================= Görsel / video işleme ================= */
+async function resimIsle(dosya, { uzunKenar, filigran, kalite = 0.86 }) {
+  const bmp = await createImageBitmap(dosya, { imageOrientation: "from-image" });
+  const k = Math.min(1, uzunKenar / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(bmp, 0, 0, w, h); bmp.close && bmp.close();
+  if (filigran) {
+    const fs = Math.max(14, Math.round(Math.min(w, h) * 0.03));
+    g.font = `600 ${fs}px system-ui, Arial, sans-serif`; g.textAlign = "right"; g.textBaseline = "bottom";
+    g.lineWidth = Math.max(2, fs / 8); g.strokeStyle = "rgba(255,255,255,.55)"; g.fillStyle = "rgba(0,0,0,.38)";
+    g.strokeText(filigran, w - fs * 0.6, h - fs * 0.5); g.fillText(filigran, w - fs * 0.6, h - fs * 0.5);
+  }
+  const blob = await new Promise((r) => c.toBlob(r, "image/webp", kalite));
+  if (!blob || blob.type !== "image/webp") throw new Error("Tarayıcı WebP üretemedi (Chrome veya Edge kullanın).");
+  return { blob, en: w, boy: h };
+}
+/* Paylaşım (WhatsApp/Facebook/Google) için kapak: 1200x630 JPG */
+async function kapakOgYaz(u) {
+  const kapak = (u.gorseller || [])[0]; const hedef = "img/" + u.id + "/og.jpg";
+  if (!kapak) { await FS.sil(hedef); return; }
+  const b = await FS.okuBlob(kapak); if (!b) return;
+  const bmp = await createImageBitmap(b);
+  const c = document.createElement("canvas"); c.width = 1200; c.height = 630; const g = c.getContext("2d");
+  g.fillStyle = "#f7f4ef"; g.fillRect(0, 0, 1200, 630);
+  const k = Math.min(1200 / bmp.width, 630 / bmp.height), w = bmp.width * k, h = bmp.height * k;
+  g.imageSmoothingQuality = "high"; g.drawImage(bmp, (1200 - w) / 2, (630 - h) / 2, w, h); bmp.close && bmp.close();
+  await FS.yaz(hedef, await new Promise((r) => c.toBlob(r, "image/jpeg", 0.88)));
+}
+const dogalSira = (a, b) => a.name.localeCompare(b.name, "tr", { numeric: true, sensitivity: "base" });
+async function gorselEkle(dosyalar) {
+  const u = secili(); if (!u || !klasorGerekli()) return;
+  const liste = Array.from(dosyalar).filter((f) => f.type.startsWith("image/")).sort(dogalSira); if (!liste.length) return;
+  const no0 = (u.gorseller || []).map((g) => parseInt(g.split("/").pop(), 10) || 0); let no = no0.length ? Math.max(...no0) : 0;
+  const filigran = $("#filigran-ac").checked ? veri.ayarlar.filigran : ""; const kucuk = [];
+  for (const f of liste) {
+    try {
+      const r = await resimIsle(f, { uzunKenar: 1600, filigran });
+      if (Math.min(r.en, r.boy) < 500) kucuk.push(f.name + " (" + r.en + "×" + r.boy + ")");
+      const yol = "img/" + u.id + "/" + ++no + ".webp"; await FS.yaz(yol, r.blob); u.gorseller = (u.gorseller || []).concat(yol);
+    } catch (err) { alert(f.name + ": " + err.message); }
+  }
+  u.guncelleme = new Date().toISOString().slice(0, 10);
+  await urunleriYaz(); await kapakOgYaz(u); gorselCiz(); tabloCiz();
+  if (kucuk.length) alert("Şu görseller 500 px'ten küçük; Google ürün sonuçları için en az 500×500 önerilir:\n" + kucuk.join("\n")); else yuzen(liste.length + " görsel eklendi");
+}
+async function gorselCiz() {
+  const u = secili(), kap = $("#gorsel-liste"); kap.innerHTML = "";
+  for (const [i, yol] of (u.gorseller || []).entries()) {
+    const d = document.createElement("div"); d.className = "gorsel";
+    d.innerHTML = `<img alt=""><div class="satir"><button type="button" class="kucuk" data-g="-1" ${i === 0 ? "disabled" : ""} aria-label="Sola">◀</button>${i === 0 ? '<span class="rozet r-ok">Kapak</span>' : ""}<button type="button" class="kucuk" data-g="1" ${i === u.gorseller.length - 1 ? "disabled" : ""} aria-label="Sağa">▶</button><button type="button" class="kucuk tehlike" data-g="sil" aria-label="Sil">✕</button></div>`;
+    $("img", d).src = await onizlemeURL(yol);
+    d.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-g]"); if (!b) return;
+      if (b.dataset.g === "sil") { if (!confirm("Görsel silinsin mi?")) return; u.gorseller.splice(i, 1); await FS.sil(yol); }
+      else { const j = i + Number(b.dataset.g);[u.gorseller[i], u.gorseller[j]] = [u.gorseller[j], u.gorseller[i]]; }
+      await urunleriYaz(); await kapakOgYaz(u); gorselCiz(); tabloCiz();
+    });
+    kap.appendChild(d);
+  }
+}
+const birak = $("#gorsel-birak");
+birak.addEventListener("click", () => $("#gorsel-dosya").click());
+birak.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") $("#gorsel-dosya").click(); });
+$("#gorsel-dosya").addEventListener("change", (e) => { gorselEkle(e.target.files); e.target.value = ""; });
+birak.addEventListener("dragover", (e) => { e.preventDefault(); birak.classList.add("uzerinde"); });
+birak.addEventListener("dragleave", () => birak.classList.remove("uzerinde"));
+birak.addEventListener("drop", (e) => { e.preventDefault(); birak.classList.remove("uzerinde"); gorselEkle(e.dataTransfer.files); });
+
+async function videoDurum() {
+  const u = secili(); const v = $("#video-onizle");
+  $("#video-durum").textContent = u.video ? "Yüklü: " + u.video : "Video yok.";
+  $("#video-sil").disabled = !u.video;
+  if (u.video) { const url = await onizlemeURL(u.video); if (url) { v.src = url; v.hidden = false; } else v.hidden = true; } else { v.removeAttribute("src"); v.hidden = true; }
+}
+$("#video-yukle").addEventListener("click", () => { if (klasorGerekli()) $("#video-dosya").click(); });
+$("#video-dosya").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; e.target.value = ""; const u = secili(); if (!f || !u) return;
+  if (f.size > 95 * 1024 * 1024) { alert("Video 95 MB'tan büyük; GitHub sınırı 100 MB. Önce küçültün (ffmpeg -crf 23)."); return; }
+  if (f.size > 25 * 1024 * 1024 && !confirm("Video " + (f.size / 1048576).toFixed(0) + " MB. Site yavaşlayabilir; yine de eklensin mi?")) return;
+  $("#video-durum").textContent = "İşleniyor…";
+  await FS.yaz("video/" + u.id + ".mp4", f); u.video = "video/" + u.id + ".mp4";
+  try {
+    const v = document.createElement("video"); v.muted = true; v.preload = "auto"; v.src = URL.createObjectURL(f);
+    await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error("Video okunamadı")); });
+    v.currentTime = Math.min(2, (v.duration || 2) / 2);
+    await new Promise((ok) => { v.onseeked = ok; });
+    const c = document.createElement("canvas"); const k = Math.min(1, 1280 / v.videoWidth); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+    c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); URL.revokeObjectURL(v.src);
+    const blob = await new Promise((r) => c.toBlob(r, "image/webp", 0.82));
+    await FS.yaz("img/" + u.id + "/video-kapak.webp", blob); u.video_poster = "img/" + u.id + "/video-kapak.webp";
+  } catch (err) { alert("Videonun kapak görseli üretilemedi: " + err.message); }
+  u.guncelleme = new Date().toISOString().slice(0, 10);
+  await urunleriYaz(); videoDurum(); yuzen("Video kaydedildi");
+});
+$("#video-sil").addEventListener("click", async () => {
+  const u = secili(); if (!confirm("Video kaldırılsın mı?")) return;
+  await FS.sil("video/" + u.id + ".mp4"); await FS.sil("img/" + u.id + "/video-kapak.webp"); u.video = ""; u.video_poster = ""; await urunleriYaz(); videoDurum();
+});
+
+/* ================= JSON içe aktarma ================= */
+$("#talimat-kopyala").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(U.claudeTalimati()); yuzen("Talimat kopyalandı — Claude'a yapıştırın"); }
+  catch { $("#ice-metin").value = U.claudeTalimati(); yuzen("Kopyalanamadı; metin kutusuna yazıldı"); }
+});
+$("#sablon-indir").addEventListener("click", () => {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(U.urunSablonu(), null, 2)], { type: "application/json" }));
+  a.download = "yapboz-sablonu.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$("#ice-dosya").addEventListener("change", async (e) => { const f = e.target.files[0]; if (f) $("#ice-metin").value = await f.text(); });
+function normallestir(h) {
+  const u = Object.assign(U.urunSablonu(), h || {});
+  SAYI.forEach((k) => { if (k in u && u[k] !== null && u[k] !== "") u[k] = Number(u[k]) || 0; });
+  if (u.eski_fiyat === 0) u.eski_fiyat = null;
+  LISTE.forEach((k) => { if (typeof u[k] === "string") u[k] = u[k].split(",").map((x) => x.trim()).filter(Boolean); if (!Array.isArray(u[k])) u[k] = []; });
+  if (Array.isArray(u.aciklama)) u.aciklama = u.aciklama.join("\n\n");
+  u.sss = (Array.isArray(u.sss) ? u.sss : []).filter((s) => s && (s.soru || s.cevap));
+  u.stok = U.STOK[u.stok] ? u.stok : "uretimde"; u.slug = U.slugla(u.slug || u.baslik);
+  return u;
+}
+let iceBekleyen = [];
+$("#ice-kontrol").addEventListener("click", () => {
+  const kutu = $("#ice-sonuc"); iceBekleyen = [];
+  const metin = $("#ice-metin").value.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+  if (!metin) { kutu.innerHTML = '<div class="hata-bant">Metin boş.</div>'; return; }
+  let ham; try { ham = JSON.parse(metin); } catch (err) { kutu.innerHTML = '<div class="hata-bant">JSON okunamadı: ' + esc(err.message) + "</div>"; return; }
+  const liste = (Array.isArray(ham) ? ham : [ham]).map(normallestir);
+  let sonrakiNo = parseInt(yeniId().slice(1), 10);
+  liste.forEach((u) => {
+    /* Aynı adres (slug) varsa mevcut yapboz güncellenir; yoksa yeni taslak eklenir. */
+    const eski = veri.urunler.find((x) => (u.id && x.id === u.id) || (u.slug && x.slug === u.slug));
+    u._eski = !!eski;
+    if (!eski) { u.id = "Y" + String(sonrakiNo++).padStart(4, "0"); u.gorseller = []; u.video = ""; u.video_poster = ""; }
+    else { u.id = eski.id; u.gorseller = eski.gorseller || []; u.video = eski.video || ""; u.video_poster = eski.video_poster || ""; u.sira = u.sira || eski.sira; }
+    u.slug = benzersizSlug(u.slug, u.id); u.guncelleme = new Date().toISOString().slice(0, 10);
+  });
+  iceBekleyen = liste;
+  kutu.innerHTML = `<table><thead><tr><th>Kod</th><th>Başlık</th><th>Fiyat</th><th>İşlem</th><th>Kontrol</th></tr></thead><tbody>${liste.map((u) => {
+    const d = U.dogrula(u, veri.urunler.concat(liste.filter((x) => x !== u && !x._eski)));
+    const hata = d.hata.filter((h) => !/görsel/i.test(h));
+    return `<tr><td>${esc(u.id)}</td><td>${esc(u.baslik)}</td><td>${Number(u.fiyat) > 0 ? U.tl(u.fiyat) : "—"}</td><td>${u._eski ? "Güncellenecek" : "Yeni (taslak)"}</td><td><ul class="mesajlar">${hata.map((h) => `<li class="h">${esc(h)}</li>`).join("")}${d.uyari.map((h) => `<li class="u">${esc(h)}</li>`).join("")}${!u.gorseller.length ? '<li class="u">Görsel eklenecek</li>' : ""}</ul></td></tr>`;
+  }).join("")}</tbody></table><div class="satir" style="margin-top:10px"><button type="button" class="ana" id="ice-onayla">✅ ${liste.length} yapbozu içe aktar</button></div>`;
+  $("#ice-onayla").addEventListener("click", async () => {
+    if (!klasorGerekli()) return;
+    for (const u of iceBekleyen) {
+      const yeni = !u._eski; delete u._eski;
+      if (yeni) { u.taslak = true; u.sira = u.sira || veri.urunler.length + 1; veri.urunler.push(u); }
+      else { const i = veri.urunler.findIndex((x) => x.id === u.id); u.taslak = veri.urunler[i].taslak; veri.urunler[i] = u; }
+    }
+    await urunleriYaz(); tabloCiz(); listeleriGuncelle();
+    const ilk = iceBekleyen[0]; iceBekleyen = []; $("#ice-metin").value = "";
+    kutu.innerHTML = '<div class="ok-bant">İçe aktarıldı. Yeni yapbozlar taslak olarak eklendi; görsellerini (ve videosunu) ekleyip taslak işaretini kaldırın.</div>';
+    formAc(ilk.id);
+  });
+});
+
+/* ================= Ayarlar ================= */
+const AYAR_ALANLAR = [
+  ["site_adi", "Site adı", "text"], ["slogan", "Slogan", "text"],
+  ["site_aciklama", "Ana sayfa açıklaması (Google'da görünür, ≤155)", "textarea"],
+  ["vitrin_baslik", "Ana sayfa büyük başlığı", "text"], ["vitrin_metin", "Ana sayfa alt metni", "textarea"],
+  ["site_url", "Site adresi", "url", "Ör. https://kullanici.github.io/depo/yapboz/ veya https://www.alanadiniz.com/ — paylaşım görseli, canonical, sitemap ve Google ürün verisi için gerekli."],
+  ["indekslensin", "Google indekslesin", "checkbox", "Kalıcı adrese geçince açın. Kapalıyken sayfalar noindex olur."],
+  ["whatsapp", "WhatsApp numarası", "text", "Ülke koduyla, + olmadan: 905xxxxxxxxx"],
+  ["eposta", "E-posta", "email"], ["instagram", "Instagram linki", "url"],
+  ["google_dogrulama", "Search Console doğrulama kodu", "text", "HTML etiketi yönteminde content=\"…\" içindeki değer."],
+  ["firma_unvan", "Firma unvanı / ad soyad", "text"], ["firma_adres", "Adres", "textarea"],
+  ["iade_gun", "Cayma/iade süresi (gün)", "number"], ["kargo_bilgi", "Kargo bilgisi (ürün sayfasında görünür)", "text", "Ör. 500 TL üzeri kargo ücretsiz."],
+  ["filigran", "Görsel filigranı", "text", "Ör. alanadiniz.com — boşsa filigran eklenmez."],
+];
+function ayarCiz() {
+  $("#ayar-alanlar").innerHTML = AYAR_ALANLAR.map(([k, ad, tur, ipucu]) => {
+    const v = veri.ayarlar[k];
+    const alan = tur === "textarea" ? `<textarea name="${k}" rows="3">${esc(v ?? "")}</textarea>` : tur === "checkbox" ? `<input type="checkbox" name="${k}" ${v ? "checked" : ""}>` : `<input type="${tur}" name="${k}" value="${esc(v ?? "")}">`;
+    return `<label class="${tur === "textarea" ? "gen" : ""}">${esc(ad)}${alan}${ipucu ? `<small>${esc(ipucu)}</small>` : ""}</label>`;
+  }).join("");
+}
+$("#ayar-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); if (!klasorGerekli()) return;
+  const f = e.target, a = Object.assign({}, veri.ayarlar);
+  AYAR_ALANLAR.forEach(([k, , tur]) => { const el = f.elements[k]; a[k] = tur === "checkbox" ? el.checked : tur === "number" ? Number(el.value) || 0 : el.value.trim(); });
+  a.whatsapp = U.waNo(a.whatsapp);
+  if (a.site_url && !/^https?:\/\//.test(a.site_url)) { alert("Site adresi http(s):// ile başlamalı."); return; }
+  if (a.site_url && !a.site_url.endsWith("/")) a.site_url += "/";
+  if (a.indekslensin && !a.site_url) { alert("İndeksleme için site adresi gerekli."); return; }
+  veri.ayarlar = a; await FS.yaz("data/ayarlar.json", JSON.stringify(a, null, 2) + "\n");
+  siteEskiIsaretle(true); ayarCiz(); listeleriGuncelle(); yuzen("Ayarlar kaydedildi");
+});
+
+/* ================= Siteyi oluştur ================= */
+async function ogResmi(ad, slogan) {
+  const c = document.createElement("canvas"); c.width = 1200; c.height = 630; const g = c.getContext("2d");
+  g.fillStyle = "#f7f4ef"; g.fillRect(0, 0, 1200, 630);
+  g.fillStyle = "#c4342c"; g.fillRect(0, 0, 18, 630);
+  g.fillStyle = "#221f1c"; g.font = "800 92px system-ui, 'Segoe UI', Arial, sans-serif"; g.fillText(ad, 80, 300, 1040);
+  g.fillStyle = "#766e64"; g.font = "500 44px system-ui, 'Segoe UI', Arial, sans-serif"; g.fillText(slogan || "", 80, 380, 1040);
+  return new Promise((r) => c.toBlob(r, "image/png"));
+}
+const URETILEN_ONEKLER = ["urun/", "sss/", "iletisim/", "iade-teslimat/", "gizlilik/"];
+async function siteOlustur() {
+  if (!klasorGerekli()) return;
+  const gl = $("#gunluk"); gl.hidden = false; gl.textContent = "";
+  const yaz = (s) => { gl.textContent += s + "\n"; gl.scrollTop = gl.scrollHeight; };
+  sekme("yayin"); $("#olustur").disabled = $("#ust-olustur").disabled = true;
+  try {
+    const r = U.uret({ ayarlar: veri.ayarlar, urunler: veri.urunler, tarih: new Date().toISOString().slice(0, 10) });
+    for (const u of veri.urunler.filter((x) => !x.taslak)) {
+      for (const g of u.gorseller || []) if (!(await FS.var(g))) r.uyarilar.push({ tur: "hata", urun: u.id, mesaj: "Görsel dosyası yok: " + g });
+      if (u.video && !(await FS.var(u.video))) r.uyarilar.push({ tur: "hata", urun: u.id, mesaj: "Video dosyası yok: " + u.video });
+      if (u.gorseller && u.gorseller.length) await kapakOgYaz(u);
+    }
+    const engel = r.uyarilar.filter((x) => x.tur === "hata" && (x.urun === "-" || veri.urunler.some((u) => u.id === x.urun && !u.taslak)));
+    if (engel.length && !confirm(engel.length + " hata var (taslak olmayan yapbozlarda veya ayarlarda). Yine de oluşturulsun mu?\n\n" + engel.slice(0, 12).map((x) => x.urun + ": " + x.mesaj).join("\n"))) { yaz("İptal edildi."); return; }
+    const eskiManifest = JSON.parse((await FS.okuMetin("data/uretilen.json")) || "[]");
+    let n = 0;
+    for (const [yol, icerik] of Object.entries(r.dosyalar)) { await FS.yaz(yol, icerik); n++; }
+    yaz(n + " dosya yazıldı.");
+    const yeniSet = new Set(Object.keys(r.dosyalar)); let silinen = 0;
+    for (const yol of eskiManifest) {
+      if (yeniSet.has(yol)) continue;
+      if (yol.startsWith("urun/") && yol.endsWith("/index.html")) { await FS.sil(yol.replace(/\/index\.html$/, "")); silinen++; yaz("Kaldırıldı: " + yol); }
+      else if (yol === "sitemap.xml") { await FS.sil(yol); yaz("Kaldırıldı: sitemap.xml (indeksleme kapalı ya da site adresi boş)"); }
+    }
+    if (!yeniSet.has("sitemap.xml") && (await FS.var("sitemap.xml"))) await FS.sil("sitemap.xml");
+    if (await FS.dizinBosMu("urun")) await FS.sil("urun");
+    await FS.yaz("assets/og.png", await ogResmi(veri.ayarlar.site_adi || "", veri.ayarlar.slogan || ""));
+    await FS.yaz("data/uretilen.json", JSON.stringify(Array.from(yeniSet).sort(), null, 1) + "\n");
+    siteEskiIsaretle(false);
+    const uy = r.uyarilar;
+    $("#olustur-sonuc").innerHTML = `<div class="ok-bant">✓ Site oluşturuldu: ${r.ozet.urun} yapboz, ${r.ozet.dosya} dosya${silinen ? ", " + silinen + " eski sayfa kaldırıldı" : ""}.</div>` +
+      (uy.length ? `<ul class="mesajlar">${uy.map((x) => `<li class="${x.tur === "hata" ? "h" : "u"}">${esc(x.urun)}: ${esc(x.mesaj)}</li>`).join("")}</ul>` : "") + `<p>Sırada: <b>GitHub Desktop → Commit → Push</b>.</p>`;
+    yaz("Bitti.");
+  } catch (err) {
+    yaz("HATA: " + err.message); console.error(err);
+    $("#olustur-sonuc").innerHTML = '<div class="hata-bant">Oluşturma yarıda kaldı: ' + esc(err.message) + "</div>";
+  } finally { $("#olustur").disabled = $("#ust-olustur").disabled = false; }
+}
+$("#olustur").addEventListener("click", siteOlustur);
+$("#ust-olustur").addEventListener("click", siteOlustur);
+baslat();
+</script>
+</body>
+</html>

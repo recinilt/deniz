@@ -1,0 +1,16 @@
+{
+  "name": "Yapboz Atölyesi",
+  "short_name": "Yapboz Atöly",
+  "lang": "tr",
+  "start_url": ".",
+  "display": "browser",
+  "background_color": "#f7f4ef",
+  "theme_color": "#f7f4ef",
+  "icons": [
+    {
+      "src": "assets/ikon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
