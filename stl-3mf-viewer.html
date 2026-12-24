@@ -95,6 +95,52 @@
     border-radius: 5px; padding: 2px 6px; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   #measureList { margin: 4px 0 0; padding-left: 18px; }
   kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font-size: 11px; background: var(--panel); }
+  /* --- boyama --- */
+  #paint { background: var(--panel); border-right: 1px solid var(--line); overflow: auto; padding: 10px 12px 24px; }
+  #paint[hidden] { display: none; }
+  #app.boya #sidebar { display: none; }
+  .phead { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .phead h2 { font-size: 15px; margin: 0; flex: 1; }
+  .phead button { min-width: 36px; }
+  .pbox { border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); padding: 8px 10px; margin: 0 0 8px; }
+  .pbox > b { display: block; margin-bottom: 6px; }
+  #chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { position: relative; width: 42px; height: 42px; padding: 0; border-radius: 9px; border: 2px solid var(--line); font-weight: 700; font-size: 14px; }
+  .chip.on { outline: 3px solid var(--accent); outline-offset: 1px; border-color: var(--panel); background-clip: padding-box; }
+  .chip small { position: absolute; right: 3px; bottom: 1px; font-size: 9px; font-weight: 600; opacity: .85; }
+  #tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  #tools button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; font-size: 12px; }
+  #tools button span { font-size: 19px; line-height: 1.2; }
+  .opt { display: none; }
+  #paint[data-tool="firca"] .o-firca, #paint[data-tool="cizgi"] .o-cizgi, #paint[data-tool="doldur"] .o-doldur, #paint[data-tool="bant"] .o-bant,
+  #paint[data-tool="ucgen"] .o-ucgen, #paint[data-tool="alan"] .o-alan, #paint[data-tool="damga"] .o-damga, #paint[data-tool="al"] .o-al,
+  #paint[data-tool="gizle"] .o-gizle, #paint[data-tool="gez"] .o-gez { display: block; }
+  #paint .opt[hidden], #paint .row[hidden], #symbols[hidden], #fillAngleNote[hidden] { display: none !important; }
+  #paint .row > label:first-child { min-width: 74px; }
+  #paint input[type=text] { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; flex: 1; min-width: 0; }
+  #paint .val { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+  #paint label.chk { min-width: 0; color: var(--text); display: flex; gap: 6px; align-items: center; }
+  #paint .row { flex-wrap: nowrap; }
+  #paint .row input[type=range] { min-width: 50px; }
+  #paint .row select { min-width: 0; }
+  #paint .row > label:first-child:not(.chk) { flex: none; }
+  #paint details.pbox { padding: 0; } #paint details.pbox > .sec { padding: 0 10px 8px; }
+  #paint .pfoot { position: sticky; bottom: -24px; z-index: 2; box-shadow: 0 -6px 12px color-mix(in srgb, var(--panel) 80%, transparent); }
+  #paint #symRow { flex-wrap: wrap; } #symSeg { flex-wrap: nowrap; white-space: nowrap; width: 100%; } #symSeg button { flex: 1; padding: 5px 4px; }
+  #paint #bandModeRow { flex-wrap: wrap; } #bandMode { width: 100%; flex-wrap: nowrap; white-space: nowrap; } #bandMode button { flex: 1; padding: 5px 4px; }
+  #bandApply { padding: 6px; margin-left: auto; }
+  #symbols { display: flex; flex-wrap: wrap; gap: 4px; }
+  #symbols button { padding: 2px 6px; font-size: 17px; }
+  #paintSvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #paintHint { flex-basis: 100%; font-size: 12px; text-align: center; color: var(--muted); }
+  #app.boya #toolbar { width: max-content; max-width: min(560px, calc(100% - 20px)); }
+  @media (max-height: 760px) { #paint .pfoot { position: static; box-shadow: none; } }
+  @media (max-width: 800px) {
+    #paint { order: 2; border-right: 0; border-top: 1px solid var(--line); padding-top: 6px; }
+    #paint .pfoot { position: static; box-shadow: none; }
+    #tools { grid-template-columns: repeat(5, 1fr); }
+    .phead { position: sticky; top: -6px; background: var(--panel); z-index: 2; margin: 0 -12px 6px; padding: 4px 12px; }
+  }
   @media (max-width: 800px) {
     #app { grid-template-columns: 1fr; grid-template-rows: 58vh 1fr; grid-template-rows: 58dvh 1fr; }
     #sidebar { order: 2; border-right: 0; border-top: 1px solid var(--line); }
@@ -105,7 +151,8 @@
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+  "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.10.1/build/index.module.js"
 } }
 </script>
 </head>
@@ -168,8 +215,9 @@
     </details>
 
     <details open id="sec-colors" hidden>
-      <summary>🖌️ Renkler (3MF)</summary>
+      <summary>🖌️ Renkler ve 3MF</summary>
       <div class="sec">
+        <div class="row"><button class="primary" id="btnPaint2">🎨 Modeli boya</button></div>
         <div class="row" id="colorModelRow" hidden><label for="colorModel">Dosya</label><select id="colorModel"></select></div>
         <div id="slotList"></div>
         <div class="small muted" id="colorNote"></div>
@@ -177,7 +225,7 @@
           <button id="btnAddSlot">＋ Filament ekle</button>
           <button id="btnResetColors" disabled>Sıfırla</button>
         </div>
-        <div class="row small muted">Tek parçanın filamentini Nesneler listesindeki numaradan değiştirebilirsiniz (boyalı yüzler kendi renginde kalır).</div>
+        <div class="row small muted">Tek parçanın filamentini Nesneler listesindeki numaradan değiştirebilirsiniz (boyalı yüzler kendi renginde kalır). “Sıfırla” renkleri ve boyayı dosyadaki hâline döndürür.</div>
         <div class="row" id="printerRow" hidden><label for="printerSel">Yazıcı</label><select id="printerSel"></select></div>
         <div class="row"><button class="primary" id="btnExport3mf">⬇️ Bambu 3MF indir</button></div>
         <div class="row small muted" id="exportNote"></div>
@@ -305,21 +353,111 @@
         <div><kbd>W</kbd> tel kafes · <kbd>E</kbd> kenar · <kbd>X</kbd> x-ışını · <kbd>S</kbd> katı</div>
         <div><kbd>M</kbd> ölçüm · <kbd>Esc</kbd> ölçümü bırak · <kbd>O</kbd> perspektif/ortografik</div>
         <div class="muted">Fare: sol tuş döndür, sağ tuş kaydır, tekerlek yakınlaştır.</div>
+        <div><kbd>P</kbd> boyamayı aç. Boyarken: <kbd>1</kbd>–<kbd>9</kbd> renk · <kbd>0</kbd> sil · <kbd>B</kbd> fırça · <kbd>L</kbd> çizgi · <kbd>G</kbd> doldur · <kbd>H</kbd> bant · <kbd>T</kbd> üçgen · <kbd>A</kbd> alan · <kbd>D</kbd> damga · <kbd>I</kbd> renk al · <kbd>K</kbd> parça gizle · <kbd>V</kbd> gezin</div>
+        <div><kbd>[</kbd> <kbd>]</kbd> ya da <kbd>Ctrl</kbd>+tekerlek boyut · <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Ctrl</kbd>+<kbd>Y</kbd> yinele · <kbd>Shift</kbd> basılıyken sil · <kbd>Alt</kbd>+tık renk al · <kbd>Boşluk</kbd> basılıyken gezin</div>
       </div>
     </details>
+  </aside>
+
+  <aside id="paint" data-tool="firca" hidden>
+    <div class="phead">
+      <h2>🎨 Boya</h2>
+      <button id="btnUndo" title="Geri al (Ctrl+Z)" aria-label="Geri al">↶</button>
+      <button id="btnRedo" title="Yinele (Ctrl+Y)" aria-label="Yinele">↷</button>
+      <button id="btnPaintDone" class="primary" title="Boyamayı bitir (Esc)">✓ Bitti</button>
+    </div>
+    <div class="pbox">
+      <b>1. Renk seç</b>
+      <div id="chips"></div>
+      <div class="row" id="chipRow"><label for="chipColor" id="chipLabel">Rengi değiştir</label><input type="color" id="chipColor"><span class="small muted" id="chipNote"></span></div>
+    </div>
+    <div class="pbox">
+      <b>2. Araç seç</b>
+      <div id="tools"></div>
+    </div>
+    <div class="pbox" id="toolOpts">
+      <b id="toolName"></b>
+      <div class="opt o-firca o-cizgi">
+        <div class="row"><label for="brSize">Boyut</label><input type="range" id="brSize" min="0" max="1000"><input type="number" id="brNum" min="0.05" step="0.5" style="width:68px" title="Çap (mm)"><span class="small muted">mm</span></div>
+        <div class="row"><label>Uç</label><span class="seg" id="brShape"><button data-v="kure" class="on" title="Yüzeyi saran küre">⚪ Küre</button><button data-v="daire" title="Baktığınız yönden düz daire">◎ Daire</button></span></div>
+        <div class="row"><label class="chk"><input type="checkbox" id="brThrough"> Arkadaki ve gizli yüzleri de boya</label></div>
+      </div>
+      <div class="opt o-doldur">
+        <div class="row"><select id="fillMode" style="flex:1">
+          <option value="kenar">Keskin kenara kadar (yüzey)</option>
+          <option value="renk">Aynı renkli bölge (çizdiğim sınıra kadar)</option>
+          <option value="parca">Tıkladığım parçanın tamamı</option>
+          <option value="ayni">Modeldeki bu rengin tamamı</option>
+          <option value="hepsi">Bütün model</option>
+        </select></div>
+        <div class="row" id="fillAngleRow"><label for="fillAngle">Kenar açısı</label><input type="range" id="fillAngle" min="1" max="89" value="30"><span class="val" id="fillAngleV">30°</span></div>
+        <div class="small muted" id="fillAngleNote">Bölge az doluyorsa açıyı artırın, taşıyorsa azaltın.</div>
+      </div>
+      <div class="opt o-bant">
+        <div class="row"><label>Yön</label><span class="seg" id="bandAxis"><button data-v="2" class="on">Yükseklik (Z)</button><button data-v="0">X</button><button data-v="1">Y</button></span></div>
+        <div class="row" id="bandModeRow"><label>Ne kadar?</label><span class="seg" id="bandMode"><button data-v="bant" class="on">Bant</button><button data-v="alt">Buraya kadar</button><button data-v="ust">Buradan sonra</button></span></div>
+        <div class="row" id="bandHRow"><label for="bandH">Kalınlık</label><input type="number" id="bandH" min="0.05" step="0.5" value="5"><span class="small muted">mm ya da sürükleyin</span></div>
+        <div class="row"><label for="bandFrom">Elle</label><input type="number" id="bandFrom" step="0.5" value="0" style="width:44px"><span class="small muted">–</span><input type="number" id="bandTo" step="0.5" value="5" style="width:44px"><span class="small muted">mm</span><button id="bandApply">Boya</button></div>
+      </div>
+      <div class="opt o-bant">
+        <div class="row"><label for="bandScope">Nereye</label><select id="bandScope"><option value="nesne">Tıkladığım nesne</option><option value="parca">Tıkladığım parça</option><option value="hepsi">Bütün model</option></select></div>
+      </div>
+      <div class="opt o-ucgen small muted">Modelin tek tek üçgenlerini boyar. Basılı tutup sürüklerseniz üzerinden geçtiğiniz üçgenler boyanır.</div>
+      <div class="opt o-alan">
+        <div class="row"><label>Seçim</label><span class="seg" id="areaShape"><button data-v="kement" class="on">✏️ Serbest</button><button data-v="dikdortgen">▭ Dikdörtgen</button></span></div>
+        <div class="row"><label class="chk"><input type="checkbox" id="areaThrough"> Arkada kalan yüzleri de boya</label></div>
+      </div>
+      <div class="opt o-damga">
+        <div class="row"><label>İçerik</label><span class="seg" id="stKind"><button data-v="yazi" class="on">Yazı</button><button data-v="sekil">Şekil</button><button data-v="resim">Resim</button></span></div>
+        <div class="row" id="stTextRow"><input type="text" id="stText" value="Merhaba" maxlength="60" aria-label="Damga yazısı"><select id="stFont" title="Yazı tipi"><option value="system-ui, sans-serif">Düz</option><option value="Georgia, serif">Tırnaklı</option><option value="'Comic Sans MS', 'Comic Neue', cursive">El yazısı</option><option value="Impact, 'Arial Black', sans-serif">Kalın</option></select></div>
+        <div id="symbols" hidden></div>
+        <div class="row" id="stImgRow" hidden><button id="stPick">🖼️ Resim seç…</button><input type="file" id="stFile" accept="image/*" hidden><select id="stColors" title="Resmin renkleri"><option value="esle">Eldeki renklere uydur</option><option value="2">2 renk</option><option value="3">3 renk</option><option value="4">4 renk</option><option value="6">6 renk</option><option value="tek">Seçili tek renk</option></select></div>
+        <div class="row" id="stBgRow" hidden><label class="chk"><input type="checkbox" id="stBg" checked> Düz arka planı atla</label></div>
+        <div class="row"><label for="stSize">Genişlik</label><input type="range" id="stSize" min="0" max="1000"><input type="number" id="stNum" min="0.5" step="1" style="width:68px"><span class="small muted">mm</span></div>
+        <div class="row"><label for="stRot">Döndür</label><input type="range" id="stRot" min="-180" max="180" value="0"><span class="val" id="stRotV">0°</span></div>
+      </div>
+      <div class="opt o-al small muted">Modelde bir yere tıklayın; oradaki renk seçilir ve önceki araca dönülür.</div>
+      <div class="opt o-gizle">
+        <div class="small muted">Tıkladığınız parça gizlenir; böylece arkasındaki ya da içindeki yüzeyi boyayabilirsiniz.</div>
+        <div class="row"><button id="btnShowAll">👁️ Hepsini göster</button></div>
+      </div>
+      <div class="opt o-gez small muted">Boyamadan döndürün, kaydırın, yakınlaştırın.</div>
+    </div>
+    <details class="pbox" id="commonOpts" open>
+      <summary>Ayarlar</summary><div class="sec">
+      <div class="row"><label for="onlySel">Boyanacak</label><select id="onlySel" style="flex:1"><option value="hepsi">Her yer</option><option value="bos">Yalnız boyanmamış yerler</option><option value="ayni">Yalnız başladığım renk</option></select></div>
+      <div class="row" id="symRow"><label>Simetri (nesnenin ortasına göre)</label><span class="seg" id="symSeg"><button data-v="" class="on">Kapalı</button><button data-v="x">Sağ–sol</button><button data-v="y">Ön–arka</button><button data-v="xy">İkisi</button></span></div>
+      <div class="row"><label class="chk"><input type="checkbox" id="lockPart"> Başladığım parçadan taşma</label></div>
+      <div class="row"><label for="fine">Kenar inceliği</label><select id="fine"><option value="0.4">Hızlı (0,4 mm)</option><option value="0.2" selected>Bambu düzeyi (0,2 mm)</option><option value="0.1">Çok ince (0,1 mm)</option></select></div>
+      <div class="row"><label for="pClip">Kesit</label><select id="pClip"><option value="off">Kapalı</option><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select><input type="range" id="pClipR" min="0" max="1000" value="500"><button id="pClipF" title="Kesidin öbür yanını göster" aria-label="Kesidi ters çevir">⇄</button></div>
+    </div></details>
+    <details class="pbox" id="cleanOpts" open>
+      <summary>Düzenle</summary><div class="sec">
+      <div class="row"><button id="btnSpecks" title="Fırçadan kalan minik boşlukları çevresindeki renkle doldurur">✨ Lekeleri temizle</button><input type="number" id="speckMax" value="1" min="0.01" step="0.5" style="width:62px" title="Bundan küçük alanlar (mm²)"><span class="small muted">mm²</span></div>
+      <div class="row"><button id="btnClearPaint">🧽 Bütün boyayı sil</button></div>
+    </div></details>
+    <div class="pbox pfoot">
+      <b>3. Bambu Studio için indir</b>
+      <div class="small" id="paintNote"></div>
+      <div class="row" id="paintPrinterRow"><label for="paintPrinter">Yazıcı</label><select id="paintPrinter"></select></div>
+      <div class="row"><button class="primary" id="btnPaintExport" style="flex:1">⬇️ Bambu 3MF indir</button></div>
+    </div>
   </aside>
 
   <main id="viewport">
     <canvas id="canvas" tabindex="0"></canvas>
     <div id="labels"></div>
-    <div id="empty"><div><b>STL veya 3MF dosyası açın</b><br>“Dosya aç…” düğmesine basın ya da dosyayı buraya sürükleyin.</div></div>
+    <div id="empty"><div><b>STL veya 3MF dosyası açın</b><br>“Dosya aç…” düğmesine basın ya da dosyayı buraya sürükleyin.<br>Sonra “🎨 Boya” ile istediğiniz yeri boyayıp Bambu Studio için 3MF indirebilirsiniz.</div></div>
     <div id="toolbar">
       <button data-view="front" title="Ön (1)">Ön</button>
       <button data-view="top" title="Üst (2)">Üst</button>
       <button data-view="right" title="Sağ (3)">Sağ</button>
       <button data-view="iso" title="İzometrik (4)">İzo</button>
       <button id="btnFit" title="Sığdır (F)">⤢ Sığdır</button>
+      <button id="btnPaint" class="primary" title="Modeli boya (P)" disabled>🎨 Boya</button>
+      <div id="paintHint" hidden></div>
     </div>
+    <svg id="paintSvg"></svg>
     <div id="progress"><div></div></div>
     <div id="status"></div>
     <div id="dropzone">Dosyayı buraya bırakın</div>
@@ -333,6 +471,7 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js';
 import { STLExporter } from 'three/addons/exporters/STLExporter.js';
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'three/addons/libs/fflate.module.js';
+import { MeshBVH } from 'three-mesh-bvh';
 
 const $ = (id) => document.getElementById(id);
 
@@ -353,7 +492,7 @@ const STATE = {
   ortho: false,
   bgCustom: null,
   activePlate: {},       // modelId -> plate index or null
-  editModelId: 0,        // renk panelinde seçili 3MF
+  editModelId: 0,        // renk panelinde seçili dosya
 };
 const DEFAULT_PALETTE = ['#8fa8c8', '#e07a5f', '#81b29a', '#f2cc8f', '#9b8ec4', '#5fa8d3', '#d4a373', '#c97b9a', '#7fb069', '#e9c46a'];
 const CAP_COLOR = 0xff6b4a;
@@ -437,6 +576,7 @@ function rebuildGrid(size) {
 
 function animate() {
   renderer.setAnimationLoop(() => {
+    paintFrame();
     const moved = controls.update();
     if (moved || needsRender) {
       renderer.render(scene, camera);
@@ -576,23 +716,32 @@ function loadSTL(arrayBuffer, name) {
   geometry.deleteAttribute('normal');
   geometry.computeVertexNormals(); // indekssiz geometri → yüz normalleri (bozuk STL normallerine güvenmiyoruz)
   const warnings = [];
-  let colorMode = 'single';
-  if (geometry.hasColors && geometry.attributes.color) colorMode = 'vertex';
-  else if (geometry.attributes.color) geometry.deleteAttribute('color');
+  const faceColors = geometry.hasColors && geometry.attributes.color ? geometry.attributes.color.array : null;
+  geometry.deleteAttribute('color');
   const groups = geometry.groups?.length > 1 ? geometry.groups : null;
-  const parts = [];
+  const parts = [], registry = new Map();
+  const add = (geo, partName, color, raw) => {
+    const part = makePart(geo, partName, color, 'palette');
+    const slotBase = regSlot(registry, raw ? hex6(new THREE.Color().fromArray(faceColors, 0)) : normHex(color));
+    const n = part.triangles;
+    if (raw) for (let t = 0; t < n; t++) raw[t] = regSlot(registry, hex6(new THREE.Color().fromArray(faceColors, t * 9)));
+    part.pd = { n, raw, trees: new Map(), parts: [part], src: null };
+    Object.assign(part, { slotBase, objSlot: slotBase, editable: true, single: !groups, baseName: name.replace(/\.stl$/i, ''),
+      partName: groups ? partName.split(' · ').pop() : '', editKey: 'stl/' + parts.length, exportKey: 'stl' });
+    parts.push(part);
+  };
   if (groups) {
     // ASCII STL'de birden çok "solid" → ayrı parçalar
     groups.forEach((g, gi) => {
-      const sub = sliceGeometry(geometry, g.start, g.count);
-      parts.push(makePart(sub, `${name} · solid ${gi + 1}`, DEFAULT_PALETTE[gi % DEFAULT_PALETTE.length], 'single'));
+      add(sliceGeometry(geometry, g.start, g.count), `${name} · solid ${gi + 1}`, DEFAULT_PALETTE[gi % DEFAULT_PALETTE.length], null);
     });
     geometry.dispose();
   } else {
-    parts.push(makePart(geometry, name, DEFAULT_PALETTE[0], colorMode));
+    add(geometry, name, DEFAULT_PALETTE[0], faceColors ? new Uint32Array(geometry.attributes.position.count / 3) : null);
   }
-  if (colorMode === 'vertex') warnings.push('Renkli ikili STL algılandı (yüz renkleri gösteriliyor).');
-  return { name, kind: 'STL', parts, plates: null, filaments: null, method: 'STLLoader', warnings, triangles: sumTris(parts) };
+  if (faceColors) warnings.push('Renkli ikili STL algılandı (yüz renkleri gösteriliyor).');
+  const edit = initEdit(parts, { filaments: null, registry }, null, false, warnings);
+  return { name, kind: 'STL', parts, edit, plates: null, filaments: null, method: 'STLLoader', warnings, triangles: sumTris(parts) };
 }
 
 function sliceGeometry(geo, start, count) {
@@ -620,7 +769,7 @@ async function load3MF(arrayBuffer, name) {
   const usesProduction = [...ctx.models.values()].some(m => m.hasPath) || Object.keys(zip).some(k => /^3d\/objects\//i.test(k));
   const anyTexture = Object.keys(zip).some(k => /\.model$/i.test(k) && /texture2dgroup/i.test(strFromU8(zip[k].subarray(0, 2_000_000), true)));
   if (anyTexture && !usesProduction) {
-    warnings.push('Dokulu 3MF: renk değiştirme ve 3MF dışa aktarma bu dosyada kapalı.');
+    warnings.push('Dokulu 3MF: renk değiştirme, boyama ve 3MF dışa aktarma bu dosyada kapalı.');
     try {
       return loadWithThreeMFLoader(arrayBuffer, name, warnings, meta);
     } catch (e) {
@@ -634,14 +783,14 @@ async function load3MF(arrayBuffer, name) {
   // Bambu/Orca projesi: renk yalnız filament numarasından gelir
   const bambu = !!zipGet(zip, 'Metadata/project_settings.config') && !!meta.filaments;
   meta.bambu = bambu;
-  meta.registry = [];
+  meta.registry = new Map(); // filament listesinde olmayan renkler → numara
+  meta.colored = false;
   if (!meta.filaments && (meta.objExtruder.size || meta.partExtruder.size || meta.volumeExtruder.size
       || [...ctx.models.values()].some(m => [...m.objects.values()].some(o => o.mesh?.paint)))) {
     meta.filaments = [{ color: DEFAULT_PALETTE[0], type: 'PLA' }];
   }
   const parts = build3MFScene(ctx, root, rootPath, meta, warnings);
   if (!parts.length) throw new Error('3MF içinde gösterilecek mesh bulunamadı (build bölümü boş olabilir).');
-  if (meta.paintFound) warnings.push('Boyalı yüzler (paint_color / mmu_segmentation) üçgen başına baskın renkle gösteriliyor; üçgen içi küçük boyalı alanlar görünmez.');
   const edit = initEdit(parts, meta, arrayBuffer, bambu, warnings);
   edit.rootMeta = root.metadata;
   return {
@@ -815,31 +964,9 @@ function parseTransform(s) {
 // Bambu/Orca/PrusaSlicer "TriangleSelector" serileştirmesi: onaltılık basamaklar SONDAN okunur.
 // Her yarım bayt: alt 2 bit = bölünen kenar sayısı (0 = yaprak). Yaprakta üst 2 bit durum; 3 ise bir sonraki
 // yarım bayt + 3 = durum. Bölünmüşse (n+1) çocuk ardışık gelir. Durum 0 = devral, 1.. = filament no.
-function decodePaintColor(hex) {
-  const weights = new Map();
-  let pos = hex.length - 1;
-  const next = () => {
-    if (pos < 0) throw new Error('eksik');
-    const v = parseInt(hex[pos--], 16);
-    if (Number.isNaN(v)) throw new Error('geçersiz');
-    return v;
-  };
-  const walk = (w) => {
-    const code = next();
-    const split = code & 3;
-    if (split === 0) {
-      let state = code >> 2;
-      if (state === 3) { let v = next(), runs = 0; while (v === 15) { runs++; v = next(); } state = v + 15 * runs + 3; }
-      weights.set(state, (weights.get(state) || 0) + w);
-    } else {
-      const n = split + 1;
-      for (let i = 0; i < n; i++) walk(w / n);
-    }
-  };
-  try { walk(1); } catch { return 0; }
-  let best = 0, bw = -1;
-  for (const [s, w] of weights) if (w > bw) { bw = w; best = s; }
-  return best;
+function decodePaintColor(hex) { // alanca baskın filament
+  const node = parsePaint(hex);
+  return node === null ? 0 : treeDominant(node);
 }
 
 function readBambuMeta(zip, warnings) {
@@ -851,6 +978,7 @@ function readBambuMeta(zip, warnings) {
     try {
       const j = JSON.parse(strFromU8(ps));
       const cols = j.filament_colour || j.filament_color;
+      meta.mixed = (j.filament_is_mixed || []).map(v => String(v) === '1');
       if (Array.isArray(cols) && cols.length) meta.filaments = cols.map((c, i) => ({ color: c, type: (j.filament_type || [])[i] || '' }));
     } catch (e) { warnings.push('project_settings.config okunamadı: ' + e.message); }
   }
@@ -969,15 +1097,19 @@ function build3MFScene(ctx, root, rootPath, meta, warnings) {
     out.forEach((r, pi) => {
       const { geometry, slots } = buildMesh(r, meta, warnings);
       geometry.applyMatrix4(r.matrix);
-      if (r.matrix.determinant() < 0) {
+      const flip = r.matrix.determinant() < 0;
+      if (flip) {
         flipWinding(geometry);
-        // köşe sırası değişti: ince boyama ağacı artık eşleşmez, üçgen başına tek renge düşülür
-        slots.paint = null;
+        // Bambu projesinde mesh'in özgün köşe sırası korunur (part.flip); diğerlerinde ağaç yeni sıraya çevrilir
+        if (!meta.bambu) for (const [t, node] of slots.pd.trees) slots.pd.trees.set(t, mirrorTree(node));
       }
       geometry.computeVertexNormals();
       const partName = out.length > 1 ? (meta.partName.get(r.info.rootId + '/' + r.info.partId) || r.obj.name || `Parça ${pi + 1}`) : '';
-      const part = makePart(geometry, baseName + (partName ? ' · ' + partName : ''), null, 'single');
+      const part = makePart(geometry, baseName + (partName ? ' · ' + partName : ''), null, 'palette');
       Object.assign(part, slots);
+      part.flip = flip && !!meta.bambu;
+      part.pd.parts.push(part);
+      part.tint = DEFAULT_PALETTE[(itemNo - 1 + pi) % DEFAULT_PALETTE.length]; // renksiz dosyada parçaları ayırt etmek için
       part.baseName = baseName;
       part.partName = partName;
       part.editKey = r.info.rootId + '/' + r.info.partId;
@@ -1021,37 +1153,38 @@ function buildMesh(r, meta, warnings) {
 
   // Filament önceliği: boya > üçgen özelliği / hacim > parça > nesne. Bambu projesinde standart renk grupları yok sayılır.
   const rootId = r.info.rootId, partId = r.info.partId;
-  const vols = meta.volumeExtruder.get(rootId);
+  const vols = meta.bambu ? null : meta.volumeExtruder.get(rootId);
   const useProps = !meta.bambu;
-  const regSlot = (color) => {
+  // renk, filament listesindeki bir renkle aynıysa o filament; değilse listeye yeni filament olarak eklenir
+  const colorSlot = (color) => {
     const h = hex6(color);
-    let i = meta.registry.indexOf(h);
-    if (i < 0) { meta.registry.push(h); i = meta.registry.length - 1; }
-    return i + 1;
+    meta.colored = true;
+    const i = meta.filaments ? meta.filaments.findIndex(f => normHex(f.color) === h) : -1;
+    return i >= 0 ? i + 1 : (meta.filaments?.length || 0) + regSlot(meta.registry, h);
   };
   const objPropColor = useProps && r.obj.pid != null ? (r.model.props.get(r.obj.pid) || [])[+(r.obj.pindex || 0)] || null : null;
   const objSlot = meta.objExtruder.get(rootId) || 1;
-  let slotBase = meta.partExtruder.get(rootId + '/' + partId) || objSlot;
-  // Filament listesi olmayan standart 3MF: her farklı renk bir filament
-  if (!meta.filaments) slotBase = regSlot(objPropColor || new THREE.Color().setStyle(DEFAULT_PALETTE[0]));
+  let slotBase = meta.partExtruder.get(rootId + '/' + partId) || meta.objExtruder.get(rootId) || 0;
+  if (!slotBase && objPropColor) slotBase = colorSlot(objPropColor);
+  if (!slotBase) slotBase = meta.filaments ? 1 : regSlot(meta.registry, normHex(DEFAULT_PALETTE[0]));
 
-  let triSlot = null, paintList = null, paintZero = null, skip = null;
+  // Boya verisi: Bambu projesinde aynı mesh'in kopyaları tek veriyi paylaşır
+  const pdKey = r.model.path + '#' + r.obj.id;
+  meta.pds ||= new Map();
+  if (meta.bambu && meta.pds.has(pdKey)) return { geometry, slots: { slotBase, objSlot, pd: meta.pds.get(pdKey) } };
+  const pd = { n: tcount, raw: null, trees: new Map(), parts: [], src: { path: r.model.path, id: r.obj.id } };
+  meta.pds.set(pdKey, pd);
+
+  let skip = null;
   if (paint || vols || (useProps && triProps)) {
-    triSlot = new Uint8Array(tcount);
+    const raw = pd.raw = new Uint32Array(tcount);
     for (let t = 0; t < tcount; t++) {
       let base = 0;
       if (useProps && triProps && triProps[t]) {
         const [pid, p1] = triProps[t];
         const group = r.model.props.get(pid ?? r.obj.pid);
         const c = group && group[+(p1 ?? r.obj.pindex ?? 0)];
-        if (c) {
-          if (!meta.filaments) base = regSlot(c);
-          else {
-            // renk, filament listesindeki bir renkle aynıysa o filament
-            const i = meta.filaments.findIndex(f => normHex(f.color) === hex6(c));
-            if (i >= 0) base = i + 1;
-          }
-        }
+        if (c) base = colorSlot(c);
       }
       if (vols) {
         const v = vols.find(v => t >= v.first && t <= v.last);
@@ -1060,13 +1193,13 @@ function buildMesh(r, meta, warnings) {
           if (!v.solid) (skip ||= new Set()).add(t);
         }
       }
-      triSlot[t] = base;
+      raw[t] = base;
       if (paint && paint[t]) {
+        const node = parsePaint(paint[t]);
+        if (node === null) continue;
         meta.paintFound = true;
-        const st = decodePaintColor(paint[t]);
-        (paintList ||= new Array(tcount))[t] = paint[t];
-        if (base) (paintZero ||= new Uint8Array(tcount))[t] = base;
-        if (st > 0) triSlot[t] = st;
+        if (typeof node === 'number') { if (node) raw[t] = node; }
+        else pd.trees.set(t, base ? mapTree(node, s => s || base) : node);
       }
     }
   }
@@ -1074,14 +1207,18 @@ function buildMesh(r, meta, warnings) {
     warnings.push('PrusaSlicer değiştirici/negatif hacimleri gösterilmiyor ve dışa aktarılmıyor.');
     const keep = [];
     for (let t = 0; t < tcount; t++) if (!skip.has(t)) keep.push(t);
-    const np = new Float32Array(keep.length * 9);
-    keep.forEach((t, i) => np.set(pos.subarray(t * 9, t * 9 + 9), i * 9));
+    const np = new Float32Array(keep.length * 9), trees = new Map();
+    keep.forEach((t, i) => { np.set(pos.subarray(t * 9, t * 9 + 9), i * 9); if (pd.trees.has(t)) trees.set(i, pd.trees.get(t)); });
     geometry.setAttribute('position', new THREE.BufferAttribute(np, 3));
-    triSlot = Uint8Array.from(keep, t => triSlot[t]);
-    if (paintList) paintList = keep.map(t => paintList[t]);
-    if (paintZero) paintZero = Uint8Array.from(keep, t => paintZero[t]);
+    pd.raw = Uint32Array.from(keep, t => pd.raw[t]);
+    pd.trees = trees; pd.n = keep.length;
   }
-  return { geometry, slots: { slotBase, objSlot, triSlot, paint: paintList, paintZero } };
+  return { geometry, slots: { slotBase, objSlot, pd } };
+}
+function regSlot(registry, hex) { // renk → 1'den başlayan numara
+  let i = registry.get(hex);
+  if (!i) registry.set(hex, i = registry.size + 1);
+  return i;
 }
 
 function loadWithThreeMFLoader(arrayBuffer, name, warnings, meta) {
@@ -1129,10 +1266,12 @@ function computeStats(geometry) {
   return { volume: vol, area }; // mm³, mm²
 }
 
-function makeMaterial(part) {
+function makeMaterial(part, detail = false) {
+  if (part.model?.edit && STATE.origColor && STATE.mode !== 'normals' && !showsRaw(part.model.edit)) return paletteMaterial(part, detail);
   const common = { side: THREE.DoubleSide, clippingPlanes: currentClipPlanes(), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
-  const useVertex = STATE.origColor && part.colorMode === 'vertex';
-  const color = STATE.origColor ? new THREE.Color(part.color) : STATE.singleColor.clone();
+  const raw = STATE.origColor && part.model?.edit?.raw; // düzenlenmemiş dosyanın özgün görünümü
+  const useVertex = raw === 'vertex' || (STATE.origColor && part.colorMode === 'vertex');
+  const color = STATE.origColor ? new THREE.Color(raw === 'tint' ? part.tint : part.color) : STATE.singleColor.clone();
   switch (STATE.mode) {
     case 'normals': return new THREE.MeshNormalMaterial({ ...common });
     case 'xray': return new THREE.MeshStandardMaterial({ ...common, color: useVertex ? 0xffffff : color, vertexColors: useVertex,
@@ -1146,6 +1285,83 @@ function makeMaterial(part) {
     }
   }
 }
+const showsRaw = (edit) => !!edit.raw && !BOYA.on && !isDirty(edit);
+
+// Filament renkleri gölgelendiricide aranır: renk değişimi modeli yeniden boyamaz, yalnız paleti günceller.
+// slot: 0 parça rengi, 1.. filament, 100+ ayrıntılı üçgen (ayrıntı mesh'i üstüne çizilir)
+function paletteMaterial(part, detail, thumb = false) {
+  const wire = !thumb && STATE.mode === 'wire', xray = !thumb && STATE.mode === 'xray';
+  const common = { side: THREE.DoubleSide, clippingPlanes: thumb ? null : currentClipPlanes(), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
+  let mat;
+  if (wire) mat = new THREE.MeshBasicMaterial({ ...common, wireframe: true });
+  else if (xray) mat = new THREE.MeshStandardMaterial({ ...common, transparent: true, opacity: 0.28, depthWrite: false, roughness: 0.5, metalness: 0, flatShading: true });
+  else mat = new THREE.MeshStandardMaterial({ ...common, side: thumb || STATE.clipAxis === 'off' ? THREE.DoubleSide : THREE.FrontSide, roughness: 0.62, metalness: 0.05, flatShading: true });
+  const hide = { value: !detail && (wire || xray) ? 1 : 0 };
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, thumb ? { ...PREVIEW, uBrN: { value: 0 }, uBand: { value: new THREE.Vector4() }, uStOn: { value: 0 } } : PREVIEW);
+    sh.uniforms.uPal = { value: part.pal };
+    sh.uniforms.uHide = hide;
+    sh.uniforms.uScope = part.scope;
+    sh.vertexShader = `attribute float slot;\nuniform vec3 uPal[${PAL}];\nuniform float uHide;\nvarying vec3 vPal;\nvarying vec3 vWp;\n`
+      + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        int si = int(slot + 0.5);
+        bool cut = si >= 100;
+        if (cut) si -= 100;
+        vPal = uPal[min(si, ${PAL - 1})];
+        vWp = (modelMatrix * vec4(position, 1.0)).xyz;`)
+      .replace('#include <project_vertex>', '#include <project_vertex>\n if (cut) { if (uHide > 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); else gl_Position.z += 1e-5 * gl_Position.w; } // ayrıntının taban üçgeni biraz geride: yalnız kılcal aralıkları kapatır');
+    sh.fragmentShader = PREVIEW_GLSL + sh.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = vPal;')
+      .replace('#include <opaque_fragment>', 'outgoingLight = onizle(outgoingLight);\n#include <opaque_fragment>');
+  };
+  mat.customProgramCacheKey = () => 'palet';
+  return mat;
+}
+// Fırça, bant ve damga ön izlemesi: bütün parçalar aynı değerleri paylaşır
+const PREVIEW = {
+  uBr: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uBrAx: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uBrN: { value: 0 },
+  uPv: { value: new THREE.Color() }, uBand: { value: new THREE.Vector4() },
+  uStOn: { value: 0 }, uStM: { value: new THREE.Matrix4() }, uStD: { value: new THREE.Vector4() }, uStTex: { value: null },
+};
+const PREVIEW_GLSL = `varying vec3 vPal;
+varying vec3 vWp;
+uniform vec4 uBr[4]; uniform vec4 uBrAx[4]; uniform int uBrN; uniform vec3 uPv; uniform vec4 uBand; uniform float uScope;
+uniform float uStOn; uniform mat4 uStM; uniform vec4 uStD; uniform sampler2D uStTex;
+vec3 onizle(vec3 c) {
+  for (int i = 0; i < 4; i++) {
+    if (i >= uBrN) break;
+    vec3 d = vWp - uBr[i].xyz;
+    if (uBrAx[i].w > 0.5) { float h = dot(d, uBrAx[i].xyz); if (abs(h) > 2.0 * uBr[i].w) continue; d -= h * uBrAx[i].xyz; }
+    float r = length(d), px = max(fwidth(r), 1e-6), k = (r - uBr[i].w) / px;
+    if (k < 0.0) c = mix(c, uPv, 0.35);
+    if (abs(k) < 1.0) c = vec3(1.0); else if (abs(k) < 2.2) c = vec3(0.02);
+  }
+  if (uBand.w > 0.5 && uScope > 0.5) {
+    float v = uBand.x < 0.5 ? vWp.x : uBand.x < 1.5 ? vWp.y : vWp.z, px = max(fwidth(v), 1e-6);
+    if (v >= uBand.y && v <= uBand.z) c = mix(c, uPv, 0.5);
+    if (min(abs(v - uBand.y), abs(v - uBand.z)) < px) c = vec3(1.0);
+  }
+  if (uStOn > 0.5) {
+    vec3 q = (uStM * vec4(vWp, 1.0)).xyz;
+    vec3 n = normalize(cross(dFdx(vWp), dFdy(vWp)));
+    if (abs(q.z) < uStD.w && dot(n, uStD.xyz) > 0.1 && q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) {
+      vec4 s = textureLod(uStTex, q.xy, 0.0);
+      c = mix(c, s.rgb, s.a * 0.85);
+      vec2 e = min(q.xy, 1.0 - q.xy) / max(fwidth(q.xy), vec2(1e-6));
+      if (min(e.x, e.y) < 1.0) c = mix(c, vec3(1.0), 0.5);
+    }
+  }
+  return c;
+}
+`;
+// Ayrıntı mesh'inin malzemesi ve görünürlüğü çizim moduna uyar
+function styleDetail(part) {
+  const d = part.detail;
+  if (!d) return;
+  d.mesh.material.dispose();
+  d.mesh.visible = STATE.origColor && STATE.mode !== 'normals' && !showsRaw(part.model.edit);
+  d.mesh.material = d.mesh.visible ? makeMaterial(part, true) : new THREE.MeshBasicMaterial();
+}
 function currentClipPlanes() { return STATE.clipAxis === 'off' ? clipPlanesNone : clipPlanesActive; }
 
 function addModel(model) {
@@ -1154,6 +1370,12 @@ function addModel(model) {
   model.group.name = model.name;
   for (const part of model.parts) {
     part.model = model;
+    if (part.pd) {
+      if (!part.pd.attr) finishPaintData(part.pd);
+      part.geometry.setAttribute('slot', part.pd.attr);
+      part.pal = new Float32Array(PAL * 3);
+      part.scope = { value: 0 };
+    }
     part.mesh = new THREE.Mesh(part.geometry, makeMaterial(part));
     part.mesh.name = part.name;
     part.mesh.userData.part = part;
@@ -1181,7 +1403,14 @@ function addModel(model) {
   }
   if (model.edit) {
     applyColors(model);
-    for (const p of model.parts) { p.mesh.material.dispose(); p.mesh.material = makeMaterial(p); }
+    for (const p of model.parts) {
+      p.mesh.material.dispose(); p.mesh.material = makeMaterial(p);
+      if (p.pd.trees.size) {
+        newDetail(p);
+        for (const [t, node] of p.pd.trees) p.detail.set(t, node);
+        p.detail.flush();
+      }
+    }
     STATE.editModelId = model.id;
   }
   contentRoot.add(model.group);
@@ -1193,12 +1422,14 @@ function addModel(model) {
 function removeModel(model) {
   contentRoot.remove(model.group);
   for (const p of model.parts) {
+    p.detail?.dispose();
     p.geometry.dispose(); p.mesh.material.dispose(); p.cap.material.dispose();
     if (p.edges) { p.edges.geometry.dispose(); p.edges.material.dispose(); }
   }
   for (const pl of model.plates || []) if (pl.thumb) URL.revokeObjectURL(pl.thumb);
   if (model.plateThumbs) URL.revokeObjectURL(model.plateThumbs);
   STATE.models = STATE.models.filter(m => m !== model);
+  forgetModel(model);
   if (!STATE.models.length) $('empty').classList.remove('hide');
   refreshAll();
 }
@@ -1210,6 +1441,7 @@ function refreshMaterials() {
   for (const p of allParts()) {
     p.mesh.material.dispose();
     p.mesh.material = makeMaterial(p);
+    styleDetail(p);
     p.cap.visible = STATE.clipAxis !== 'off' && (STATE.mode === 'solid' || STATE.mode === 'edges');
     p.cap.material.clippingPlanes = clipPlanesActive;
     if (STATE.mode === 'edges') {
@@ -1345,12 +1577,14 @@ function pick(e) {
   pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
   raycaster.setFromCamera(pointer, camera);
   const targets = visibleParts().map(p => p.mesh);
+  if (BOYA.on) return pickFast(raycaster.ray);
   const hits = raycaster.intersectObjects(targets, false);
   if (STATE.clipAxis !== 'off') return hits.find(h => clipPlane.distanceToPoint(h.point) >= -1e-6) || null;
   return hits[0] || null;
 }
 
 function startMeasure(on) {
+  if (on && BOYA.on) exitPaint();
   STATE.measuring = on;
   $('btnMeasure').classList.toggle('on', on);
   $('btnMeasure').textContent = on ? '📐 Ölçüm açık (bitir)' : '📐 Ölçmeye başla';
@@ -1537,8 +1771,8 @@ function exportSTL() {
   setStatus(`STL indirildi: ${fmtInt(sumTris(parts))} üçgen, ${parts.length} parça.`, 'ok');
 }
 
-// ===================== 8b. 3MF RENK DEĞİŞTİRME =====================
-// Filament numaraları 1'den başlar. Parçada slotBase = parça filamenti, triSlot[t] = üçgene özel filament (0 = parçanınki).
+// ===================== 8b. RENK DEĞİŞTİRME VE 3MF =====================
+// Filament numaraları 1'den başlar. Parçada slotBase = parça filamenti; üçgene özel filamentler boya verisindedir (part.pd).
 const MAX_SLOT = 16;
 const BAMBU_VER = '02.00.00.95';
 const YAZICI = { // ad: [en, boy, profil kısaltması, filament profili]
@@ -1553,94 +1787,89 @@ function resolveSlot(edit, s) {
   return s;
 }
 function partSlot(edit, part) { return resolveSlot(edit, edit.override.get(part.editKey) ?? part.slotBase); }
-function triFinal(edit, part, t, base) { const s = part.triSlot ? part.triSlot[t] : 0; return s ? resolveSlot(edit, s) : base; }
+// Üçgen durumundan (0 = parça rengi) görünen filamente çeviri tablosu
+function slotLut(edit, part) {
+  const base = partSlot(edit, part);
+  return Int16Array.from({ length: PAL }, (_, s) => (s ? resolveSlot(edit, s) : base));
+}
+function usedSlots(edit, part) {
+  const h = paintHist(part.pd), lut = slotLut(edit, part), out = new Set();
+  for (let s = 0; s < PAL; s++) if (h[s] > 0) out.add(lut[s]);
+  return out.size ? out : new Set([lut[0]]);
+}
+// auto: boyamaya hazır eklenen renk; kullanılmadıkça değişiklik sayılmaz ve dosyaya yazılmaz
+const realFilaments = (edit) => edit.filaments.filter(f => !f.auto);
 function isDirty(edit) {
-  return edit.mergeTo.size > 0 || edit.override.size > 0 || edit.filaments.length !== edit.origCount || edit.filaments.some(f => f.color !== f.orig);
+  return edit.ops > 0 || edit.mergeTo.size > 0 || edit.override.size > 0 || realFilaments(edit).length !== edit.origCount || edit.filaments.some(f => f.color !== f.orig && !f.auto);
 }
 
 // Ayrıştırma sırasında toplanan ham filament numaralarından düzenleme durumunu kurar.
 function initEdit(parts, meta, buffer, bambu, warnings) {
-  let filaments;
-  if (meta.filaments) {
-    filaments = meta.filaments.map((f, i) => ({ color: normHex(f.color) || normHex(DEFAULT_PALETTE[i % DEFAULT_PALETTE.length]), type: f.type || 'PLA' }));
-  } else {
-    filaments = meta.registry.map(color => ({ color, type: 'PLA' }));
-  }
+  const extra = [...meta.registry.keys()].map(color => ({ color, type: 'PLA' }));
+  let filaments = (meta.filaments || []).map((f, i) => ({ color: normHex(f.color) || normHex(DEFAULT_PALETTE[i % DEFAULT_PALETTE.length]), type: f.type || 'PLA' })).concat(extra);
+  const pds = [...new Set(parts.map(p => p.pd))];
   let max = filaments.length;
-  for (const p of parts) {
-    max = Math.max(max, p.slotBase);
-    if (p.triSlot) for (const s of p.triSlot) if (s > max) max = s;
+  const low = (s) => { if (s > max && s < PAL) max = s; return s; };
+  for (const p of parts) low(p.slotBase);
+  for (const pd of pds) {
+    if (pd.raw) for (const s of pd.raw) if (s > max) low(s);
+    for (const node of pd.trees.values()) { const w = treeWeights(node); for (let i = 0; i < w.length; i += 2) low(w[i]); }
   }
   while (filaments.length < max) filaments.push({ color: normHex(DEFAULT_PALETTE[filaments.length % DEFAULT_PALETTE.length]), type: 'PLA' });
+  let raw = null; // düzenleme başlayana dek gösterilecek özgün görünüm
+  if (!bambu && !meta.filaments && meta.colored === false && parts.length > 1) raw = 'tint';
   if (!bambu && filaments.length > MAX_SLOT) {
-    // Bambu en çok 16 filamentle boyama yapar: en yakın renkleri birleştir
-    const before = filaments.length;
-    const map = filaments.map((_, i) => i);
-    const alive = new Set(map);
-    const rgb = filaments.map(f => [1, 3, 5].map(i => parseInt(f.color.slice(i, i + 2), 16)));
-    while (alive.size > MAX_SLOT) {
-      let best = null, bd = Infinity;
-      const a = [...alive];
-      for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) {
-        const d = (rgb[a[i]][0] - rgb[a[j]][0]) ** 2 + (rgb[a[i]][1] - rgb[a[j]][1]) ** 2 + (rgb[a[i]][2] - rgb[a[j]][2]) ** 2;
-        if (d < bd) { bd = d; best = [a[i], a[j]]; }
-      }
-      alive.delete(best[1]);
-      for (let i = 0; i < map.length; i++) if (map[i] === best[1]) map[i] = best[0];
-    }
-    const keep = [...alive], to = map.map(m => keep.indexOf(m) + 1);
+    // Bambu en çok 16 filamentle boyama yapar: yakın renkler alan ağırlığına göre birleştirilir
+    const before = filaments.length, rgb = filaments.map(f => [...hexRgb(f.color), 1e-6]);
     for (const p of parts) {
-      p.slotBase = to[p.slotBase - 1];
-      if (p.triSlot) p.triSlot = p.triSlot.map(s => (s ? to[s - 1] : 0));
+      const area = triAreas(p), { raw: slots, trees } = p.pd;
+      for (let t = 0; t < p.pd.n; t++) if (!trees.has(t)) rgb[((slots && slots[t]) || p.slotBase) - 1][3] += area[t];
+      for (const [t, node] of trees) { const w = treeWeights(node); for (let i = 0; i < w.length; i += 2) rgb[(w[i] || p.slotBase) - 1][3] += area[t] * w[i + 1]; }
+      if (!trees.size) { // özgün renkler değişiklik yapılana dek aynen gösterilir
+        const col = filaments.map(f => new THREE.Color().setStyle(f.color, THREE.SRGBColorSpace)), a = new Float32Array(p.pd.n * 9);
+        for (let t = 0; t < p.pd.n; t++) { const c = col[((slots && slots[t]) || p.slotBase) - 1]; for (let k = 0; k < 9; k += 3) { a[t * 9 + k] = c.r; a[t * 9 + k + 1] = c.g; a[t * 9 + k + 2] = c.b; } }
+        p.geometry.setAttribute('color', new THREE.BufferAttribute(a, 3));
+      }
     }
-    filaments = keep.map(i => filaments[i]);
-    warnings.push(`Dosyada ${before} farklı renk vardı; en yakın renkler birleştirilip ${MAX_SLOT} filamente indirildi.`);
+    raw = parts.every(p => p.geometry.attributes.color) ? 'vertex' : null;
+    const { centers, of } = reduceColors(rgb, MAX_SLOT), to = (s) => (s ? of[s - 1] + 1 : 0);
+    for (const p of parts) p.slotBase = to(p.slotBase);
+    for (const pd of pds) {
+      if (pd.raw) pd.raw = pd.raw.map(to);
+      for (const [t, node] of [...pd.trees]) {
+        const m = mapTree(node, to);
+        if (typeof m === 'number') { pd.trees.delete(t); (pd.raw ||= new Uint32Array(pd.n))[t] = m; } else pd.trees.set(t, m);
+      }
+    }
+    filaments = centers.map(c => ({ color: rgbHex(c), type: 'PLA' }));
+    warnings.push(`Dosyada ${before} farklı renk var. Düzenleme ve 3MF çıktısı için yakın renkler birleştirilip ${filaments.length} filamente indirildi.`);
   }
   for (const f of filaments) f.orig = f.color;
-  return { kind: bambu ? 'bambu' : 'yeni', filaments, origCount: filaments.length, mergeTo: new Map(), override: new Map(), buffer, printer: 'A1 mini' };
+  const mixed = (meta.mixed || []).some(Boolean);
+  return { kind: bambu ? 'bambu' : 'yeni', filaments, origCount: filaments.length, mergeTo: new Map(), override: new Map(), buffer, printer: safeGet('stl3mf.printer') || 'A1 mini',
+    ops: 0, saved: true, raw, mixed };
 }
 
 // Filament renklerini sahnedeki parçalara uygular.
 function applyColors(model) {
   const edit = model.edit;
   const cols = edit.filaments.map(f => new THREE.Color().setStyle(f.color, THREE.SRGBColorSpace));
-  const col = (s) => cols[s - 1] || cols[0];
   for (const p of model.parts) {
-    const base = partSlot(edit, p);
-    let single = base;
-    if (p.triSlot) {
-      single = triFinal(edit, p, 0, base);
-      for (let t = 1; t < p.triSlot.length; t++) if (triFinal(edit, p, t, base) !== single) { single = 0; break; }
-    }
-    if (single) { p.colorMode = 'single'; p.color = edit.filaments[(single - 1)]?.color || edit.filaments[0].color; continue; }
-    let attr = p.geometry.attributes.color;
-    if (!attr) { attr = new THREE.BufferAttribute(new Float32Array(p.triSlot.length * 9), 3); p.geometry.setAttribute('color', attr); }
-    const a = attr.array;
-    for (let t = 0; t < p.triSlot.length; t++) {
-      const c = col(triFinal(edit, p, t, base));
-      for (let k = 0; k < 9; k += 3) { a[t * 9 + k] = c.r; a[t * 9 + k + 1] = c.g; a[t * 9 + k + 2] = c.b; }
-    }
-    attr.needsUpdate = true;
-    p.colorMode = 'vertex';
-    p.color = edit.filaments[base - 1]?.color || edit.filaments[0].color;
+    const lut = slotLut(edit, p);
+    for (let s = 0; s < PAL; s++) (cols[lut[s] - 1] || cols[0]).toArray(p.pal, s * 3);
+    const used = usedSlots(edit, p);
+    p.multi = used.size > 1 ? [...used].map(s => edit.filaments[s - 1]?.color).filter(Boolean) : null;
+    p.color = edit.filaments[(used.size === 1 ? [...used][0] : lut[0]) - 1]?.color || edit.filaments[0].color;
   }
-  model.filaments = edit.filaments.map(f => ({ color: f.color, type: f.type }));
+  model.filaments = realFilaments(edit).map(f => ({ color: f.color, type: f.type }));
 }
 
 function slotAreas(model) {
   const edit = model.edit, area = new Array(edit.filaments.length).fill(0);
   for (const p of model.parts) {
     if (!p.editable) continue;
-    if (!p.triArea) {
-      const a = p.geometry.attributes.position.array;
-      p.triArea = new Float32Array(a.length / 9);
-      for (let i = 0, t = 0; i < a.length; i += 9, t++) {
-        const ux = a[i + 3] - a[i], uy = a[i + 4] - a[i + 1], uz = a[i + 5] - a[i + 2], vx = a[i + 6] - a[i], vy = a[i + 7] - a[i + 1], vz = a[i + 8] - a[i + 2];
-        p.triArea[t] = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
-      }
-    }
-    const base = partSlot(edit, p);
-    for (let t = 0; t < p.triArea.length; t++) area[triFinal(edit, p, t, base) - 1] += p.triArea[t];
+    const h = paintHist(p.pd), lut = slotLut(edit, p);
+    for (let s = 0; s < PAL; s++) if (h[s]) area[lut[s] - 1] += h[s] * p.stats.area;
   }
   return area;
 }
@@ -1655,9 +1884,11 @@ function colorsChanged(rebuildPanel = true) {
   const m = activeEditModel();
   if (!m) return;
   applyColors(m);
+  const raw = showsRaw(m.edit), stale = !STATE.origColor || m.shownRaw !== raw;
+  m.shownRaw = raw;
   if (!STATE.origColor) { STATE.origColor = true; $('chkOrigColor').checked = true; }
-  refreshMaterials();
-  if (rebuildPanel) { buildTree(); buildColorPanel(); }
+  if (stale) refreshMaterials(); else requestRender(); // yalnız palet değiştiyse malzemeler aynı kalır
+  if (rebuildPanel) { buildTree(); buildColorPanel(); buildPaintPanel(); }
 }
 
 function buildColorPanel() {
@@ -1685,17 +1916,19 @@ function buildColorPanel() {
         ${targets.map(j => `<option value="${j}" ${edit.mergeTo.get(n) === j ? 'selected' : ''}>→ ${j} ile birleştir</option>`).join('')}
       </select>`;
     const color = row.querySelector('input');
-    color.oninput = () => { f.color = color.value.toUpperCase(); colorsChanged(false); };
-    color.onchange = () => { f.color = color.value.toUpperCase(); colorsChanged(); };
+    colorInput(color, m, n);
     row.querySelector('select').onchange = (e) => {
-      if (e.target.value) edit.mergeTo.set(n, +e.target.value); else edit.mergeTo.delete(n);
+      const v = +e.target.value;
+      editOp(m, 'birleştirme', () => { if (v) edit.mergeTo.set(n, v); else edit.mergeTo.delete(n); });
       colorsChanged();
     };
     box.appendChild(row);
   });
-  $('btnAddSlot').disabled = edit.filaments.length >= MAX_SLOT;
+  $('btnAddSlot').disabled = !canAddFilament(edit);
+  $('btnAddSlot').title = edit.mixed ? 'Bu projede karışık filament var; sıra bozulmasın diye yeni filament eklenemez.' : '';
   $('btnResetColors').disabled = !isDirty(edit);
   $('colorNote').textContent = used > 4 ? `⚠️ ${used} renk kullanılıyor. AMS / AMS lite 4 renk alır; fazlasını "birleştir" ile azaltın.` : `${used} renk kullanılıyor.`;
+  if (showsRaw(edit)) $('colorNote').textContent += edit.raw === 'tint' ? ' Dosyada renk bilgisi yok; parçalar ayırt edilsin diye farklı renkte gösteriliyor.' : ' Şu an dosyanın özgün renkleri gösteriliyor; ilk değişiklikte bu listedeki renklere geçilir.';
   $('printerRow').hidden = edit.kind !== 'yeni';
   $('printerSel').value = edit.printer;
   $('exportNote').textContent = edit.kind === 'bambu'
@@ -1703,48 +1936,88 @@ function buildColorPanel() {
     : 'Dosya Bambu projesine çevrilir: parçalar, yerleşim ve renkler korunur; diğer dilimleyici ayarları taşınmaz.';
 }
 
-function initColorUI() {
-  $('printerSel').innerHTML = Object.keys(YAZICI).map(k => `<option value="${k}">Bambu ${k}</option>`).join('');
-  $('printerSel').onchange = (e) => { const m = activeEditModel(); if (m) m.edit.printer = e.target.value; };
-  $('colorModel').onchange = (e) => { STATE.editModelId = +e.target.value; buildColorPanel(); };
-  $('btnAddSlot').onclick = () => {
-    const m = activeEditModel();
-    if (!m || m.edit.filaments.length >= MAX_SLOT) return;
-    const n = m.edit.filaments.length;
-    const color = normHex(DEFAULT_PALETTE[n % DEFAULT_PALETTE.length]);
-    m.edit.filaments.push({ color, orig: color, type: m.edit.filaments[0].type });
+const canAddFilament = (edit) => edit.filaments.length < MAX_SLOT && !edit.mixed;
+function newFilament(edit, color, auto = false) {
+  color = normHex(color);
+  edit.filaments.push({ color, orig: color, type: edit.filaments[0]?.type || 'PLA', ...(auto ? { auto } : {}) });
+  return edit.filaments.length;
+}
+// Renk seçici: sürüklerken canlı gösterir, bırakınca geçmişe tek adım yazar
+function colorInput(input, model, n) {
+  let before = null;
+  const f = () => model.edit.filaments[n - 1];
+  input.oninput = () => { before ??= f().color; f().color = input.value.toUpperCase(); STATE.editModelId = model.id; colorsChanged(false); };
+  input.onchange = () => {
+    const now = input.value.toUpperCase();
+    if (before !== null) f().color = before;
+    before = null;
+    STATE.editModelId = model.id;
+    if (f().color !== now) editOp(model, 'renk', () => { f().color = now; });
     colorsChanged();
-    setStatus(`Filament ${n + 1} eklendi. Nesneler listesinde bir parçayı bu filamente atayabilirsiniz.`, 'ok');
   };
-  $('btnResetColors').onclick = () => {
-    const m = activeEditModel();
-    if (!m) return;
-    const e = m.edit;
+}
+function resetEdit(m) {
+  const e = m.edit;
+  // boya + renkler tek adımda özgün hâline döner (geri alınabilir)
+  beginOp(m, 'sıfırlama');
+  for (const pd of new Set(m.parts.map(p => p.pd))) {
+    if (!pd.origin) continue;
+    recOf(pd, true);
+    pd.tri = pd.origin.tri.slice(); pd.trees = new Map(pd.origin.trees);
+  }
+  editOp(m, 'sıfırlama', () => {
     e.filaments.length = e.origCount;
     for (const f of e.filaments) f.color = f.orig;
     e.mergeTo.clear(); e.override.clear();
-    colorsChanged();
-  };
-  $('btnExport3mf').onclick = async () => {
+  });
+  HIST.cur.reset = true;
+  endOp();
+  STATE.editModelId = m.id;
+  if (BOYA.on) readyColors(m);
+  colorsChanged();
+}
+async function downloadColored(m) {
+  if (!m) return;
+  const buttons = [$('btnExport3mf'), $('btnPaintExport')];
+  buttons.forEach(b => { b.disabled = true; });
+  setStatus('3MF hazırlanıyor…');
+  await tick();
+  try {
+    const { bytes, notes } = await export3MF(m);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([bytes], { type: 'model/3mf' }));
+    a.download = m.name.replace(/(\.gcode)?\.(3mf|stl)$/i, '') + '_renkli.3mf';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    m.edit.saved = true;
+    setStatus(`✅ 3MF indirildi: ${a.download}\nBambu Studio'da "Proje olarak aç" ile açın.` + notes.map(n => '\nℹ️ ' + n).join(''), notes.length ? 'warn' : 'ok');
+  } catch (err) {
+    console.error(err);
+    setStatus('❌ 3MF hazırlanamadı: ' + err.message, 'err');
+  } finally { buttons.forEach(b => { b.disabled = false; }); }
+}
+
+function initColorUI() {
+  for (const id of ['printerSel', 'paintPrinter']) {
+    $(id).innerHTML = Object.keys(YAZICI).map(k => `<option value="${k}">Bambu ${k}</option>`).join('');
+    $(id).onchange = (e) => {
+      const m = activeEditModel();
+      if (m) m.edit.printer = e.target.value;
+      safeSet('stl3mf.printer', e.target.value);
+      $('printerSel').value = $('paintPrinter').value = e.target.value;
+    };
+  }
+  $('colorModel').onchange = (e) => { STATE.editModelId = +e.target.value; buildColorPanel(); };
+  $('btnAddSlot').onclick = () => {
     const m = activeEditModel();
-    if (!m) return;
-    const btn = $('btnExport3mf');
-    btn.disabled = true;
-    setStatus('3MF hazırlanıyor…');
-    await tick();
-    try {
-      const { bytes, notes } = await export3MF(m);
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([bytes], { type: 'model/3mf' }));
-      a.download = m.name.replace(/(\.gcode)?\.3mf$/i, '') + '_renkli.3mf';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-      setStatus(`✅ 3MF indirildi: ${a.download}\nBambu Studio'da "Proje olarak aç" ile açın.` + notes.map(n => '\nℹ️ ' + n).join(''), notes.length ? 'warn' : 'ok');
-    } catch (err) {
-      console.error(err);
-      setStatus('❌ 3MF hazırlanamadı: ' + err.message, 'err');
-    } finally { btn.disabled = false; }
+    if (!m || !canAddFilament(m.edit)) return;
+    let n;
+    editOp(m, 'filament ekleme', (e) => { n = newFilament(e, DEFAULT_PALETTE[e.filaments.length % DEFAULT_PALETTE.length]); });
+    colorsChanged();
+    setStatus(`Filament ${n} eklendi. "Modeli boya" ile yüzeye sürebilir ya da Nesneler listesinde bir parçayı bu filamente atayabilirsiniz.`, 'ok');
   };
+  $('btnResetColors').onclick = () => { const m = activeEditModel(); if (m) resetEdit(m); };
+  $('btnExport3mf').onclick = () => downloadColored(activeEditModel());
 }
 
 // --- boyama (paint_color) ağacı: yalnız yaprak durumları değiştirilir, bölünme aynen kalır ---
@@ -1797,9 +2070,13 @@ async function renderThumbs(parts, views) {
   const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(0.6, -1, 1.6); sc.add(sun);
   const box = new THREE.Box3(), meshes = [];
   for (const p of parts) {
-    const mesh = new THREE.Mesh(p.geometry, new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0,
-      vertexColors: p.colorMode === 'vertex', color: p.colorMode === 'vertex' ? 0xffffff : new THREE.Color().setStyle(p.color), side: THREE.DoubleSide }));
+    const mesh = new THREE.Mesh(p.geometry, paletteMaterial(p, false, true));
     sc.add(mesh); meshes.push(mesh); box.union(p.geometry.boundingBox);
+    if (p.detail && p.pd.trees.size) {
+      const d = new THREE.Mesh(p.detail.geometry, paletteMaterial(p, true, true));
+      d.frustumCulled = false;
+      sc.add(d); meshes.push(d);
+    }
   }
   const c = box.getCenter(new THREE.Vector3()), rad = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 1);
   const out = [];
@@ -1829,21 +2106,30 @@ async function export3MF(model) {
 }
 
 // ---------- A) Bambu / Orca projesi: özgün arşivde yalnız renkle ilgili yerler değişir ----------
+// Kullanılmayan hazır (auto) renkleri atar. Dönüş: { filaments, map: görünen numara → dosyadaki numara }
+function compactFilaments(model) {
+  const edit = model.edit, areas = slotAreas(model), no = [], filaments = [];
+  const parts = new Set(model.parts.map(p => partSlot(edit, p)));
+  edit.filaments.forEach((f, i) => { if (!f.auto || areas[i] > 0 || parts.has(i + 1)) { filaments.push(f); no[i + 1] = filaments.length; } });
+  const map = (s) => (s ? no[resolveSlot(edit, s)] || 1 : 0);
+  return { filaments, map, same: no.every((v, i) => v === i) };
+}
+
 async function exportBambu(model) {
   const edit = model.edit, notes = [];
+  const { filaments, map, same } = compactFilaments(model);
   const zip = unzipSync(new Uint8Array(edit.buffer.slice(0)));
   const find = (re) => Object.keys(zip).filter(k => re.test(k.replace(/^\/+/, '')));
   const one = (name) => find(new RegExp('^' + name.replace(/[.]/g, '\\.') + '$', 'i'))[0];
   const text = (k) => strFromU8(zip[k]);
   const put = (k, s) => { zip[k] = strToU8(s); };
-  const remapping = edit.mergeTo.size > 0, reassigned = remapping || edit.override.size > 0;
-  const n0 = edit.origCount, n = edit.filaments.length;
-  const changed = edit.filaments.map((f, i) => i >= n0 || f.color !== f.orig);
-  const map = (s) => (s ? resolveSlot(edit, s) : s);
+  const remapping = edit.mergeTo.size > 0 || !same, painted = model.parts.some(p => p.pd.touch), reassigned = remapping || edit.override.size > 0;
+  const n0 = edit.origCount, n = filaments.length;
+  const changed = filaments.map((f, i) => i >= n0 || f.color !== f.orig);
   // eski renk → yeni renk (yalnız o eski renk tek bir filamente aitse)
   const colorMap = new Map();
-  edit.filaments.slice(0, n0).forEach((f, i) => {
-    if (edit.filaments.slice(0, n0).filter(g => g.orig === f.orig).length === 1) colorMap.set(f.orig, edit.filaments[resolveSlot(edit, i + 1) - 1].color);
+  filaments.slice(0, n0).forEach((f, i) => {
+    if (filaments.slice(0, n0).filter(g => g.orig === f.orig).length === 1) colorMap.set(f.orig, filaments[map(i + 1) - 1].color);
   });
   const swapColor = (s) => {
     const m = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(s);
@@ -1856,14 +2142,14 @@ async function exportBambu(model) {
   const ps = JSON.parse(text(psKey));
   for (let i = n0; i < n; i++) addFilament(ps, 0);
   const setList = (key, fn) => { if (Array.isArray(ps[key])) ps[key] = ps[key].map(fn); };
-  setList('filament_colour', (v, i) => (changed[i] ? edit.filaments[i].color + (/^#[0-9a-f]{8}$/i.test(v) ? v.slice(7) : '') : v));
-  setList('filament_multi_colour', (v, i) => (changed[i] ? edit.filaments[i].color : v));
+  setList('filament_colour', (v, i) => (changed[i] ? filaments[i].color + (/^#[0-9a-f]{8}$/i.test(v) ? v.slice(7) : '') : v));
+  setList('filament_multi_colour', (v, i) => (changed[i] ? filaments[i].color : v));
   setList('filament_colour_type', (v, i) => (changed[i] ? '1' : v));
-  setList('default_filament_colour', (v, i) => (changed[i] && v ? edit.filaments[i].color : v));
+  setList('default_filament_colour', (v, i) => (changed[i] && v ? filaments[i].color : v));
   if (Array.isArray(ps.flush_volumes_matrix) && ps.flush_volumes_matrix.length % (n * n) === 0) {
     ps.flush_volumes_matrix = ps.flush_volumes_matrix.map((v, k) => {
       const i = Math.floor(k / n) % n, j = k % n;
-      return changed[i] || changed[j] ? String(flushVol(edit.filaments[i].color, edit.filaments[j].color)) : v;
+      return changed[i] || changed[j] ? String(flushVol(filaments[i].color, filaments[j].color)) : v;
     });
   }
   for (const key of ['support_filament', 'support_interface_filament', 'wall_filament', 'sparse_infill_filament', 'solid_infill_filament', 'wipe_tower_filament']) {
@@ -1877,8 +2163,12 @@ async function exportBambu(model) {
     let s = null;
     const load = () => (s ??= text(k));
     let out = null;
-    if (remapping && /paint_color|mmu_segmentation/.test(load())) {
-      out = load().replace(/(paint_color|slic3rpe:mmu_segmentation)="([0-9A-Fa-f]+)"/g, (_, a, v) => `${a}="${remapPaint(v, map)}"`);
+    if (painted) {
+      const pds = new Set(model.parts.map(p => p.pd).filter(pd => pd.touch && pd.src.path === k.replace(/^\/+/, '')));
+      if (pds.size) { s ??= load(); let t = s; for (const pd of pds) t = writeMeshPaint(t, pd); if (t !== s) out = t; }
+    }
+    if (remapping && /paint_color|mmu_segmentation/.test(out ?? load())) {
+      out = (out ?? load()).replace(/(paint_color|slic3rpe:mmu_segmentation)="([0-9A-Fa-f]+)"/g, (_, a, v) => `${a}="${remapPaint(v, map)}"`);
     }
     if (changed.some(Boolean) || remapping) {
       const src = out ?? load();
@@ -1922,14 +2212,14 @@ async function exportBambu(model) {
           obj = doc.createElement('object'); obj.setAttribute('id', rootId);
           doc.documentElement.appendChild(obj); objects.set(rootId, obj);
         }
-        if (p.single) setMeta(obj, 'extruder', partSlot(edit, p));
-        else if (!metaOf(obj, 'extruder')) setMeta(obj, 'extruder', resolveSlot(edit, p.objSlot));
+        if (p.single) setMeta(obj, 'extruder', map(partSlot(edit, p)));
+        else if (!metaOf(obj, 'extruder')) setMeta(obj, 'extruder', map(p.objSlot));
         let part = [...obj.children].find(c => c.tagName === 'part' && c.getAttribute('id') === partId);
         if (!part) {
           part = doc.createElement('part'); part.setAttribute('id', partId); part.setAttribute('subtype', 'normal_part');
           obj.appendChild(part);
         }
-        setMeta(part, 'extruder', partSlot(edit, p));
+        setMeta(part, 'extruder', map(partSlot(edit, p)));
       }
     }
     if (n !== n0) {
@@ -1952,12 +2242,12 @@ async function exportBambu(model) {
       if (!m || !+m[1]) return tag;
       const to = map(+m[1]);
       let t = tag.replace(/(\sextruder=")\d+(")/, `$1${to}$2`);
-      if (edit.filaments[to - 1]) t = t.replace(/(\scolor=")#[0-9A-Fa-f]{6,8}(")/, `$1${edit.filaments[to - 1].color}$2`);
+      if (filaments[to - 1]) t = t.replace(/(\scolor=")#[0-9A-Fa-f]{6,8}(")/, `$1${filaments[to - 1].color}$2`);
       return t;
     }));
   }
   // 5) eski dilim (G-code) artık renklere uymaz
-  const anyChange = isDirty(edit);
+  const anyChange = isDirty(edit) || painted;
   if (anyChange) {
     const gcode = find(/^Metadata\/.*\.gcode(\.md5)?$/i);
     if (gcode.length) {
@@ -1978,9 +2268,28 @@ async function exportBambu(model) {
       const pngs = await renderThumbs(parts, wanted);
       wanted.forEach((v, i) => { zip[v.key] = pngs[i]; });
     }
-    if (edit.filaments.some((f, i) => changed[i]) || remapping) notes.push('Tahliye hacimleri yaklaşık yazıldı; Bambu Studio\'da "Tahliye hacimleri" düğmesinden yeniden hesaplatın.');
+    if (filaments.some((f, i) => changed[i]) || remapping) notes.push('Tahliye hacimleri yaklaşık yazıldı; Bambu Studio\'da "Tahliye hacimleri" düğmesinden yeniden hesaplatın.');
   }
   return { bytes: zipBytes(zip), notes };
+}
+
+// Boyanan üçgenlerin paint_color değerini özgün XML içinde yerinde değiştirir (filament numaraları henüz çevrilmemiş)
+function writeMeshPaint(xml, pd) {
+  const start = new RegExp(`<(?:\\w+:)?object\\b[^>]*\\sid="${pd.src.id}"[^>]*>`).exec(xml);
+  if (!start) throw new Error('Boyanan nesne dosyada bulunamadı: ' + pd.src.id);
+  const from = start.index, end = /<\/(?:\w+:)?object>/g;
+  end.lastIndex = from;
+  const to = end.exec(xml).index, same = (s) => s;
+  let t = 0;
+  const body = xml.slice(from, to).replace(/<(?:\w+:)?triangle\s[^>]*>/g, (tag) => {
+    const i = t++;
+    if (!pd.touch[i]) return tag;
+    const v = writePaint(nodeOf(pd, i), same);
+    tag = tag.replace(/\s(?:paint_color|slic3rpe:mmu_segmentation)="[^"]*"/g, '');
+    return v ? tag.replace(/\s*(\/?)>$/, ` paint_color="${v}"$1>`) : tag;
+  });
+  if (t !== pd.n) throw new Error('Üçgen sayısı dosyayla uyuşmuyor.');
+  return xml.slice(0, from) + body + xml.slice(to);
 }
 
 // project_settings içindeki filament başına dizilere, src filamentini kopyalayarak bir filament ekler
@@ -2041,17 +2350,18 @@ const FILAMENT_KEYS = new Set(('required_nozzle_HRC volumetric_speed_coefficient
 // ---------- B) Başka kaynaklı 3MF: yeni Bambu Studio projesi ----------
 async function exportNew(model) {
   const edit = model.edit, notes = [];
-  const [en, boy, profile, plaProfile] = YAZICI[edit.printer];
+  const { filaments, map } = compactFilaments(model);
+  const [en, boy, profile, plaProfile] = YAZICI[edit.printer] || YAZICI['A1 mini'];
   const parts = model.parts.filter(p => p.editable);
   const sayi = (v) => String(Math.round(v * 1e5) / 1e5);
 
   const groups = new Map();
-  for (const p of parts) { if (!groups.has(p.groupKey)) groups.set(p.groupKey, []); groups.get(p.groupKey).push(p); }
+  for (const p of parts) { const k = p.groupKey || p.exportKey; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
   const layout = placeGroups([...groups.values()].map(list => {
     const b = new THREE.Box3();
     for (const p of list) b.union(p.geometry.boundingBox);
     return { list, box: b };
-  }), en, boy, new Set(parts.map(p => partSlot(edit, p))).size > 1 || parts.some(p => p.triSlot) ? 53 : 0);
+  }), en, boy, new Set(parts.flatMap(p => [...usedSlots(edit, p)])).size > 1 ? 53 : 0);
   if (layout.repacked && layout.groups.length > layout.tooBig.length) notes.push(`Yerleşim ${edit.printer} tablasına (${en} × ${boy} mm) sığmadığı için parçalar ${layout.plates} tablaya yeniden dizildi.`);
   if (layout.tooBig.length) notes.push(`Tabladan büyük nesne var: ${layout.tooBig.slice(0, 3).join(', ')}. Bu yazıcıda basılamaz.`);
   let id = 1, identify = 1;
@@ -2061,7 +2371,8 @@ async function exportNew(model) {
     const list = g.list, c = g.box.getCenter(new THREE.Vector3()), move = [-c.x, -c.y, -g.box.min.z];
     const ids = [], partXml = [];
     for (const p of list) {
-      const pos = p.geometry.attributes.position.array, base = partSlot(edit, p);
+      const pos = p.geometry.attributes.position.array, base = map(partSlot(edit, p));
+      const state = (s) => { const v = map(s); return v === base ? 0 : v; }; // parça rengiyle aynıysa boya yazılmaz
       const seen = new Map(), verts = [], tris = [];
       for (let t = 0; t < pos.length / 9; t++) {
         const v = [];
@@ -2073,11 +2384,8 @@ async function exportNew(model) {
           v.push(i);
         }
         if (v[0] === v[1] || v[1] === v[2] || v[0] === v[2]) continue;
-        const s = triFinal(edit, p, t, base);
-        // Boya: ince ayrıntılı özgün ağaç varsa o korunur, yoksa üçgenin tamamı tek filament
-        let paint = '';
-        if (p.paint?.[t]) paint = remapPaint(p.paint[t], (st) => (st || p.paintZero?.[t] ? resolveSlot(edit, st || p.paintZero[t]) : 0));
-        else if (s !== base) paint = remapPaint('0', () => s);
+        const node = nodeOf(p.pd, t), s = state(typeof node === 'number' ? node : treeDominant(node)) || base;
+        const paint = writePaint(typeof node === 'number' ? node : mapTree(node, state), typeof node === 'number' ? state : (v) => v);
         tris.push(`<triangle v1="${v[0]}" v2="${v[1]}" v3="${v[2]}"${paint ? ` paint_color="${paint}"` : ''} pid="1" p1="${s - 1}"/>`);
       }
       const pid = id++;
@@ -2089,19 +2397,16 @@ async function exportNew(model) {
     const oid = id++, name = xmlEsc(list[0].baseName || model.name);
     objects.push(`<object id="${oid}" name="${name}" type="model"><components>${ids.map(i => `<component objectid="${i}"/>`).join('')}</components></object>`);
     items.push(`<item objectid="${oid}" transform="1 0 0 0 1 0 0 0 1 ${sayi(g.x + g.ox)} ${sayi(g.y + g.oy)} ${sayi(g.z)}" printable="1"/>`);
-    settings.push(`<object id="${oid}"><metadata key="name" value="${name}"/><metadata key="extruder" value="${partSlot(edit, list[0])}"/>${partXml.join('')}</object>`);
+    settings.push(`<object id="${oid}"><metadata key="name" value="${name}"/><metadata key="extruder" value="${map(partSlot(edit, list[0]))}"/>${partXml.join('')}</object>`);
     instances[g.plate].push(`<model_instance><metadata key="object_id" value="${oid}"/><metadata key="instance_id" value="0"/><metadata key="identify_id" value="${identify++}"/></model_instance>`);
   }
 
-  const colors = edit.filaments.map(f => f.color), count = colors.length, each = (v) => colors.map(() => v);
+  const colors = filaments.map(f => f.color), count = colors.length, each = (v) => colors.map(() => v);
   const TYPES = { PLA: 'GFL99', PETG: 'GFG99', ABS: 'GFB99', ASA: 'GFB98', TPU: 'GFU99' };
-  const types = edit.filaments.map(f => (TYPES[String(f.type).toUpperCase()] ? String(f.type).toUpperCase() : 'PLA'));
+  const types = filaments.map(f => (TYPES[String(f.type).toUpperCase()] ? String(f.type).toUpperCase() : 'PLA'));
   // Kule yalnız çok renkli tablada basılır; ona parçalardan uzak bir yer aranır
   const towers = samples.map((pts, i) => {
-    const used = new Set(layout.groups.filter(g => g.plate === i).flatMap(g => g.list).flatMap(p => {
-      const b = partSlot(edit, p);
-      return p.triSlot ? [...new Set(p.triSlot)].map(s => (s ? resolveSlot(edit, s) : b)) : [b];
-    }));
+    const used = new Set(layout.groups.filter(g => g.plate === i).flatMap(g => g.list).flatMap(p => [...usedSlots(edit, p)]));
     return used.size > 1 ? towerSpot(pts, en, boy, profile) : [15, 15, 9];
   });
   const towerOk = towers.every(t => t[2] >= 9);
@@ -2203,10 +2508,1911 @@ function towerSpot(points, en, boy, profile) {
   return best;
 }
 
+// ===================== 8c. BOYAMA MOTORU =====================
+// Boya verisi (pd) bir mesh'e aittir; aynı mesh'i kullanan Bambu kopyaları aynı pd'yi paylaşır.
+//   tri[t]  = 0 parça rengi, 1.. filament, TREE ise ayrıntı trees.get(t) içindedir.
+//   düğüm   = sayı (yaprak, filament no) ya da [kod, çocuk0, çocuk1, (çocuk2, çocuk3)]; kod = özelKenar << 2 | bölünenKenar
+// Ağaçlar değişmezdir: boyama yeni ağaç üretir, geri alma eskisini yerine koyar.
+// Bölme biçimi Bambu Studio TriangleSelector ile birebir aynıdır (paint_color).
+const TREE = 255, PAL = 64, MAX_DEPTH = 14;
+
+function mapTree(node, fn) {
+  if (typeof node === 'number') return fn(node);
+  let same = true;
+  const out = [node[0]];
+  for (let i = 1; i < node.length; i++) { const c = mapTree(node[i], fn); out.push(c); if (c !== node[i]) same = false; }
+  if (typeof out[1] === 'number' && out.every((c, i) => !i || c === out[1])) return out[1];
+  return same ? node : out;
+}
+// Alan payları: bir kenar bölünürse 1/2+1/2, iki kenar 1/4+1/4+1/2, üç kenar 4 × 1/4
+const childShare = (n, i) => (n === 1 ? 0.5 : n === 2 ? (i === 2 ? 0.5 : 0.25) : 0.25);
+const weightCache = new WeakMap();
+function treeWeights(node) { // [durum, pay, durum, pay, …]
+  if (typeof node === 'number') return [node, 1];
+  let w = weightCache.get(node);
+  if (w) return w;
+  const m = new Map(), n = node[0] & 3;
+  for (let i = 1; i < node.length; i++) {
+    const k = childShare(n, i - 1), c = treeWeights(node[i]);
+    for (let j = 0; j < c.length; j += 2) m.set(c[j], (m.get(c[j]) || 0) + c[j + 1] * k);
+  }
+  w = [...m].flat();
+  weightCache.set(node, w);
+  return w;
+}
+function treeDominant(node) {
+  const w = treeWeights(node);
+  let b = 0, bw = -1;
+  for (let i = 0; i < w.length; i += 2) if (w[i + 1] > bw) { bw = w[i + 1]; b = w[i]; }
+  return b;
+}
+function parsePaint(hex) { // bozuksa null
+  let pos = hex.length - 1;
+  const next = () => {
+    const v = pos < 0 ? NaN : parseInt(hex[pos--], 16);
+    if (Number.isNaN(v)) throw new Error('bozuk');
+    return v;
+  };
+  const walk = () => {
+    const code = next(), n = code & 3;
+    if (!n) {
+      let s = code >> 2;
+      if (s === 3) { let v = next(), runs = 0; while (v === 15) { runs++; v = next(); } s = v + 15 * runs + 3; }
+      return s;
+    }
+    if (code >> 2 > 2 || (n === 3 && code >> 2)) throw new Error('bozuk');
+    const out = new Array(n + 2);
+    out[0] = code;
+    for (let i = n; i >= 0; i--) out[i + 1] = walk(); // çocuklar ters sırada yazılır
+    return out;
+  };
+  try { return walk(); } catch { return null; }
+}
+function writePaint(node, map) { // ağaç → paint_color; tamamı 0 ise boş
+  const out = [];
+  const walk = (nd) => {
+    if (typeof nd !== 'number') { out.push(nd[0]); for (let i = nd.length - 1; i > 0; i--) walk(nd[i]); return; }
+    const s = map(nd);
+    if (s < 3) { out.push(s << 2); return; }
+    out.push(0xC);
+    let r = s - 3;
+    while (r >= 15) { out.push(0xF); r -= 15; }
+    out.push(r);
+  };
+  if (typeof node === 'number' && !map(node)) return '';
+  walk(node);
+  let s = '';
+  for (let i = out.length - 1; i >= 0; i--) s += out[i].toString(16).toUpperCase();
+  return s;
+}
+
+const nodeOf = (pd, t) => (pd.tri[t] === TREE ? pd.trees.get(t) : pd.tri[t]);
+
+// --- üçgen köşeleri: her derinlik için ayrı yer ayrılmış ortak yığın ---
+const STK = new Float64Array((MAX_DEPTH + 20) * 36);
+function loadTri(part, t, P, o) {
+  const a = part.geometry.attributes.position.array, i = t * 9;
+  P[o] = a[i]; P[o + 1] = a[i + 1]; P[o + 2] = a[i + 2];
+  const j = part.flip ? i + 6 : i + 3, k = part.flip ? i + 3 : i + 6; // aynalı kopyada özgün köşe sırası
+  P[o + 3] = a[j]; P[o + 4] = a[j + 1]; P[o + 5] = a[j + 2];
+  P[o + 6] = a[k]; P[o + 7] = a[k + 1]; P[o + 8] = a[k + 2];
+}
+function splitVerts(P, o, code, q) { // P[o..o+9] üçgeninin çocuklarını P[q + 9i] konumlarına yazar
+  const n = code & 3, s = code >> 2, A = o + s * 3, B = o + ((s + 1) % 3) * 3, C = o + ((s + 2) % 3) * 3;
+  for (let k = 0; k < 3; k++) {
+    const a = P[A + k], b = P[B + k], c = P[C + k];
+    if (n === 1) {
+      const m = (b + c) / 2;
+      P[q + k] = a; P[q + 3 + k] = b; P[q + 6 + k] = m;
+      P[q + 9 + k] = m; P[q + 12 + k] = c; P[q + 15 + k] = a;
+    } else if (n === 2) {
+      const ab = (a + b) / 2, ca = (c + a) / 2;
+      P[q + k] = a; P[q + 3 + k] = ab; P[q + 6 + k] = ca;
+      P[q + 9 + k] = ab; P[q + 12 + k] = b; P[q + 15 + k] = ca;
+      P[q + 18 + k] = b; P[q + 21 + k] = c; P[q + 24 + k] = ca;
+    } else {
+      const ab = (a + b) / 2, bc = (b + c) / 2, ca = (c + a) / 2;
+      P[q + k] = a; P[q + 3 + k] = ab; P[q + 6 + k] = ca;
+      P[q + 9 + k] = ab; P[q + 12 + k] = b; P[q + 15 + k] = bc;
+      P[q + 18 + k] = bc; P[q + 21 + k] = c; P[q + 24 + k] = ca;
+      P[q + 27 + k] = ab; P[q + 30 + k] = bc; P[q + 33 + k] = ca;
+    }
+  }
+}
+function splitCode(P, o, lim2) { // sınırdan uzun kenarlar bölünür; hiçbiri değilse 0
+  const d = (i, j) => (P[o + i] - P[o + j]) ** 2 + (P[o + i + 1] - P[o + j + 1]) ** 2 + (P[o + i + 2] - P[o + j + 2]) ** 2;
+  const a = d(6, 3) > lim2, b = d(0, 6) > lim2, c = d(3, 0) > lim2;
+  const n = a + b + c;
+  if (!n) return 0;
+  if (n === 3) return 3;
+  if (n === 1) return ((a ? 0 : b ? 1 : 2) << 2) | 1;
+  return ((!a ? 0 : !b ? 1 : 2) << 2) | 2;
+}
+
+// --- ince boyamanın çizimi: bölünmüş üçgenlerin yaprakları ayrı bir mesh'te, taban üçgenin önünde ---
+// Birim: 4 düzeyde bir kesilen alt ağaç. Vuruşta yalnız değişen birimler yeniden yazılır.
+class Detail {
+  constructor(part) {
+    this.part = part; this.cap = 1024; this.top = 0; this.free = new Map(); this.roots = new Map(); this.ranges = [];
+    this.pos = new Float32Array(this.cap * 9); this.slot = new Float32Array(this.cap * 3);
+    this.geometry = new THREE.BufferGeometry();
+    this.bind();
+    this.mesh = new THREE.Mesh(this.geometry, new THREE.MeshBasicMaterial());
+    this.mesh.frustumCulled = false;
+    this.mesh.userData.isDetail = true;
+    part.mesh.add(this.mesh);
+  }
+  bind() {
+    this.geometry.dispose();
+    this.geometry.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    this.geometry.setAttribute('slot', new THREE.BufferAttribute(this.slot, 1).setUsage(THREE.DynamicDrawUsage));
+    this.ranges.length = 0;
+  }
+  alloc(size) {
+    const f = this.free.get(size);
+    if (f?.length) return f.pop();
+    if (this.top + size > this.cap) {
+      while (this.top + size > this.cap) this.cap *= 2;
+      const p = new Float32Array(this.cap * 9), s = new Float32Array(this.cap * 3);
+      p.set(this.pos.subarray(0, this.top * 9)); s.set(this.slot.subarray(0, this.top * 3));
+      this.pos = p; this.slot = s;
+      this.bind();
+    }
+    const at = this.top;
+    this.top += size;
+    return at;
+  }
+  drop(ch) {
+    if (ch.size) {
+      this.pos.fill(0, ch.start * 9, (ch.start + ch.size) * 9);
+      this.ranges.push(ch.start, ch.size);
+      if (!this.free.has(ch.size)) this.free.set(ch.size, []);
+      this.free.get(ch.size).push(ch.start);
+    }
+    for (const k of ch.kids.values()) this.drop(k);
+  }
+  set(t, node) {
+    const old = this.roots.get(t);
+    if (typeof node === 'number') { if (old) { this.drop(old); this.roots.delete(t); } return; }
+    if (old && old.node === node) return;
+    const v = new Float64Array(9);
+    loadTri(this.part, t, v, 0);
+    this.roots.set(t, this.emit(old, node, v));
+  }
+  emit(old, node, verts) {
+    if (old && old.node === node) return old;
+    let n = 0;
+    const pend = [], P = STK;
+    const walk = (nd, o, lev, path) => {
+      if (typeof nd === 'number') { LEAFS[n] = nd; for (let k = 0; k < 9; k++) LEAFP[n * 9 + k] = P[o + k]; n++; return; }
+      if (lev === 4) { pend.push([nd, P.slice(o, o + 9), path]); return; }
+      const q = (lev + 1) * 36;
+      splitVerts(P, o, nd[0], q);
+      for (let i = 1; i < nd.length; i++) walk(nd[i], q + (i - 1) * 9, lev + 1, path * 4 + i - 1);
+    };
+    P.set(verts, 0);
+    walk(node, 0, 0, 1);
+    let size = 0;
+    if (n) { size = 4; while (size < n) size *= 2; }
+    const ch = { node, size, start: 0, kids: new Map() };
+    if (old && old.size === size) ch.start = old.start;
+    else {
+      if (old?.size) this.drop({ size: old.size, start: old.start, kids: new Map() });
+      if (size) ch.start = this.alloc(size);
+    }
+    if (size) {
+      this.pos.set(LEAFP.subarray(0, n * 9), ch.start * 9);
+      this.pos.fill(0, (ch.start + n) * 9, (ch.start + size) * 9);
+      for (let i = 0, j = ch.start * 3; i < n; i++) { const s = LEAFS[i]; this.slot[j++] = s; this.slot[j++] = s; this.slot[j++] = s; }
+      this.ranges.push(ch.start, size);
+    }
+    const kids = old ? old.kids : null;
+    for (const [nd, v, path] of pend) {
+      const k = kids?.get(path);
+      if (k) kids.delete(path);
+      ch.kids.set(path, this.emit(k, nd, v));
+    }
+    if (kids) for (const k of kids.values()) this.drop(k);
+    return ch;
+  }
+  flush() {
+    const g = this.geometry;
+    g.setDrawRange(0, this.top * 3);
+    markRanges(g.attributes.position, this.ranges, 9);
+    markRanges(g.attributes.slot, this.ranges, 3);
+    this.ranges.length = 0;
+  }
+  dispose() { this.part.mesh.remove(this.mesh); this.geometry.dispose(); this.mesh.material.dispose(); }
+}
+const LEAFP = new Float32Array(256 * 9), LEAFS = new Float32Array(256);
+
+function markRanges(attr, r, k) { // r: [başlangıç, adet, …]
+  if (!r.length) return;
+  if (r.length > 1200) {
+    let lo = Infinity, hi = 0;
+    for (let i = 0; i < r.length; i += 2) { lo = Math.min(lo, r[i]); hi = Math.max(hi, r[i] + r[i + 1]); }
+    attr.addUpdateRange(lo * k, (hi - lo) * k);
+  } else for (let i = 0; i < r.length; i += 2) attr.addUpdateRange(r[i] * k, r[i + 1] * k);
+  attr.needsUpdate = true;
+}
+
+// --- boya verisini kurma ve çizime yansıtma ---
+function finishPaintData(pd) { // yükleme sonunda: ham filament numaraları → tri/trees + GPU özniteliği
+  const n = pd.n, raw = pd.raw, tri = new Uint8Array(n);
+  if (raw) for (let t = 0; t < n; t++) tri[t] = Math.min(raw[t], PAL - 1);
+  for (const t of pd.trees.keys()) tri[t] = TREE;
+  pd.tri = tri; pd.raw = null;
+  pd.attr = new THREE.BufferAttribute(new Float32Array(n * 3), 1).setUsage(THREE.DynamicDrawUsage);
+  pd.touch = null; pd.hist = null; pd.topo = null; pd.pend = [];
+  fillSlots(pd);
+}
+function slotCode(pd, t) { const s = pd.tri[t]; return s === TREE ? 100 + treeDominant(pd.trees.get(t)) : s; } // 100+: ayrıntısı var
+function fillSlots(pd) {
+  const a = pd.attr.array;
+  for (let t = 0, j = 0; t < pd.n; t++) { const s = slotCode(pd, t); a[j++] = s; a[j++] = s; a[j++] = s; }
+}
+function syncTri(pd, t) {
+  const a = pd.attr.array, s = slotCode(pd, t), j = t * 3;
+  a[j] = s; a[j + 1] = s; a[j + 2] = s;
+  const p = pd.pend, l = p.length;
+  if (l && p[l - 2] + p[l - 1] === t) p[l - 1]++; else p.push(t, 1);
+  const node = nodeOf(pd, t);
+  for (const part of pd.parts) {
+    if (!part.detail) { if (typeof node === 'number') continue; newDetail(part); }
+    part.detail.set(t, node);
+  }
+}
+function syncAll(pd) { // toplu değişiklikten sonra
+  fillSlots(pd);
+  pd.attr.clearUpdateRanges(); pd.attr.needsUpdate = true; pd.pend.length = 0;
+  for (const part of pd.parts) {
+    if (!part.detail && !pd.trees.size) continue;
+    if (!part.detail) newDetail(part);
+    for (const t of [...part.detail.roots.keys()]) if (!pd.trees.has(t)) part.detail.set(t, 0);
+    for (const [t, node] of pd.trees) part.detail.set(t, node);
+    part.detail.flush();
+  }
+}
+function flushPaint(pds) {
+  for (const pd of pds) {
+    markRanges(pd.attr, pd.pend, 3); pd.pend.length = 0;
+    for (const part of pd.parts) part.detail?.flush();
+  }
+  requestRender();
+}
+function newDetail(part) { part.detail = new Detail(part); styleDetail(part); }
+
+// Filament başına alan payı (0 = parça rengi)
+function paintHist(pd) {
+  if (pd.hist) return pd.hist;
+  const h = new Float64Array(PAL), part = pd.parts[0], area = triAreas(part);
+  let total = 0;
+  for (let t = 0; t < pd.n; t++) {
+    const s = pd.tri[t], a = area[t];
+    total += a;
+    if (s !== TREE) { h[s] += a; continue; }
+    const w = treeWeights(pd.trees.get(t));
+    for (let i = 0; i < w.length; i += 2) h[Math.min(w[i], PAL - 1)] += a * w[i + 1];
+  }
+  if (total > 0) for (let i = 0; i < PAL; i++) h[i] /= total;
+  return (pd.hist = h);
+}
+function triAreas(p) {
+  if (p.triArea) return p.triArea;
+  const a = p.geometry.attributes.position.array, out = new Float32Array(a.length / 9);
+  for (let i = 0, t = 0; i < a.length; i += 9, t++) {
+    const ux = a[i + 3] - a[i], uy = a[i + 4] - a[i + 1], uz = a[i + 5] - a[i + 2], vx = a[i + 6] - a[i], vy = a[i + 7] - a[i + 1], vz = a[i + 8] - a[i + 2];
+    out[t] = Math.sqrt((uy * vz - uz * vy) ** 2 + (uz * vx - ux * vz) ** 2 + (ux * vy - uy * vx) ** 2) / 2;
+  }
+  return (p.triArea = out);
+}
+
+// --- işlem kaydı (geri al / yinele) ---
+const HIST = { undo: [], redo: [], cur: null };
+function beginOp(model, label) { HIST.cur = { model, label, recs: new Map(), edit: { before: snapEdit(model.edit), after: null } }; return HIST.cur; }
+function recOf(pd, bulk) {
+  let r = HIST.cur.recs.get(pd);
+  if (!r) {
+    r = { old: new Map(), full: null }; HIST.cur.recs.set(pd, r);
+    pd.origin ||= { tri: pd.tri.slice(), trees: new Map(pd.trees) }; // dosyadan gelen boya (Sıfırla için)
+  }
+  if (bulk && !r.full) { // toplu iş: tek tek kayıt yerine kopya
+    r.full = { tri: pd.tri.slice(), trees: new Map(pd.trees) };
+    for (const [t, nd] of r.old) { if (typeof nd === 'number') { r.full.tri[t] = nd; r.full.trees.delete(t); } else { r.full.tri[t] = TREE; r.full.trees.set(t, nd); } }
+    r.old = null;
+  }
+  return r;
+}
+function rawSet(pd, t, node) {
+  if (typeof node === 'number') { if (pd.tri[t] === TREE) pd.trees.delete(t); pd.tri[t] = node; }
+  else { pd.tri[t] = TREE; pd.trees.set(t, node); }
+}
+function setNode(pd, t, node) {
+  const old = nodeOf(pd, t);
+  if (old === node) return false;
+  const r = recOf(pd);
+  if (r.old && !r.old.has(t)) r.old.set(t, old);
+  rawSet(pd, t, node);
+  if (!r.full) syncTri(pd, t);
+  return true;
+}
+function endOp(op = HIST.cur) {
+  HIST.cur = null;
+  const list = [];
+  for (const [pd, r] of op.recs) {
+    if (r.full) { list.push({ pd, full: r.full }); syncAll(pd); if (!pd.touch) pd.touch = new Uint8Array(pd.n); pd.touch.fill(1); }
+    else {
+      const old = new Map();
+      for (const [t, nd] of r.old) if (nodeOf(pd, t) !== nd) old.set(t, nd);
+      if (!old.size) continue;
+      if (!pd.touch) pd.touch = new Uint8Array(pd.n);
+      for (const t of old.keys()) pd.touch[t] = 1;
+      list.push({ pd, old });
+    }
+    pd.hist = null;
+  }
+  flushPaint(list.map(x => x.pd));
+  op.recs = list;
+  if (!list.length && !op.edited) return false;
+  if (op.reset) op.model.edit.ops = 0; else if (list.length) op.model.edit.ops++;
+  op.model.edit.saved = false;
+  op.edit.after = snapEdit(op.model.edit);
+  HIST.undo.push(op); HIST.redo.length = 0;
+  while (HIST.undo.length > 100) HIST.undo.shift(); // ops sayacı eksilmez: dosya değişmiş kalır
+  return true;
+}
+function cancelOp() { // vuruşu iz bırakmadan geri al
+  const op = HIST.cur;
+  if (!op) return;
+  HIST.cur = null;
+  for (const [pd, r] of op.recs) {
+    if (r.full) { pd.tri = r.full.tri; pd.trees = r.full.trees; syncAll(pd); }
+    else for (const [t, nd] of r.old) { rawSet(pd, t, nd); syncTri(pd, t); }
+  }
+  flushPaint(op.recs.keys());
+}
+const snapEdit = (e) => ({ filaments: e.filaments.map(f => ({ ...f })), mergeTo: new Map(e.mergeTo), override: new Map(e.override), ops: e.ops });
+function loadEdit(e, s) { e.ops = s.ops; e.filaments = s.filaments.map(f => ({ ...f })); e.mergeTo = new Map(s.mergeTo); e.override = new Map(s.override); }
+// Renk/filament değişikliklerini de aynı geçmişe yazar
+function editOp(model, label, fn) {
+  const before = snapEdit(model.edit);
+  fn(model.edit);
+  if (HIST.cur) { HIST.cur.edited = true; return; }
+  HIST.undo.push({ model, label, recs: [], edit: { before, after: snapEdit(model.edit) } });
+  HIST.redo.length = 0;
+  model.edit.saved = false;
+}
+function timeTravel(from, to, dir) {
+  if (HIST.cur || !from.length) return null;
+  const op = from.pop();
+  for (const r of op.recs) {
+    const pd = r.pd;
+    if (r.full) {
+      const now = { tri: pd.tri, trees: pd.trees };
+      pd.tri = r.full.tri; pd.trees = r.full.trees; r.full = now;
+      syncAll(pd);
+    } else {
+      const now = new Map();
+      for (const [t, nd] of r.old) { now.set(t, nodeOf(pd, t)); rawSet(pd, t, nd); syncTri(pd, t); }
+      r.old = now;
+    }
+    pd.hist = null;
+  }
+  flushPaint(op.recs.map(r => r.pd));
+  loadEdit(op.model.edit, dir < 0 ? op.edit.before : op.edit.after);
+  if (BOYA.on) readyColors(op.model);
+  op.model.edit.saved = false;
+  to.push(op);
+  STATE.editModelId = op.model.id;
+  colorsChanged();
+  return op;
+}
+const undo = () => timeTravel(HIST.undo, HIST.redo, -1);
+const redo = () => timeTravel(HIST.redo, HIST.undo, 1);
+
+// --- genel boyayıcı: sınıflayıcı (cls) her parça üçgen için DIŞ / KARIŞIK / hedef filament der ---
+const OUT = -1, MIX = -2;
+let PC = null; // { cls, lim2, only, lut } (only: yalnız bu görünen renk; -3 = boyasız yer)
+function okLeaf(s) { return PC.only === null || (PC.only === -3 ? s === 0 : PC.lut[s] === PC.only); }
+function paintRec(node, o, depth) {
+  const c = PC.cls.tri(STK, o);
+  if (c === OUT) return node;
+  if (c >= 0) return PC.only === null ? c : typeof node === 'number' ? (okLeaf(node) ? c : node) : mapTree(node, s => (okLeaf(s) ? c : s));
+  let code, leaf = -1;
+  if (typeof node === 'number') {
+    if (node === PC.cls.single || !okLeaf(node)) return node;
+    code = depth < MAX_DEPTH ? splitCode(STK, o, PC.lim2) : 0;
+    if (!code) {
+      const p = PC.cls.point((STK[o] + STK[o + 3] + STK[o + 6]) / 3, (STK[o + 1] + STK[o + 4] + STK[o + 7]) / 3, (STK[o + 2] + STK[o + 5] + STK[o + 8]) / 3);
+      return p >= 0 ? p : node;
+    }
+    leaf = node;
+  } else code = node[0];
+  const n = (code & 3) + 1, q = (depth + 1) * 36;
+  splitVerts(STK, o, code, q);
+  let same = true, eq = true, first = -1, out = null;
+  const r = [0, 0, 0, 0];
+  for (let i = 0; i < n; i++) {
+    const old = leaf >= 0 ? leaf : node[i + 1], v = paintRec(old, q + i * 9, depth + 1);
+    r[i] = v;
+    if (v !== old) same = false;
+    if (i === 0) first = v; else if (v !== first) eq = false;
+  }
+  if (same) return node;
+  if (eq && typeof first === 'number') return first;
+  out = [code, r[0], r[1]];
+  if (n > 2) out.push(r[2]);
+  if (n > 3) out.push(r[3]);
+  return out;
+}
+function paintTri(part, t) {
+  const pd = part.pd, s = pd.tri[t];
+  if (s === PC.cls.single) return false;
+  loadTri(part, t, STK, 0);
+  return setNode(pd, t, paintRec(s === TREE ? pd.trees.get(t) : s, 0, 0));
+}
+
+// --- uzaklıklar ---
+function ptSeg2(px, py, pz, ax, ay, az, bx, by, bz) {
+  const dx = bx - ax, dy = by - ay, dz = bz - az, l = dx * dx + dy * dy + dz * dz;
+  let t = l > 0 ? ((px - ax) * dx + (py - ay) * dy + (pz - az) * dz) / l : 0;
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const x = ax + t * dx - px, y = ay + t * dy - py, z = az + t * dz - pz;
+  return x * x + y * y + z * z;
+}
+function segSeg2(p, i, j, q) { // P[i]-P[j] kenarı ile q parçası
+  const d1x = p[j] - p[i], d1y = p[j + 1] - p[i + 1], d1z = p[j + 2] - p[i + 2];
+  const d2x = q.bx - q.ax, d2y = q.by - q.ay, d2z = q.bz - q.az;
+  const rx = p[i] - q.ax, ry = p[i + 1] - q.ay, rz = p[i + 2] - q.az;
+  const a = d1x * d1x + d1y * d1y + d1z * d1z, e = d2x * d2x + d2y * d2y + d2z * d2z, f = d2x * rx + d2y * ry + d2z * rz;
+  if (e < 1e-18) return ptSeg2(q.ax, q.ay, q.az, p[i], p[i + 1], p[i + 2], p[j], p[j + 1], p[j + 2]);
+  if (a < 1e-18) return ptSeg2(p[i], p[i + 1], p[i + 2], q.ax, q.ay, q.az, q.bx, q.by, q.bz);
+  const c = d1x * rx + d1y * ry + d1z * rz, b = d1x * d2x + d1y * d2y + d1z * d2z, den = a * e - b * b;
+  let s = den > 1e-18 ? Math.min(1, Math.max(0, (b * f - c * e) / den)) : 0, t = (b * s + f) / e;
+  if (t < 0) { t = 0; s = Math.min(1, Math.max(0, -c / a)); } else if (t > 1) { t = 1; s = Math.min(1, Math.max(0, (b - c) / a)); }
+  const x = rx + d1x * s - d2x * t, y = ry + d1y * s - d2y * t, z = rz + d1z * s - d2z * t;
+  return x * x + y * y + z * z;
+}
+function ptPlaneIn2(px, py, pz, P, o) { // izdüşüm üçgenin içindeyse düzleme uzaklık², değilse sonsuz
+  const ax = P[o], ay = P[o + 1], az = P[o + 2], ux = P[o + 3] - ax, uy = P[o + 4] - ay, uz = P[o + 5] - az, vx = P[o + 6] - ax, vy = P[o + 7] - ay, vz = P[o + 8] - az;
+  const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, nn = nx * nx + ny * ny + nz * nz;
+  if (nn < 1e-24) return Infinity;
+  const wx = px - ax, wy = py - ay, wz = pz - az;
+  const g = ((uy * wz - uz * wy) * nx + (uz * wx - ux * wz) * ny + (ux * wy - uy * wx) * nz) / nn;
+  const b = ((wy * vz - wz * vy) * nx + (wz * vx - wx * vz) * ny + (wx * vy - wy * vx) * nz) / nn;
+  if (g < 0 || b < 0 || g + b > 1) return Infinity;
+  const h = wx * nx + wy * ny + wz * nz;
+  return h * h / nn;
+}
+
+// Fırça: küre (iki nokta arasında süpürülmüş) ya da bakış yönünde daire
+class BrushCls {
+  constructor(a, b, r, state, axis) {
+    this.single = state; this.r2 = r * r; this.r = r; this.axis = axis;
+    if (axis) { // bakış düzlemine indir
+      const up = Math.abs(axis.z) < 0.9 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
+      this.u = new THREE.Vector3().crossVectors(up, axis).normalize();
+      this.v = new THREE.Vector3().crossVectors(axis, this.u);
+      const za = a.dot(axis), zb = b.dot(axis);
+      this.z0 = Math.min(za, zb) - 2 * r; this.z1 = Math.max(za, zb) + 2 * r;
+      this.ax = a.dot(this.u); this.ay = a.dot(this.v); this.bx = b.dot(this.u); this.by = b.dot(this.v); this.az = this.bz = 0;
+      this.T = new Float64Array(9);
+    } else { this.ax = a.x; this.ay = a.y; this.az = a.z; this.bx = b.x; this.by = b.y; this.bz = b.z; }
+  }
+  dist2(x, y, z) { return ptSeg2(x, y, z, this.ax, this.ay, this.az, this.bx, this.by, this.bz); }
+  tri(P, o) {
+    let inZ = true;
+    if (this.axis) {
+      const { u, v, axis: w, T } = this;
+      let lo = 0, hi = 0, inn = 0;
+      for (let i = 0; i < 9; i += 3) {
+        const x = P[o + i], y = P[o + i + 1], z = P[o + i + 2], d = x * w.x + y * w.y + z * w.z;
+        if (d < this.z0) lo++; else if (d > this.z1) hi++; else inn++;
+        T[i] = x * u.x + y * u.y + z * u.z; T[i + 1] = x * v.x + y * v.y + z * v.z; T[i + 2] = 0;
+      }
+      if (lo === 3 || hi === 3) return OUT;
+      inZ = inn === 3; P = T; o = 0;
+    }
+    const r2 = this.r2;
+    const a = this.dist2(P[o], P[o + 1], P[o + 2]) <= r2, b = this.dist2(P[o + 3], P[o + 4], P[o + 5]) <= r2, c = this.dist2(P[o + 6], P[o + 7], P[o + 8]) <= r2;
+    if (a && b && c) return inZ ? this.single : MIX;
+    if (a || b || c) return MIX;
+    if (segSeg2(P, o, o + 3, this) <= r2 || segSeg2(P, o + 3, o + 6, this) <= r2 || segSeg2(P, o + 6, o, this) <= r2) return MIX;
+    if (ptPlaneIn2(this.ax, this.ay, this.az, P, o) <= r2 || ptPlaneIn2(this.bx, this.by, this.bz, P, o) <= r2) return MIX;
+    return OUT;
+  }
+  point(x, y, z) {
+    if (this.axis) {
+      const { u, v, axis: w } = this, d = x * w.x + y * w.y + z * w.z;
+      if (d < this.z0 || d > this.z1) return OUT;
+      [x, y, z] = [x * u.x + y * u.y + z * u.z, x * v.x + y * v.y + z * v.z, 0];
+    }
+    return this.dist2(x, y, z) <= this.r2 ? this.single : OUT;
+  }
+}
+// Bant: bir eksende iki düzlem arası
+class BandCls {
+  constructor(axis, lo, hi, state) { this.i = axis; this.lo = lo; this.hi = hi; this.single = state; }
+  tri(P, o) {
+    const a = P[o + this.i], b = P[o + 3 + this.i], c = P[o + 6 + this.i], mn = Math.min(a, b, c), mx = Math.max(a, b, c);
+    if (mx < this.lo || mn > this.hi || (mx === mn ? false : mx === this.lo || mn === this.hi)) return OUT;
+    return mn >= this.lo && mx <= this.hi ? this.single : MIX;
+  }
+  point(x, y, z) { const v = this.i === 0 ? x : this.i === 1 ? y : z; return v >= this.lo && v <= this.hi ? this.single : OUT; }
+}
+// Etiket haritası: 0 = boş, k = filament k-1. Tek renkli bölgeler piramitten hızla bulunur.
+class LabelMap {
+  constructor(w, h, data) {
+    this.w = w; this.h = h; this.lv = [{ w, h, d: data }];
+    while (w > 1 || h > 1) {
+      const s = this.lv[this.lv.length - 1], W = (w + 1) >> 1, H = (h + 1) >> 1, d = new Uint8Array(W * H);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const x1 = Math.min(2 * x + 1, w - 1), y1 = Math.min(2 * y + 1, h - 1), a = s.d[2 * y * w + 2 * x];
+        d[y * W + x] = a === s.d[2 * y * w + x1] && a === s.d[y1 * w + 2 * x] && a === s.d[y1 * w + x1] ? a : 255;
+      }
+      this.lv.push({ w: W, h: H, d }); w = W; h = H;
+    }
+  }
+  at(x, y) { x = Math.floor(x); y = Math.floor(y); return x < 0 || y < 0 || x >= this.w || y >= this.h ? 0 : this.lv[0].d[y * this.w + x]; }
+  uniform(x0, y0, x1, y1) { // tek etiketse o, değilse -1
+    if (x1 < 0 || y1 < 0 || x0 >= this.w || y0 >= this.h) return 0;
+    const edge = x0 < 0 || y0 < 0 || x1 >= this.w || y1 >= this.h;
+    let a = Math.max(0, Math.floor(x0)), b = Math.max(0, Math.floor(y0)), c = Math.min(this.w - 1, Math.floor(x1)), d = Math.min(this.h - 1, Math.floor(y1)), k = 0;
+    while (c - a > 1 || d - b > 1) { a >>= 1; b >>= 1; c >>= 1; d >>= 1; k++; }
+    const { w, d: v } = this.lv[k], l = v[b * w + a];
+    if (l === 255 || v[b * w + c] !== l || v[d * w + a] !== l || v[d * w + c] !== l) return -1;
+    return edge && l ? -1 : l;
+  }
+}
+// Damga: yüzeye düz izdüşüm
+class StampCls {
+  constructor(map, m, depth) { this.map = map; this.m = m.elements; this.z = depth; this.single = -9; }
+  tri(P, o) {
+    const m = this.m, { w, h } = this.map;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (let i = 0; i < 9; i += 3) {
+      const X = P[o + i], Y = P[o + i + 1], Z = P[o + i + 2];
+      const x = (m[0] * X + m[4] * Y + m[8] * Z + m[12]) * w, y = (1 - (m[1] * X + m[5] * Y + m[9] * Z + m[13])) * h, z = m[2] * X + m[6] * Y + m[10] * Z + m[14];
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z;
+    }
+    if (z1 < -this.z || z0 > this.z) return OUT;
+    const l = this.map.uniform(x0, y0, x1, y1);
+    if (!l) return OUT;
+    return l < 0 || z0 < -this.z || z1 > this.z ? MIX : l - 1;
+  }
+  point(X, Y, Z) {
+    const m = this.m, z = m[2] * X + m[6] * Y + m[10] * Z + m[14];
+    if (Math.abs(z) > this.z) return OUT;
+    return this.map.at((m[0] * X + m[4] * Y + m[8] * Z + m[12]) * this.map.w, (1 - (m[1] * X + m[5] * Y + m[9] * Z + m[13])) * this.map.h) - 1;
+  }
+}
+// Ekranda seçilen alan; depth verilirse yalnız görünen yüzey
+class AreaCls {
+  constructor(map, mvp, depth, state) { this.map = map; this.m = mvp.elements; this.depth = depth; this.single = state; this.s = new Float64Array(3); }
+  proj(X, Y, Z) {
+    const m = this.m, w = m[3] * X + m[7] * Y + m[11] * Z + m[15], s = this.s;
+    if (w <= 1e-9) return false;
+    s[0] = ((m[0] * X + m[4] * Y + m[8] * Z + m[12]) / w * 0.5 + 0.5) * this.map.w;
+    s[1] = (0.5 - (m[1] * X + m[5] * Y + m[9] * Z + m[13]) / w * 0.5) * this.map.h;
+    s[2] = (m[2] * X + m[6] * Y + m[10] * Z + m[14]) / w * 0.5 + 0.5;
+    return true;
+  }
+  tri(P, o) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, seen = 0, behind = 0;
+    const mx = (P[o] + P[o + 3] + P[o + 6]) / 3, my = (P[o + 1] + P[o + 4] + P[o + 7]) / 3, mz = (P[o + 2] + P[o + 5] + P[o + 8]) / 3;
+    for (let i = 0; i < 9; i += 3) {
+      if (!this.proj(P[o + i], P[o + i + 1], P[o + i + 2])) { behind++; continue; }
+      const [x, y] = this.s;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    if (behind) return behind === 3 ? OUT : MIX;
+    const l = this.map.uniform(x0, y0, x1, y1);
+    if (!l) return OUT;
+    if (l < 0) return MIX;
+    if (!this.depth) return this.single;
+    if (x1 - x0 > 12 || y1 - y0 > 12) return MIX;
+    for (let i = 0; i < 9; i += 3) if (this.vis(P[o + i] * 0.9 + mx * 0.1, P[o + i + 1] * 0.9 + my * 0.1, P[o + i + 2] * 0.9 + mz * 0.1)) seen++;
+    if (this.vis(mx, my, mz)) seen++;
+    return seen === 4 ? this.single : seen ? MIX : OUT;
+  }
+  vis(X, Y, Z) { return this.proj(X, Y, Z) && this.depth.sees(this.s[0], this.s[1], this.s[2]); }
+  point(X, Y, Z) {
+    if (!this.proj(X, Y, Z) || !this.map.at(this.s[0], this.s[1])) return OUT;
+    return !this.depth || this.depth.sees(this.s[0], this.s[1], this.s[2]) ? this.single : OUT;
+  }
+}
+// Görünen yüzeyin derinlik haritası (yalnız modeller çizilir)
+function captureDepth(w, h) {
+  const rt = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  const mat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide, clippingPlanes: currentClipPlanes(), blending: THREE.NoBlending });
+  const swap = [], oldClear = new THREE.Color(), oldAlpha = renderer.getClearAlpha();
+  renderer.getClearColor(oldClear);
+  contentRoot.traverse(o => {
+    if (o.isMesh && !o.userData.isCap && !o.userData.isDetail) { swap.push([o, o.material]); o.material = mat; }
+    else if ((o.isLine || o.isMesh) && o.visible) { swap.push([o, null]); o.visible = false; }
+  });
+  renderer.setClearColor(0xffffff, 1);
+  renderer.setRenderTarget(rt);
+  renderer.clear();
+  renderer.render(contentRoot, camera);
+  const px = new Uint8Array(w * h * 4);
+  renderer.readRenderTargetPixels(rt, 0, 0, w, h, px);
+  renderer.setRenderTarget(null);
+  renderer.setClearColor(oldClear, oldAlpha);
+  for (const [o, m] of swap) if (m) o.material = m; else o.visible = true;
+  rt.dispose(); mat.dispose();
+  // pencere derinliği → kameraya uzaklık
+  const { near, far } = camera, ortho = camera.isOrthographicCamera;
+  const lin = (d) => (ortho ? near + d * (far - near) : near * far / (far - d * (far - near)));
+  const z = new Float32Array(w * h), K = 255 / 256;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = ((h - 1 - y) * w + x) * 4;
+    const d = px[i] / 255 * K + px[i + 1] / 255 * K / 256 + px[i + 2] / 255 * K / 65536 + px[i + 3] / 255 / 16777216;
+    z[y * w + x] = lin(Math.min(d, 1));
+  }
+  // komşu piksellerin en uzağı: eğik yüzeylerde pay bırakır
+  const mx = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let m = 0;
+    for (let b = Math.max(0, y - 1); b <= Math.min(h - 1, y + 1); b++) for (let a = Math.max(0, x - 1); a <= Math.min(w - 1, x + 1); a++) { const v = z[b * w + a]; if (v > m) m = v; }
+    mx[y * w + x] = m;
+  }
+  const span = sceneBox().getSize(new THREE.Vector3()).length();
+  return { sees: (x, y, d) => {
+    x = Math.floor(x); y = Math.floor(y);
+    return x >= 0 && y >= 0 && x < w && y < h && lin(d) <= mx[y * w + x] + span * 0.0008;
+  } };
+}
+
+// --- komşuluk: aynı konumdaki köşeler birleştirilir, kenarlar eşlenir (doldurma ve leke temizliği için) ---
+function topology(pd) {
+  if (pd.topo) return pd.topo;
+  const part = pd.parts[0], n = pd.n, a = part.geometry.attributes.position.array, flip = part.flip;
+  const vid = new Uint32Array(n * 3);
+  let size = 16;
+  while (size < n * 4.5) size *= 2;
+  let tab = new Int32Array(size).fill(-1);
+  const key = new Int32Array(n * 9);
+  let count = 0;
+  for (let i = 0; i < n * 3; i++) {
+    const c = i % 3, src = (flip && c ? i - c + 3 - c : i) * 3;
+    const x = Math.round(a[src] * 1e4) | 0, y = Math.round(a[src + 1] * 1e4) | 0, z = Math.round(a[src + 2] * 1e4) | 0;
+    let h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791));
+    h = (h ^ (h >>> 15)) & (size - 1);
+    for (;;) {
+      const v = tab[h];
+      if (v < 0) { tab[h] = count; key[count * 3] = x; key[count * 3 + 1] = y; key[count * 3 + 2] = z; vid[i] = count++; break; }
+      if (key[v * 3] === x && key[v * 3 + 1] === y && key[v * 3 + 2] === z) { vid[i] = v; break; }
+      h = (h + 1) & (size - 1);
+    }
+  }
+  const adj = new Int32Array(n * 3).fill(-1);
+  tab.fill(-1);
+  for (let e = 0; e < n * 3; e++) {
+    const c = e % 3, u = vid[e], v = vid[c === 2 ? e - 2 : e + 1];
+    if (u === v) continue;
+    const lo = Math.min(u, v), hi = Math.max(u, v);
+    let h = Math.imul(lo, 73856093) ^ Math.imul(hi, 19349663);
+    h = (h ^ (h >>> 15)) & (size - 1);
+    for (;;) {
+      const f = tab[h];
+      if (f === -1) { tab[h] = e; break; }
+      if (f >= 0) {
+        const fc = f % 3, fu = vid[f], fv = vid[fc === 2 ? f - 2 : f + 1];
+        if (adj[f] < 0 && Math.min(fu, fv) === lo && Math.max(fu, fv) === hi) { adj[f] = e; adj[e] = f; break; }
+      }
+      h = (h + 1) & (size - 1);
+    }
+  }
+  const nrm = new Float32Array(n * 3);
+  for (let t = 0, i = 0; t < n; t++, i += 9) {
+    const ux = a[i + 3] - a[i], uy = a[i + 4] - a[i + 1], uz = a[i + 5] - a[i + 2], vx = a[i + 6] - a[i], vy = a[i + 7] - a[i + 1], vz = a[i + 8] - a[i + 2];
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.sqrt(x * x + y * y + z * z);
+    if (l > 1e-12) { nrm[t * 3] = x / l; nrm[t * 3 + 1] = y / l; nrm[t * 3 + 2] = z / l; }
+  }
+  return (pd.topo = { vid, adj, nrm, seen: new Int32Array(n), seenC: new Map(), stamp: 0 });
+}
+
+// Bir ağacın aynı renkli yaprak kümeleri, küme komşulukları ve üç dış kenardaki dizilişleri
+const compCache = new WeakMap();
+function treeComps(root) {
+  let info = compCache.get(root);
+  if (info) return info;
+  const state = [], area = [], par = [], links = []; // yaprak başına
+  const find = (i) => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
+  const rev = (l) => { const e = [], c = []; for (let i = l.c.length - 1; i >= 0; i--) { c.push(l.c[i]); e.push(1 - (i ? l.e[i - 1] : 0)); } return { e, c }; };
+  const cat = (a, b) => ({ e: [...a.e.map(x => x / 2), ...b.e.map(x => 0.5 + x / 2)], c: [...a.c, ...b.c] });
+  const join = (a, b) => { // b ters yönde aynı kenar
+    b = rev(b);
+    for (let i = 0, j = 0; i < a.c.length && j < b.c.length;) {
+      const x = a.c[i], y = b.c[j];
+      if (state[x] === state[y]) { const p = find(x), q = find(y); if (p !== q) par[p] = q; } else links.push(x, y);
+      const d = a.e[i] - b.e[j];
+      if (d <= 1e-12) i++;
+      if (d >= -1e-12) j++;
+    }
+  };
+  const walk = (nd, w) => {
+    if (typeof nd === 'number') {
+      const id = state.length;
+      state.push(nd); area.push(w); par.push(id);
+      return [0, 1, 2].map(() => ({ e: [1], c: [id] }));
+    }
+    const n = nd[0] & 3, s = nd[0] >> 2, c = [];
+    for (let i = 1; i < nd.length; i++) c.push(walk(nd[i], w * childShare(n, i - 1)));
+    const R = [];
+    if (n === 1) { join(c[0][2], c[1][2]); R[0] = c[0][0]; R[1] = cat(c[0][1], c[1][0]); R[2] = c[1][1]; }
+    else if (n === 2) { join(c[0][1], c[1][2]); join(c[1][1], c[2][2]); R[0] = cat(c[0][0], c[1][0]); R[1] = c[2][0]; R[2] = cat(c[2][1], c[0][2]); }
+    else { join(c[0][1], c[3][2]); join(c[1][2], c[3][0]); join(c[2][2], c[3][1]); R[0] = cat(c[0][0], c[1][0]); R[1] = cat(c[1][1], c[2][0]); R[2] = cat(c[2][1], c[0][2]); }
+    const out = [];
+    for (let i = 0; i < 3; i++) out[(s + i) % 3] = R[i];
+    return out;
+  };
+  const sides = walk(root, 1);
+  const no = new Map(), leaf = state.map((_, i) => { const r = find(i); if (!no.has(r)) no.set(r, no.size); return no.get(r); });
+  const comp = Array.from({ length: no.size }, () => ({ s: 0, w: 0, near: new Set() }));
+  leaf.forEach((c, i) => { comp[c].s = state[i]; comp[c].w += area[i]; });
+  for (let i = 0; i < links.length; i += 2) { const a = leaf[links[i]], b = leaf[links[i + 1]]; if (a !== b) { comp[a].near.add(b); comp[b].near.add(a); } }
+  info = { comp, leaf, sides: sides.map(l => { // aynı küme art arda gelirse birleştir
+    const e = [], c = [];
+    l.c.forEach((id, i) => { const k = leaf[id]; if (c.length && c[c.length - 1] === k) e[e.length - 1] = l.e[i]; else { c.push(k); e.push(l.e[i]); } });
+    return { e, c };
+  }) };
+  compCache.set(root, info);
+  return info;
+}
+
+// Aynı görünen renkte, bitişik ve (cosMin verilirse) kenar açısı eşiğini aşmayan bölge.
+// Dönüş: { whole: tam üçgenler, some: Map(üçgen → küme numaraları), area, border: Map(komşu renk → uzunluk) }
+function floodRegion(part, t0, c0, lut, cosMin, wantBorder) {
+  const pd = part.pd, T = topology(pd), { adj, vid, nrm, seen, seenC } = T;
+  const area = triAreas(pd.parts[0]);
+  cosMin ??= -2;
+  const stamp = T.stamp, whole = [], some = new Map(), border = wantBorder ? new Map() : null;
+  const root0 = nodeOf(pd, t0), color = lut[typeof root0 === 'number' ? root0 : treeComps(root0).comp[c0].s];
+  const stack = [t0, c0];
+  let sum = 0;
+  const visit = (t, c) => { // renk uyuyor ve gezilmediyse işaretle
+    if (pd.tri[t] !== TREE) { if (seen[t] === stamp) return false; seen[t] = stamp; return true; }
+    let m = seenC.get(t);
+    const info = treeComps(pd.trees.get(t));
+    if (!m || m.length < info.comp.length) seenC.set(t, m = new Int32Array(info.comp.length));
+    if (m[c] === stamp) return false;
+    m[c] = stamp;
+    return true;
+  };
+  visit(t0, c0);
+  while (stack.length) {
+    const c = stack.pop(), t = stack.pop(), tree = pd.tri[t] === TREE, info = tree ? treeComps(pd.trees.get(t)) : null;
+    if (tree) {
+      let s = some.get(t);
+      if (!s) some.set(t, s = new Set());
+      s.add(c);
+      sum += area[t] * info.comp[c].w;
+      for (const k of info.comp[c].near) {
+        const col = lut[info.comp[k].s];
+        if (col === color) { if (visit(t, k)) stack.push(t, k); } else if (border) border.set(col, (border.get(col) || 0) + 1);
+      }
+    } else { whole.push(t); sum += area[t]; }
+    for (let e = 0; e < 3; e++) {
+      const f = adj[t * 3 + e];
+      if (f < 0) continue;
+      const u = (f / 3) | 0, fe = f % 3;
+      if (cosMin > -1.5 && nrm[t * 3] * nrm[u * 3] + nrm[t * 3 + 1] * nrm[u * 3 + 1] + nrm[t * 3 + 2] * nrm[u * 3 + 2] < cosMin) continue;
+      const uTree = pd.tri[u] === TREE;
+      if (!tree && !uTree) {
+        const col = lut[pd.tri[u]];
+        if (col === color) { if (visit(u, 0)) stack.push(u, 0); } else if (border) border.set(col, (border.get(col) || 0) + 1);
+        continue;
+      }
+      const A = tree ? info.sides[e] : WHOLE_SIDE;
+      const uInfo = uTree ? treeComps(pd.trees.get(u)) : null;
+      let L = uTree ? uInfo.sides[fe] : WHOLE_SIDE;
+      const back = vid[f] !== vid[t * 3 + e]; // olağan: komşu kenar ters yönde
+      const m = L.c.length, at = (j) => (back ? L.c[m - 1 - j] : L.c[j]), en = (j) => (back ? (j === m - 1 ? 1 : 1 - L.e[m - 2 - j]) : L.e[j]);
+      for (let i = 0, j = 0, pos = 0; i < A.c.length && j < m;) {
+        const end = Math.min(A.e[i], en(j));
+        if (A.c[i] === c && end - pos > 1e-12) {
+          const k = at(j), col = lut[uTree ? uInfo.comp[k].s : pd.tri[u]];
+          if (col === color) { if (visit(u, k)) stack.push(u, k); } else if (border) border.set(col, (border.get(col) || 0) + end - pos);
+        }
+        const d = A.e[i] - en(j);
+        pos = end;
+        if (d <= 1e-12) i++;
+        if (d >= -1e-12) j++;
+      }
+    }
+  }
+  return { part, whole, some, area: sum, border, color };
+}
+const WHOLE_SIDE = { e: [1], c: [0] };
+function applyRegion(reg, state) {
+  const pd = reg.part.pd;
+  if (reg.whole.length > 20000) recOf(pd, true);
+  for (const t of reg.whole) setNode(pd, t, state);
+  for (const [t, set] of reg.some) {
+    const root = pd.trees.get(t), info = treeComps(root);
+    let i = 0;
+    setNode(pd, t, mapTree(root, s => (set.has(info.leaf[i++]) ? state : s)));
+  }
+}
+
+// Noktadaki yaprak: { s: filament, i: yaprak sırası }
+function leafAt(part, t, p) {
+  let node = nodeOf(part.pd, t);
+  if (typeof node === 'number') return { s: node, i: 0 };
+  const count = (nd) => (typeof nd === 'number' ? 1 : nd.slice(1).reduce((a, c) => a + count(c), 0));
+  let i = 0, o = 0, d = 0;
+  loadTri(part, t, STK, 0);
+  while (typeof node !== 'number') {
+    const q = ++d * 36;
+    splitVerts(STK, o, node[0], q);
+    let best = 0, bv = -Infinity;
+    for (let k = 0; k < node.length - 1; k++) { const v = baryMin(STK, q + k * 9, p); if (v > bv) { bv = v; best = k; } }
+    for (let k = 0; k < best; k++) i += count(node[k + 1]);
+    node = node[best + 1]; o = q + best * 9;
+  }
+  return { s: node, i };
+}
+function baryMin(P, o, p) {
+  const ax = P[o], ay = P[o + 1], az = P[o + 2], ux = P[o + 3] - ax, uy = P[o + 4] - ay, uz = P[o + 5] - az, vx = P[o + 6] - ax, vy = P[o + 7] - ay, vz = P[o + 8] - az;
+  const wx = p.x - ax, wy = p.y - ay, wz = p.z - az, uu = ux * ux + uy * uy + uz * uz, vv = vx * vx + vy * vy + vz * vz, uv = ux * vx + uy * vy + uz * vz;
+  const wu = wx * ux + wy * uy + wz * uz, wv = wx * vx + wy * vy + wz * vz, den = uu * vv - uv * uv;
+  if (den <= 0) return -Infinity;
+  const b = (vv * wu - uv * wv) / den, c = (uu * wv - uv * wu) / den;
+  return Math.min(b, c, 1 - b - c);
+}
+
+// Aynalı parçada köşe sırası değiştiği için ağaç yeni sıraya göre yeniden kurulur
+function mirrorTree(root) {
+  const leaves = [], P = new Float64Array(STK.length);
+  let depth = 0;
+  const walk = (nd, o, d) => {
+    if (typeof nd === 'number') { leaves.push([nd, P.slice(o, o + 9)]); depth = Math.max(depth, d); return; }
+    splitVerts(P, o, nd[0], (d + 1) * 36);
+    for (let i = 1; i < nd.length; i++) walk(nd[i], (d + 1) * 36 + (i - 1) * 9, d + 1);
+  };
+  const V = [0, 0, 0, 1, 0, 0, 0, 1, 0]; // düzlemde temsilî üçgen
+  P.set(V); walk(root, 0, 0);
+  const sep = (A, B) => { // A'nın bir kenarı B'yi tümüyle dışarıda bırakıyor mu
+    const s = Math.sign((A[3] - A[0]) * (A[7] - A[1]) - (A[4] - A[1]) * (A[6] - A[0])) || 1;
+    for (let i = 0; i < 3; i++) {
+      const a = i * 3, b = ((i + 1) % 3) * 3, ex = A[b] - A[a], ey = A[b + 1] - A[a + 1];
+      if ([0, 3, 6].every(k => s * (ex * (B[k + 1] - A[a + 1]) - ey * (B[k] - A[a])) <= 1e-9)) return true;
+    }
+    return false;
+  };
+  const Q = new Float64Array(STK.length);
+  Q.set([0, 0, 0, 0, 1, 0, 1, 0, 0]);
+  const build = (list, o, d) => {
+    const T = Q.slice(o, o + 9), hit = list.filter(([, v]) => !sep(T, v) && !sep(v, T));
+    const s = hit.length ? hit[0][0] : 0;
+    if (hit.every(h => h[0] === s)) return s;
+    if (d >= Math.min(depth + 2, MAX_DEPTH)) {
+      const c = { x: (T[0] + T[3] + T[6]) / 3, y: (T[1] + T[4] + T[7]) / 3, z: 0 };
+      return hit.reduce((m, h) => { const b = baryMin(h[1], 0, c); return b > m[1] ? [h[0], b] : m; }, [s, -Infinity])[0];
+    }
+    splitVerts(Q, o, 3, (d + 1) * 36);
+    const out = [3];
+    for (let i = 0; i < 4; i++) out.push(build(hit, (d + 1) * 36 + i * 9, d + 1));
+    return out.every((c, i) => !i || c === out[1]) && typeof out[1] === 'number' ? out[1] : out;
+  };
+  return build(leaves, 0, 0);
+}
+
+// --- renk azaltma: ağırlıklı ortanca kesme + birkaç k-ortalama adımı ---
+// colors: [r, g, b, ağırlık] listesi; dönüş: { centers: [[r,g,b]], of: her rengin merkez sırası }
+function reduceColors(colors, k) {
+  let boxes = [colors.map((_, i) => i)];
+  while (boxes.length < k) {
+    let bi = -1, bs = 0, bc = 0;
+    boxes.forEach((b, i) => {
+      if (b.length < 2) return;
+      for (let c = 0; c < 3; c++) {
+        let w = 0, m = 0, v = 0;
+        for (const j of b) { w += colors[j][3]; m += colors[j][3] * colors[j][c]; }
+        m /= w || 1;
+        for (const j of b) v += colors[j][3] * (colors[j][c] - m) ** 2;
+        if (v > bs) { bs = v; bi = i; bc = c; }
+      }
+    });
+    if (bi < 0) break;
+    const b = boxes[bi].sort((x, y) => colors[x][bc] - colors[y][bc]);
+    const w = b.reduce((s, j) => s + colors[j][3], 0), m = b.reduce((s, j) => s + colors[j][3] * colors[j][bc], 0) / (w || 1);
+    let cut = b.findIndex(j => colors[j][bc] > m);
+    if (cut < 1) cut = b.length >> 1;
+    boxes.splice(bi, 1, b.slice(0, cut), b.slice(cut));
+  }
+  const mean = (b) => { let w = 0; const s = [0, 0, 0]; for (const j of b) { const c = colors[j]; w += c[3]; for (let i = 0; i < 3; i++) s[i] += c[i] * c[3]; } return s.map(x => x / (w || 1)); };
+  let centers = boxes.map(mean), of = new Array(colors.length).fill(0);
+  for (let it = 0; it < 5; it++) {
+    const g = centers.map(() => []);
+    colors.forEach((c, j) => { of[j] = nearestColor(centers, c); g[of[j]].push(j); });
+    centers = centers.map((c, i) => (g[i].length ? mean(g[i]) : c));
+    boxes = g;
+  }
+  // kümede baskın gerçek renk varsa ortalama yerine o
+  centers = centers.map((c, i) => {
+    let w = 0, best = null;
+    for (const j of boxes[i]) { w += colors[j][3]; if (!best || colors[j][3] > best[3]) best = colors[j]; }
+    return best && best[3] > w * 0.3 ? best.slice(0, 3) : c.map(Math.round);
+  });
+  return { centers, of };
+}
+function nearestColor(list, c) {
+  let b = 0, bd = Infinity;
+  for (let i = 0; i < list.length; i++) { const d = colorDist2(list[i], c); if (d < bd) { bd = d; b = i; } }
+  return b;
+}
+function colorDist2(a, b) { // göze yakın ağırlıklı RGB uzaklığı
+  const m = (a[0] + b[0]) / 2, r = a[0] - b[0], g = a[1] - b[1], u = a[2] - b[2];
+  return (2 + m / 256) * r * r + 4 * g * g + (2 + (255 - m) / 256) * u * u;
+}
+const hexRgb = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgbHex = (c) => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+
+// ===================== 8d. BOYAMA ARACI (ARAYÜZ) =====================
+const BOYA = {
+  on: false, tool: 'firca', back: 'firca', col: 2, d: 5, shape: 'kure', through: false, only: 'hepsi', sym: '', lock: false, fine: 0.2,
+  fill: 'kenar', angle: 30, axis: 2, band: 'bant', bandH: 5, bandScope: 'nesne', area: 'kement', areaThrough: false,
+  st: { kind: 'yazi', symbol: '★', w: 20, rot: 0, img: null, map: null, tex: null, aspect: 1, dirty: true },
+  hover: null, queue: [], drag: null, reg: null, hidden: new Set(), shift: false, space: false, touch: false, pointers: new Set(), lastPart: null, sized: false,
+};
+const TOOLS = [
+  ['firca', '🖌️', 'Fırça', 'B', 'Modelin üzerinde basılı tutup sürükleyin.'],
+  ['doldur', '🪣', 'Doldur', 'G', 'Bölgenin üzerine gelin, parlayan yer tıklayınca boyanır.'],
+  ['alan', '⬚', 'Alan seç', 'A', 'Boyanacak yerin çevresini çizin; bırakınca içi boyanır.'],
+  ['bant', '↕️', 'Bant', 'H', 'Tıklayın ya da sürükleyin: iki yükseklik arası boyanır.'],
+  ['cizgi', '📏', 'Çizgi', 'L', 'Başlangıçtan bitişe sürükleyin; düz çizgi boyanır.'],
+  ['ucgen', '🔺', 'Üçgen', 'T', 'Tıkladığınız üçgen boyanır.'],
+  ['damga', '🔖', 'Damga', 'D', 'Yazı, şekil ya da resmi yerleştirmek için tıklayın.'],
+  ['al', '💧', 'Renk al', 'I', 'Rengini almak istediğiniz yere tıklayın.'],
+  ['gizle', '🙈', 'Gizle', 'K', 'Önü kapatan parçaya tıklayın.'],
+  ['gez', '✋', 'Gezin', 'V', 'Sürükleyerek döndürün.'],
+];
+const SYMBOLS = ['★', '♥', '●', '■', '▲', '◆', '✚', '✿', '☀', '☾', '⚡', '♪', '✓', '✕', '➤', '⚓', '♛', '☺', '⚽', '∞'];
+const READY = ['#E53935', '#FDD835', '#1E1E1E', '#FFFFFF', '#1E88E5', '#43A047'];
+const TMP = { v: new THREE.Vector3(), w: new THREE.Vector3(), ray: new THREE.Ray(), m: new THREE.Matrix4() };
+
+const paintColor = () => (BOYA.shift ? 0 : BOYA.col);
+const partOffset = (p, out) => out.copy(p.model.group.position).add(p.mesh.position);
+const paintable = (model) => model.parts.filter(p => p.editable && p.pd && p.mesh.visible);
+const groupOf = (p) => p.groupKey || p.exportKey;
+
+// Az renkli dosyaya boyamaya hazır birkaç renk ekler (kullanılmayan çıktıya yazılmaz)
+function readyColors(model) {
+  const e = model.edit;
+  const want = e.kind === 'yeni' ? (realFilaments(e).length <= 3 ? 6 : 0) : (e.filaments.length === 1 ? 4 : 0);
+  if (e.mixed) return;
+  for (const c of READY) {
+    if (e.filaments.length >= want) break;
+    if (e.filaments.every(f => colorDist2(hexRgb(f.color), hexRgb(c)) > 4000)) newFilament(e, c, true);
+  }
+}
+
+// --- giriş / çıkış ---
+async function enterPaint() {
+  if (BOYA.on) return;
+  const m = activeEditModel();
+  if (!m) { setStatus(STATE.models.length ? 'Bu dosya dokulu olduğu için boyanamıyor.' : 'Önce bir STL veya 3MF dosyası açın.', 'warn'); return; }
+  startMeasure(false);
+  BOYA.on = true;
+  $('app').classList.add('boya'); $('paint').hidden = false; $('paintHint').hidden = false;
+  for (const id of ['btnPaint']) $(id).textContent = '✓ Boyamayı bitir';
+  controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
+  if (STATE.mode === 'normals' || STATE.mode === 'wire') setRenderMode('solid');
+  STATE.origColor = true; $('chkOrigColor').checked = true;
+  for (const x of editModels()) { readyColors(x); applyColors(x); }
+  if (!m.edit.filaments[BOYA.col - 1] || m.edit.mergeTo.has(BOYA.col)) BOYA.col = 1;
+  if (!BOYA.sized) {
+    const s = sceneBox().getSize(new THREE.Vector3()).length() || 100;
+    setBrush(s * 0.05); setStampW(s * 0.25); setBandH(Math.max(0.2, +(s * 0.05).toPrecision(1)));
+    BOYA.sized = true;
+  }
+  $('pClip').value = STATE.clipAxis; $('pClipR').value = $('clipRange').value;
+  refreshMaterials();
+  buildPaintPanel();
+  setTool(BOYA.tool);
+  // Işın ve fırça sorguları için uzamsal ağaç; büyük modelde ilk girişte biraz sürer
+  const todo = paintable(m).filter(p => !p.bvh);
+  if (sumTris(todo) > 150000) {
+    setStatus('Boyama hazırlanıyor…');
+    let done = 0;
+    for (const p of todo) { await tick(); if (!BOYA.on || !p.model) return; bvhOf(p); setProgress(++done / (todo.length + 1)); }
+    setProgress(0); setStatus('Boyamaya hazır.', 'ok');
+  }
+}
+function exitPaint() {
+  if (!BOYA.on) return;
+  abortDrag();
+  BOYA.on = false;
+  $('app').classList.remove('boya'); $('paint').hidden = true; $('paintHint').hidden = true;
+  $('btnPaint').textContent = '🎨 Boya';
+  controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+  controls.touches.ONE = THREE.TOUCH.ROTATE;
+  controls.enableDamping = true;
+  $('canvas').style.cursor = '';
+  clearPreview();
+  for (const m of editModels()) applyColors(m);
+  buildTree(); buildColorPanel(); updateAfterVisibility(); refreshMaterials();
+}
+function forgetModel(model) {
+  abortDrag();
+  HIST.undo = HIST.undo.filter(o => o.model !== model); HIST.redo = HIST.redo.filter(o => o.model !== model);
+  BOYA.reg = null; BOYA.lastPart = null;
+  for (const p of model.parts) BOYA.hidden.delete(p);
+}
+function bvhOf(p) { return (p.bvh ||= new MeshBVH(p.geometry, { indirect: true })); }
+
+// --- isabet ---
+function rayAt(x, y) {
+  const r = $('canvas').getBoundingClientRect();
+  pointer.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+  raycaster.setFromCamera(pointer, camera);
+  return raycaster.ray;
+}
+function triNormal(p, t, out) {
+  const a = p.geometry.attributes.position.array, i = t * 9;
+  const ux = a[i + 3] - a[i], uy = a[i + 4] - a[i + 1], uz = a[i + 5] - a[i + 2], vx = a[i + 6] - a[i], vy = a[i + 7] - a[i + 1], vz = a[i + 8] - a[i + 2];
+  return out.set(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+}
+function pickFast(ray) {
+  let best = null;
+  const off = new THREE.Vector3(), clip = STATE.clipAxis !== 'off';
+  for (const model of STATE.models) for (const p of model.parts) {
+    if (!p.mesh.visible) continue;
+    partOffset(p, off);
+    TMP.ray.origin.copy(ray.origin).sub(off); TMP.ray.direction.copy(ray.direction);
+    if (!TMP.ray.intersectsBox(p.geometry.boundingBox)) continue;
+    const near = camera.isOrthographicCamera ? -Infinity : 0;
+    const hits = clip ? bvhOf(p).raycast(TMP.ray, THREE.DoubleSide, near) : [bvhOf(p).raycastFirst(TMP.ray, THREE.DoubleSide, near)];
+    for (const h of hits) {
+      if (!h || (best && h.distance >= best.distance)) continue;
+      const point = h.point.clone().add(off);
+      if (clip && clipPlane.distanceToPoint(point) < -1e-6) continue;
+      best = { part: p, object: p.mesh, t: h.faceIndex, point, distance: h.distance };
+    }
+  }
+  if (!best) return null;
+  best.inv = best.part.stats.volume < 0;
+  best.back = (triNormal(best.part, best.t, TMP.v).dot(ray.direction) > 0) !== best.inv;
+  if (clip && best.back) return null; // kesit yüzeyi: arkadan boyanmaz
+  return best;
+}
+const pickAt = (x, y) => { const h = pickFast(rayAt(x, y)); return h && h.part.editable && h.part.pd ? h : null; };
+const local = (part, world) => world.clone().sub(partOffset(part, TMP.w));
+
+// Simetri: nesnenin orta düzlemine göre yansımalar (ilki kendisi)
+function mirrorsFor(part) {
+  const out = [{ x: 1, y: 1, cx: 0, cy: 0 }];
+  if (!BOYA.sym) return out;
+  const box = boxOfParts(part.model.parts.filter(p => groupOf(p) === groupOf(part))), c = box.getCenter(new THREE.Vector3());
+  if (BOYA.sym.includes('x')) out.push({ x: -1, y: 1, cx: 2 * c.x, cy: 0 });
+  if (BOYA.sym.includes('y')) out.push({ x: 1, y: -1, cx: 0, cy: 2 * c.y });
+  if (BOYA.sym === 'xy') out.push({ x: -1, y: -1, cx: 2 * c.x, cy: 2 * c.y });
+  return out;
+}
+const reflect = (m, p) => new THREE.Vector3(p.x * m.x + m.cx, p.y * m.y + m.cy, p.z);
+const reflectDir = (m, d) => new THREE.Vector3(d.x * m.x, d.y * m.y, d.z);
+function mirrorHit(hit, m) { // yansıyan noktaya en yakın üçgen
+  if (m.x > 0 && m.y > 0) return hit;
+  const w = reflect(m, hit.point);
+  let best = null;
+  for (const p of paintable(hit.part.model)) {
+    if (groupOf(p) !== groupOf(hit.part)) continue;
+    const c = bvhOf(p).closestPointToPoint(local(p, w));
+    if (c && (!best || c.distance < best.distance)) best = { part: p, t: c.faceIndex, distance: c.distance, point: c.point.clone().add(partOffset(p, TMP.w)) };
+  }
+  const size = hit.part.geometry.boundingBox.getSize(TMP.v).length();
+  return best && best.distance < size * 0.02 ? best : null;
+}
+const viewDir = () => camera.getWorldDirection(new THREE.Vector3());
+function isFront(p, t, eye, dir, inv) { // eye: parçanın yerel uzayında kamera (perspektif) ya da null
+  const n = triNormal(p, t, TMP.v), a = p.geometry.attributes.position.array, i = t * 9;
+  const d = eye ? n.x * (a[i] - eye.x) + n.y * (a[i + 1] - eye.y) + n.z * (a[i + 2] - eye.z) : n.dot(dir);
+  return d < 0 !== inv;
+}
+
+// --- vuruş ---
+function startStroke(hit, label) {
+  const model = hit.part.model, edit = model.edit;
+  STATE.editModelId = model.id;
+  const op = beginOp(model, label);
+  const leaf = leafAt(hit.part, hit.t, local(hit.part, hit.point));
+  const color = slotLut(edit, hit.part)[leaf.s];
+  return { op, model, hit, luts: new Map(), only: BOYA.only === 'bos' ? -3 : BOYA.only === 'ayni' ? color : null, mirrors: mirrorsFor(hit.part), faceFlip: hit.back, state: paintColor(), color };
+}
+const lutOf = (st, p) => { let l = st.luts.get(p); if (!l) st.luts.set(p, l = slotLut(st.model.edit, p)); return l; };
+function targetsOf(st) {
+  const list = paintable(st.model);
+  if (!BOYA.lock) return list;
+  return list.filter(p => (st.mirrors.length > 1 ? groupOf(p) === groupOf(st.hit.part) : p === st.hit.part));
+}
+function brushSeg(st, a, b) {
+  const r = BOYA.d / 2, reach = BOYA.shape === 'daire' ? r * 2.3 : r, dir0 = viewDir();
+  const touched = new Set();
+  for (const m of st.mirrors) {
+    const A = reflect(m, a), B = reflect(m, b), dir = reflectDir(m, dir0), eyeW = camera.isPerspectiveCamera ? reflect(m, camera.position) : null;
+    for (const p of targetsOf(st)) {
+      const off = partOffset(p, new THREE.Vector3()), la = A.clone().sub(off), lb = B.clone().sub(off), eye = eyeW && eyeW.clone().sub(off);
+      const box = new THREE.Box3().setFromPoints([la, lb]).expandByScalar(reach);
+      if (!box.intersectsBox(p.geometry.boundingBox)) continue;
+      const inv = (p.stats.volume < 0) !== st.faceFlip, bvh = bvhOf(p), ext = TMP.v2 ||= new THREE.Vector3();
+      PC = { cls: new BrushCls(la, lb, r, st.state, BOYA.shape === 'daire' ? dir : null), lim2: Math.min(r / 5, BOYA.fine) ** 2, only: st.only, lut: lutOf(st, p) };
+      bvh.shapecast({
+        intersectsBounds: (bx) => {
+          if (!bx.intersectsBox(box)) return false;
+          const h = bx.getSize(ext).length() / 2, d = Math.sqrt(ptSeg2((bx.min.x + bx.max.x) / 2, (bx.min.y + bx.max.y) / 2, (bx.min.z + bx.max.z) / 2, la.x, la.y, la.z, lb.x, lb.y, lb.z));
+          return d <= reach + h;
+        },
+        intersectsRange: (o, c) => {
+          for (let i = o; i < o + c; i++) {
+            const t = bvh.resolveTriangleIndex(i);
+            if (p.pd.tri[t] === st.state) continue;
+            if (!BOYA.through && !isFront(p, t, eye, dir, inv)) continue;
+            if (paintTri(p, t)) touched.add(p.pd);
+          }
+          return false;
+        },
+      });
+    }
+  }
+  if (touched.size) { BOYA.reg = null; flushPaint(touched); }
+}
+const worldPerPx = (point) => {
+  const h = $('viewport').clientHeight || 1;
+  return camera.isOrthographicCamera ? (camera.top - camera.bottom) / camera.zoom / h
+    : 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.distanceTo(point) / h;
+};
+// Ekrandaki iki nokta arasını yüzeyde izler; düz giden örnekler tek parçada birleşir
+function strokePath(st, x0, y0, x1, y1) {
+  const len = Math.hypot(x1 - x0, y1 - y0), r = BOYA.d / 2, wpp = worldPerPx(st.last || st.hit.point);
+  const n = Math.min(200, Math.max(1, Math.ceil(len / Math.max(2, r / wpp * 0.35))));
+  let from = st.last, prev = st.last, dir = null;
+  for (let i = 1; i <= n; i++) {
+    const h = pickAt(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n);
+    if (!h || h.part.model !== st.model) { if (prev && from && prev !== from) brushSeg(st, from, prev); from = prev = null; dir = null; continue; }
+    const q = h.point;
+    if (!prev || prev.distanceTo(q) > 6 * wpp * len / n + r) { // yüzey atladı: ayrı damla
+      if (from && prev !== from) brushSeg(st, from, prev);
+      brushSeg(st, q, q); from = prev = q; dir = null; continue;
+    }
+    const d = q.clone().sub(from), l = d.length();
+    if (dir && l > 0) {
+      const along = d.dot(dir), side = Math.sqrt(Math.max(0, l * l - along * along));
+      if (side > r * 0.04 || along < 0) { brushSeg(st, from, prev); from = prev; dir = null; }
+    }
+    if (!dir) { const e = q.clone().sub(from); if (e.length() > 1e-9) dir = e.normalize(); }
+    prev = q;
+  }
+  if (from && prev && prev !== from) brushSeg(st, from, prev);
+  st.last = prev;
+}
+function triangleAt(st, h) {
+  for (const m of st.mirrors) {
+    const g = mirrorHit(h, m);
+    if (!g || (BOYA.lock && g.part !== st.hit.part && st.mirrors.length < 2)) continue;
+    const lut = lutOf(st, g.part), old = nodeOf(g.part.pd, g.t);
+    PC = { only: st.only, lut };
+    setNode(g.part.pd, g.t, mapTree(old, s => (okLeaf(s) ? st.state : s)));
+    flushPaint([g.part.pd]);
+  }
+  BOYA.reg = null;
+}
+
+// --- doldurma ---
+function regionAt(hit) {
+  const p = hit.part, mode = BOYA.fill, pd = p.pd, key = mode + BOYA.angle, T = topology(pd);
+  const node = nodeOf(pd, hit.t), c = typeof node === 'number' ? 0 : treeComps(node).leaf[leafAt(p, hit.t, local(p, hit.point)).i];
+  const old = BOYA.reg;
+  if (old && old.part === p && old.key === key && (typeof node === 'number' ? T.seen[hit.t] === old.stamp : T.seenC.get(hit.t)?.[c] === old.stamp)) return old;
+  T.stamp++;
+  const reg = floodRegion(p, hit.t, c, slotLut(p.model.edit, p), mode === 'kenar' ? Math.cos(THREE.MathUtils.degToRad(BOYA.angle)) - 1e-6 : undefined, false);
+  reg.key = key; reg.stamp = T.stamp;
+  return (BOYA.reg = reg);
+}
+function fillWhole(st, parts, only) {
+  for (const p of parts) {
+    const pd = p.pd, lut = lutOf(st, p);
+    PC = { only, lut };
+    recOf(pd, true);
+    for (const [t, node] of [...pd.trees]) rawSet(pd, t, mapTree(node, s => (okLeaf(s) ? st.state : s)));
+    for (let t = 0; t < pd.n; t++) if (pd.tri[t] !== TREE && okLeaf(pd.tri[t])) pd.tri[t] = st.state;
+  }
+}
+function doFill(hit) {
+  const st = startStroke(hit, 'doldurma'), mode = BOYA.fill;
+  if (mode === 'kenar' || mode === 'renk') {
+    if (st.only !== -3 || leafAt(hit.part, hit.t, local(hit.part, hit.point)).s === 0) {
+      for (const m of st.mirrors) { const g = mirrorHit(hit, m); if (g) applyRegion(regionAt(g), st.state); BOYA.reg = null; }
+    }
+  } else if (mode === 'parca') {
+    const set = new Set(st.mirrors.map(m => mirrorHit(hit, m)?.part).filter(Boolean));
+    fillWhole(st, set, st.only);
+  } else fillWhole(st, paintable(st.model), mode === 'ayni' ? st.color : st.only);
+  finishOp();
+}
+function showRegion(reg) { // doldurulacak yerin ön izlemesi
+  const id = reg ? reg.key + '/' + reg.stamp + '/' + reg.part.editKey + '/' + paintColor() : '';
+  if (BOYA.ovId === id) return;
+  BOYA.ovId = id;
+  if (BOYA.ov) { BOYA.ov.parent?.remove(BOYA.ov); BOYA.ov.geometry.dispose(); BOYA.ov.material.dispose(); BOYA.ov = null; }
+  requestRender();
+  if (!reg) return;
+  const src = reg.part.geometry.attributes.position.array, pos = [], max = 500000;
+  const n = Math.min(reg.whole.length, max), a = new Float32Array(n * 9);
+  for (let i = 0; i < n; i++) a.set(src.subarray(reg.whole[i] * 9, reg.whole[i] * 9 + 9), i * 9);
+  for (const [t, set] of reg.some) {
+    const root = nodeOf(reg.part.pd, t), info = treeComps(root);
+    let k = 0;
+    loadTri(reg.part, t, STK, 0);
+    const walk = (nd, o, d) => {
+      if (typeof nd === 'number') { if (set.has(info.leaf[k++])) for (let j = 0; j < 9; j++) pos.push(STK[o + j]); return; }
+      splitVerts(STK, o, nd[0], (d + 1) * 36);
+      for (let i = 1; i < nd.length; i++) walk(nd[i], (d + 1) * 36 + (i - 1) * 9, d + 1);
+    };
+    walk(root, 0, 0);
+  }
+  const all = new Float32Array(a.length + pos.length);
+  all.set(a); all.set(pos, a.length);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(all, 3));
+  BOYA.ov = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: previewColor(reg.part.model, reg.part), transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false, clippingPlanes: currentClipPlanes() }));
+  BOYA.ov.frustumCulled = false; BOYA.ov.renderOrder = 3;
+  reg.part.mesh.add(BOYA.ov);
+}
+function previewColor(model, part) {
+  const e = model.edit, s = paintColor() || partSlot(e, part);
+  return new THREE.Color().setStyle(e.filaments[resolveSlot(e, s) - 1]?.color || '#ffffff', THREE.SRGBColorSpace);
+}
+
+// --- bant ---
+const axisOf = (v) => (BOYA.axis === 0 ? v.x : BOYA.axis === 1 ? v.y : v.z);
+function bandRange(v, w) { // v: başlangıç, w: sürüklenen uç (yoksa kalınlık kullanılır)
+  if (BOYA.band === 'alt') return [-1e9, w ?? v];
+  if (BOYA.band === 'ust') return [w ?? v, 1e9];
+  return w === undefined ? [v, v + BOYA.bandH] : [Math.min(v, w), Math.max(v, w)];
+}
+function bandParts(part) {
+  const all = paintable(part.model);
+  if (BOYA.bandScope === 'hepsi') return all;
+  return all.filter(p => (BOYA.bandScope === 'parca' ? p === part : groupOf(p) === groupOf(part)));
+}
+function showBand(parts, lo, hi, color) {
+  for (const p of allParts()) if (p.scope) p.scope.value = parts.includes(p) ? 1 : 0;
+  PREVIEW.uBand.value.set(BOYA.axis, lo, hi, 1);
+  PREVIEW.uPv.value.copy(color);
+  requestRender();
+}
+const bandBase = (model) => { const b = boxOfParts(paintable(model)); return b.isEmpty() ? 0 : axisOf(b.min); };
+function applyBand(hit, lo, hi) {
+  const st = startStroke(hit, 'bant');
+  const parts = bandParts(hit.part);
+  for (const p of parts) {
+    const off = axisOf(partOffset(p, TMP.w)), bb = p.geometry.boundingBox;
+    if (axisOf(bb.max) < lo - off || axisOf(bb.min) > hi - off) continue;
+    PC = { cls: new BandCls(BOYA.axis, lo - off, hi - off, st.state), lim2: BOYA.fine ** 2, only: st.only, lut: lutOf(st, p) };
+    if (p.pd.n > 50000) recOf(p.pd, true);
+    for (let t = 0; t < p.pd.n; t++) paintTri(p, t);
+  }
+  const base = bandBase(hit.part.model);
+  $('bandFrom').value = Math.max(0, +(lo - base).toFixed(2)); $('bandTo').value = +(Math.min(hi, axisOf(boxOfParts(parts).max)) - base).toFixed(2);
+  finishOp();
+}
+
+// --- alan seçimi ---
+function areaPoints(d) {
+  if (BOYA.area === 'kement') return d.pts;
+  const [a] = d.pts, b = d.pts[d.pts.length - 1];
+  return [a, [b[0], a[1]], b, [a[0], b[1]]];
+}
+function applyArea(d) {
+  const r = $('canvas').getBoundingClientRect(), pts = areaPoints(d).map(([x, y]) => [x - r.left, y - r.top]);
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  if (Math.max(...xs) - Math.min(...xs) < 4 && Math.max(...ys) - Math.min(...ys) < 4) return;
+  const w = Math.round(r.width), h = Math.round(r.height), cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill('evenodd');
+  const px = g.getImageData(0, 0, w, h).data, lab = new Uint8Array(w * h);
+  for (let i = 0; i < lab.length; i++) lab[i] = px[i * 4 + 3] > 127 ? 1 : 0;
+  const map = new LabelMap(w, h, lab), depth = BOYA.areaThrough ? null : captureDepth(w, h);
+  // hangi model: başlangıçtaki parça, yoksa seçili dosya
+  const model = d.hit?.part.model || activeEditModel(), first = d.hit?.part || paintable(model)[0];
+  if (!first) return;
+  STATE.editModelId = model.id;
+  beginOp(model, 'alan boyama');
+  const only = BOYA.only === 'bos' ? -3 : BOYA.only === 'ayni' && d.hit ? slotLut(model.edit, d.hit.part)[leafAt(d.hit.part, d.hit.t, local(d.hit.part, d.hit.point)).s] : null;
+  camera.updateMatrixWorld();
+  const vp = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  const span = worldPerPx(first.geometry.boundingBox.getCenter(new THREE.Vector3()).add(partOffset(first, TMP.w)));
+  const lim2 = Math.max(BOYA.fine, span * 0.7) ** 2;
+  for (const m of mirrorsFor(first)) {
+    const M = new THREE.Matrix4().set(m.x, 0, 0, m.cx, 0, m.y, 0, m.cy, 0, 0, 1, 0, 0, 0, 0, 1);
+    const eyeW = camera.isPerspectiveCamera ? reflect(m, camera.position) : null, dir = reflectDir(m, viewDir());
+    for (const p of paintable(model)) {
+      if (BOYA.lock && d.hit && p !== d.hit.part) continue;
+      const off = partOffset(p, new THREE.Vector3()), eye = eyeW && eyeW.clone().sub(off), inv = p.stats.volume < 0;
+      const mvp = vp.clone().multiply(M).multiply(new THREE.Matrix4().makeTranslation(off.x, off.y, off.z));
+      PC = { cls: new AreaCls(map, mvp, depth, paintColor()), lim2, only, lut: slotLut(model.edit, p) };
+      if (p.pd.n > 50000) recOf(p.pd, true);
+      for (let t = 0; t < p.pd.n; t++) if (BOYA.areaThrough || isFront(p, t, eye, dir, inv)) paintTri(p, t);
+    }
+  }
+  finishOp();
+}
+
+// --- damga ---
+function drawStamp() { // içerik → renkli tuval + etiket haritası
+  const st = BOYA.st, m = activeEditModel();
+  if (!m) return;
+  const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
+  const e = m.edit, slotHex = (s) => e.filaments[resolveSlot(e, s || partSlot(e, m.parts[0])) - 1].color;
+  st.map = null; st.pending = [];
+  const col = paintColor();
+  if (st.kind !== 'resim') {
+    const text = st.kind === 'yazi' ? $('stText').value.trim() || ' ' : st.symbol, size = 200;
+    const font = `bold ${size}px ${st.kind === 'yazi' ? $('stFont').value : "'Segoe UI Symbol', 'Noto Sans Symbols 2', system-ui, sans-serif"}`;
+    g.font = font;
+    const k = g.measureText(text), l = Math.ceil(k.actualBoundingBoxLeft) + 4, a = Math.ceil(k.actualBoundingBoxAscent) + 4;
+    const fit = Math.min(1, 2000 / (l + k.actualBoundingBoxRight + 4));
+    cv.width = Math.max(8, Math.ceil((l + k.actualBoundingBoxRight + 4) * fit)); cv.height = Math.max(8, Math.ceil((a + k.actualBoundingBoxDescent + 4) * fit));
+    g.scale(fit, fit); g.font = font; g.fillStyle = slotHex(col); g.fillText(text, l, a);
+  } else {
+    if (!st.img) return;
+    const s = Math.min(1, 700 / Math.max(st.img.width, st.img.height));
+    cv.width = Math.max(1, Math.round(st.img.width * s)); cv.height = Math.max(1, Math.round(st.img.height * s));
+    g.drawImage(st.img, 0, 0, cv.width, cv.height);
+  }
+  const w = cv.width, h = cv.height, im = g.getImageData(0, 0, w, h), px = im.data, lab = new Uint8Array(w * h);
+  if (st.kind === 'resim' && $('stBg').checked) dropBackground(px, w, h);
+  const mode = st.kind === 'resim' ? $('stColors').value : 'tek';
+  if (mode === 'tek') {
+    const [r, gg, b] = hexRgb(slotHex(col));
+    for (let i = 0; i < lab.length; i++) { const j = i * 4, on = px[j + 3] > 127; lab[i] = on ? col + 1 : 0; px[j] = r; px[j + 1] = gg; px[j + 2] = b; px[j + 3] = on ? 255 : 0; }
+  } else {
+    const slots = e.filaments.map((f, i) => ({ s: i + 1, c: hexRgb(f.color) })).filter(x => !e.mergeTo.has(x.s));
+    const bins = new Map(); // 5 bitlik renk kutuları
+    for (let i = 0; i < lab.length; i++) {
+      const j = i * 4;
+      if (px[j + 3] < 128) continue;
+      const k = (px[j] >> 3) << 10 | (px[j + 1] >> 3) << 5 | px[j + 2] >> 3;
+      let b = bins.get(k);
+      if (!b) bins.set(k, b = [0, 0, 0, 0]);
+      b[0] += px[j]; b[1] += px[j + 1]; b[2] += px[j + 2]; b[3]++;
+    }
+    const keys = [...bins.keys()], cols = keys.map(k => { const b = bins.get(k); return [b[0] / b[3], b[1] / b[3], b[2] / b[3], b[3]]; });
+    const pick = new Map(); // kutu → [etiket, rgb]
+    if (mode === 'esle' || !canAddFilament(e)) cols.forEach((c, i) => { const x = slots[nearestColor(slots.map(q => q.c), c)]; pick.set(keys[i], [x.s + 1, x.c]); });
+    else if (cols.length) {
+      const { centers, of } = reduceColors(cols, +mode);
+      let room = MAX_SLOT - e.filaments.length, next = e.filaments.length;
+      const to = centers.map(c => {
+        const x = slots[nearestColor(slots.map(q => q.c), c)];
+        if (colorDist2(x.c, c) < 2500 || room <= 0) return [x.s + 1, x.c];
+        room--; next++; st.pending.push(rgbHex(c));
+        return [next + 1, c];
+      });
+      keys.forEach((k, i) => pick.set(k, to[of[i]]));
+    }
+    for (let i = 0; i < lab.length; i++) {
+      const j = i * 4;
+      if (px[j + 3] < 128) { px[j + 3] = 0; continue; }
+      const [l, c] = pick.get((px[j] >> 3) << 10 | (px[j + 1] >> 3) << 5 | px[j + 2] >> 3);
+      lab[i] = l; px[j] = c[0]; px[j + 1] = c[1]; px[j + 2] = c[2]; px[j + 3] = 255;
+    }
+  }
+  g.putImageData(im, 0, 0);
+  st.tex?.dispose();
+  st.tex = new THREE.CanvasTexture(cv);
+  st.tex.colorSpace = THREE.SRGBColorSpace; st.tex.generateMipmaps = false; st.tex.minFilter = THREE.LinearFilter;
+  st.map = new LabelMap(w, h, lab); st.aspect = w / h; st.dirty = false; st.key = stampKey();
+  PREVIEW.uStTex.value = st.tex;
+}
+const stampKey = () => { const m = activeEditModel(); return [m?.id, paintColor(), m?.edit.filaments.map(f => f.color).join()].join('|'); };
+function dropBackground(px, w, h) { // kenardan içeri, köşe rengine yakın pikselleri saydamlaştır
+  if (px[3] < 128) return;
+  const bg = [px[0], px[1], px[2]], stack = [], seen = new Uint8Array(w * h);
+  const push = (x, y) => {
+    const i = y * w + x;
+    if (x < 0 || y < 0 || x >= w || y >= h || seen[i]) return;
+    seen[i] = 1;
+    if (colorDist2(bg, [px[i * 4], px[i * 4 + 1], px[i * 4 + 2]]) < 6000) { px[i * 4 + 3] = 0; stack.push(x, y); }
+  };
+  for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+  for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+  while (stack.length) { const y = stack.pop(), x = stack.pop(); push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1); }
+}
+function stampPose(hit) {
+  const st = BOYA.st, p = hit.part, c = local(p, hit.point), W = st.w, H = W / st.aspect, R = Math.min(W, H) * 0.4;
+  const n = new THREE.Vector3(), eye = camera.isPerspectiveCamera ? local(p, camera.position) : null, dir = viewDir(), inv = hit.inv !== hit.back;
+  const box = new THREE.Box3().setFromCenterAndSize(c, new THREE.Vector3(R, R, R).multiplyScalar(2)), bvh = bvhOf(p);
+  let count = 0;
+  bvh.shapecast({ intersectsBounds: b => b.intersectsBox(box), intersectsRange: (o, k) => {
+    for (let i = o; i < o + k && count < 4000; i++) { const t = bvh.resolveTriangleIndex(i); if (isFront(p, t, eye, dir, inv)) { n.addScaledVector(triNormal(p, t, TMP.v), 1); count++; } }
+    return count >= 4000;
+  } });
+  if (inv) n.negate();
+  const face = triNormal(p, hit.t, new THREE.Vector3()).normalize().multiplyScalar(inv ? -1 : 1);
+  n.normalize();
+  if (n.dot(face) < 0.5) n.copy(face); // kenarda ortalama yanıltır
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+  up.addScaledVector(n, -up.dot(n));
+  if (up.lengthSq() < 1e-6) up.set(1, 0, 0).applyQuaternion(camera.quaternion).cross(n);
+  up.normalize().applyAxisAngle(n, -THREE.MathUtils.degToRad(st.rot));
+  const right = new THREE.Vector3().crossVectors(up, n);
+  const w = hit.point, m = new THREE.Matrix4().set(
+    right.x / W, right.y / W, right.z / W, 0.5 - right.dot(w) / W,
+    up.x / H, up.y / H, up.z / H, 0.5 - up.dot(w) / H,
+    n.x, n.y, n.z, -n.dot(w), 0, 0, 0, 1);
+  return { m, n, depth: Math.max(W, H) * 0.6, W, H };
+}
+function applyStamp(hit) {
+  if (BOYA.st.dirty || BOYA.st.key !== stampKey()) drawStamp();
+  if (!BOYA.st.map) { setStatus('Önce bir resim seçin.', 'warn'); return; }
+  const st = startStroke(hit, 'damga'), pose = stampPose(hit);
+  if (BOYA.st.pending.length) editOp(st.model, 'damga renkleri', (e) => { for (const c of BOYA.st.pending) newFilament(e, c, true); });
+  const lim2 = Math.min(BOYA.fine, Math.min(pose.W, pose.H) / 8) ** 2, box = new THREE.Box3();
+  for (const p of paintable(st.model)) {
+    if (BOYA.lock && p !== hit.part) continue;
+    const off = partOffset(p, new THREE.Vector3()), R = Math.hypot(pose.W, pose.H) / 2 + pose.depth, inv = p.stats.volume < 0 !== hit.back;
+    box.setFromCenterAndSize(hit.point.clone().sub(off), new THREE.Vector3(2 * R, 2 * R, 2 * R));
+    if (!box.intersectsBox(p.geometry.boundingBox)) continue;
+    PC = { cls: new StampCls(BOYA.st.map, pose.m.clone().multiply(new THREE.Matrix4().makeTranslation(off.x, off.y, off.z)), pose.depth), lim2, only: st.only, lut: slotLut(st.model.edit, p) };
+    const bvh = bvhOf(p), n = new THREE.Vector3();
+    bvh.shapecast({ intersectsBounds: b => b.intersectsBox(box), intersectsRange: (o, k) => {
+      for (let i = o; i < o + k; i++) {
+        const t = bvh.resolveTriangleIndex(i), d = triNormal(p, t, n).normalize().dot(pose.n);
+        if ((inv ? -d : d) > 0.1) paintTri(p, t);
+      }
+      return false;
+    } });
+  }
+  BOYA.st.dirty = true;
+  finishOp();
+}
+
+// --- temizlik ---
+function cleanSpecks(limit) {
+  const m = activeEditModel();
+  if (!m) return 0;
+  beginOp(m, 'leke temizliği');
+  let total = 0;
+  for (let pass = 0; pass < 4; pass++) {
+    let found = 0;
+    for (const pd of new Set(paintable(m).map(p => p.pd))) {
+      const p = pd.parts[0], lut = slotLut(m.edit, p), T = topology(pd), jobs = [];
+      T.stamp++;
+      for (let t = 0; t < pd.n; t++) {
+        const tree = pd.tri[t] === TREE, k = tree ? treeComps(pd.trees.get(t)).comp.length : 1;
+        for (let c = 0; c < k; c++) {
+          if (tree ? T.seenC.get(t)?.[c] === T.stamp : T.seen[t] === T.stamp) continue;
+          const reg = floodRegion(p, t, c, lut, undefined, true);
+          if (reg.area < limit && reg.border.size) jobs.push(reg);
+        }
+      }
+      const inTree = new Map(); // aynı üçgende birden çok leke olabilir: ağaç bir kez yazılır
+      for (const reg of jobs) {
+        const to = [...reg.border].reduce((a, b) => (b[1] > a[1] ? b : a))[0], s = to === lut[0] ? 0 : to;
+        for (const t of reg.whole) setNode(pd, t, s);
+        for (const [t, set] of reg.some) for (const c of set) { if (!inTree.has(t)) inTree.set(t, new Map()); inTree.get(t).set(c, s); }
+      }
+      for (const [t, to] of inTree) {
+        const root = pd.trees.get(t), info = treeComps(root);
+        let i = 0;
+        setNode(pd, t, mapTree(root, s => to.get(info.leaf[i++]) ?? s));
+      }
+      found += jobs.length;
+    }
+    total += found;
+    if (!found) break;
+  }
+  finishOp();
+  return total;
+}
+function clearPaint() {
+  const m = activeEditModel();
+  if (!m) return;
+  beginOp(m, 'boyayı silme');
+  for (const pd of new Set(paintable(m).map(p => p.pd))) { recOf(pd, true); pd.tri.fill(0); pd.trees.clear(); }
+  finishOp();
+  setStatus('Boya silindi. Geri almak için ↶ düğmesine basın.', 'ok');
+}
+function finishOp() {
+  const op = HIST.cur;
+  if (!op) return;
+  const changed = endOp(op);
+  BOYA.reg = null;
+  if (changed) {
+    applyColors(op.model);
+    if (op.edited) BOYA.st.dirty = true;
+    buildPaintPanel(true);
+  }
+  requestRender();
+}
+
+// --- fare / dokunma ---
+function abortDrag() {
+  const d = BOYA.drag;
+  BOYA.drag = null; BOYA.queue.length = 0;
+  drawSvg('');
+  if (HIST.cur) cancelOp();
+  if (d) controls.enableDamping = true;
+}
+function navigate(yes) { // sıradaki basışı OrbitControls mu alsın
+  controls.mouseButtons.LEFT = yes ? THREE.MOUSE.ROTATE : null;
+  controls.touches.ONE = yes ? THREE.TOUCH.ROTATE : null;
+}
+function paintDown(e) {
+  if (!BOYA.on || e.target !== $('canvas')) return;
+  BOYA.touch = e.pointerType === 'touch';
+  if (BOYA.touch) {
+    BOYA.pointers.add(e.pointerId);
+    if (BOYA.pointers.size > 1) { abortDrag(); clearPreview(); BOYA.hover = null; return; } // iki parmak: gezinme
+  }
+  if (e.button !== 0) return;
+  navigate(true);
+  if (BOYA.tool === 'gez' || BOYA.space) return;
+  const any = pickFast(rayAt(e.clientX, e.clientY)), hit = any && any.part.editable && any.part.pd ? any : null;
+  const tool = e.altKey ? 'al' : BOYA.tool;
+  if (tool === 'gizle') {
+    if (!any) return;
+    navigate(false);
+    any.part.mesh.visible = false; BOYA.hidden.add(any.part);
+    $('btnShowAll').disabled = false;
+    updateAfterVisibility(); clearPreview();
+    return;
+  }
+  if (!hit && tool !== 'alan') {
+    if (any) setStatus(any.part.pd ? 'Bu parça destek ya da negatif hacim; boyanamaz.' : 'Bu dosya dokulu olduğu için boyanamıyor.', 'warn');
+    return;
+  }
+  navigate(false);
+  controls.enableDamping = false;
+  if (hit) {
+    BOYA.lastPart = hit.part;
+    const id = STATE.editModelId;
+    STATE.editModelId = hit.part.model.id;
+    const ed = hit.part.model.edit;
+    if (BOYA.col > ed.filaments.length || ed.mergeTo.has(BOYA.col)) BOYA.col = 1;
+    if (id !== STATE.editModelId) buildPaintPanel();
+  }
+  const x = e.clientX, y = e.clientY;
+  if (tool === 'al') { eyedrop(hit); controls.enableDamping = true; return; }
+  if (tool === 'doldur' || tool === 'damga') {
+    if (tool === 'doldur') doFill(hit); else applyStamp(hit);
+    controls.enableDamping = true;
+    BOYA.hover = BOYA.touch ? null : { x, y };
+    if (BOYA.touch) clearPreview();
+    return;
+  }
+  BOYA.drag = { tool, x, y, x0: x, y0: y, hit, pts: [[x, y]] };
+  if (tool === 'firca') { const st = BOYA.drag.st = startStroke(hit, 'fırça'); st.last = hit.point; brushSeg(st, hit.point, hit.point); }
+  else if (tool === 'ucgen') { const st = BOYA.drag.st = startStroke(hit, 'üçgen'); triangleAt(st, hit); }
+  else if (tool === 'bant') BOYA.drag.v = axisOf(hit.point);
+}
+function paintMove(e) {
+  if (!BOYA.on) return;
+  BOYA.shift = e.shiftKey;
+  if (BOYA.touch && BOYA.pointers.size > 1) return;
+  const inside = e.target === $('canvas');
+  BOYA.hover = inside && (!e.buttons || BOYA.drag) && e.pointerType !== 'touch' ? { x: e.clientX, y: e.clientY } : BOYA.drag ? BOYA.hover : null;
+  if (BOYA.drag) {
+    const list = e.getCoalescedEvents?.() || [];
+    for (const c of list.length ? list : [e]) BOYA.queue.push([c.clientX, c.clientY]);
+  } else BOYA.stale = true;
+}
+function paintUp(e) {
+  if (!BOYA.on) return;
+  BOYA.pointers.delete(e.pointerId);
+  const d = BOYA.drag;
+  if (!d) return;
+  if (e.type === 'pointercancel') { abortDrag(); return; }
+  paintFrame();
+  BOYA.drag = null;
+  controls.enableDamping = true;
+  drawSvg('');
+  if (d.tool === 'cizgi') {
+    const st = startStroke(d.hit, 'çizgi');
+    st.last = d.hit.point;
+    brushSeg(st, d.hit.point, d.hit.point);
+    strokePath(st, d.x0, d.y0, d.x, d.y);
+    finishOp();
+  } else if (d.tool === 'alan') { document.body.style.cursor = 'wait'; applyArea(d); document.body.style.cursor = ''; }
+  else if (d.tool === 'bant') { const [lo, hi] = bandRange(d.v, d.w); applyBand(d.hit, lo, hi); }
+  else finishOp();
+  if (BOYA.touch) { clearPreview(); BOYA.hover = null; }
+  BOYA.stale = true;
+}
+// Her çizim karesinden önce: biriken fare noktalarını işler, ön izlemeyi tazeler
+function paintFrame() {
+  if (!BOYA.on) return;
+  const d = BOYA.drag;
+  if (d && BOYA.queue.length) {
+    const q = BOYA.queue.splice(0);
+    for (const [x, y] of q) {
+      if (d.tool === 'firca') { if (Math.hypot(x - d.x, y - d.y) < 1.5) continue; strokePath(d.st, d.x, d.y, x, y); }
+      else if (d.tool === 'ucgen') {
+        const n = Math.min(60, Math.ceil(Math.hypot(x - d.x, y - d.y) / 4)) || 1;
+        for (let i = 1; i <= n; i++) { const h = pickAt(d.x + (x - d.x) * i / n, d.y + (y - d.y) * i / n); if (h && h.part.model === d.st.model) triangleAt(d.st, h); }
+      }
+      d.x = x; d.y = y;
+      if (d.tool === 'alan') d.pts.push([x, y]);
+    }
+    if (d.tool === 'alan') drawSvg(`<polygon points="${svgPts(areaPoints(d))}" fill="rgba(61,139,253,.2)" stroke="#fff" stroke-width="3"/><polygon points="${svgPts(areaPoints(d))}" fill="none" stroke="#3d8bfd" stroke-width="1.5" stroke-dasharray="6 4"/>`);
+    if (d.tool === 'cizgi') drawSvg(`<polyline points="${svgPts([[d.x0, d.y0], [d.x, d.y]])}" stroke="#fff" stroke-width="4"/><polyline points="${svgPts([[d.x0, d.y0], [d.x, d.y]])}" stroke="#3d8bfd" stroke-width="2"/>`);
+    if (d.tool === 'bant' && Math.hypot(d.x - d.x0, d.y - d.y0) > 4) d.w = axisOf(dragPoint(d));
+    BOYA.stale = true;
+  }
+  if (!BOYA.stale) return;
+  BOYA.stale = false;
+  previewAt();
+}
+function dragPoint(d) { // başlangıç noktasından geçen, kameraya dönük ve eksene paralel düzlem
+  const n = viewDir(), a = new THREE.Vector3().setComponent(BOYA.axis, 1);
+  n.addScaledVector(a, -n.dot(a));
+  if (n.lengthSq() < 1e-4) return d.hit.point;
+  return rayAt(d.x, d.y).intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n.normalize(), d.hit.point), new THREE.Vector3()) || d.hit.point;
+}
+const svgPts = (pts) => { const r = $('viewport').getBoundingClientRect(); return pts.map(([x, y]) => `${(x - r.left).toFixed(1)},${(y - r.top).toFixed(1)}`).join(' '); };
+function drawSvg(s) { if (BOYA.svg !== s) { BOYA.svg = s; $('paintSvg').innerHTML = s; } }
+function clearPreview() {
+  PREVIEW.uBrN.value = 0; PREVIEW.uBand.value.w = 0; PREVIEW.uStOn.value = 0;
+  showRegion(null);
+  requestRender();
+}
+function previewAt() {
+  const h = BOYA.hover, d = BOYA.drag, tool = BOYA.tool;
+  PREVIEW.uBrN.value = 0; PREVIEW.uBand.value.w = 0; PREVIEW.uStOn.value = 0;
+  requestRender();
+  if (d?.tool === 'bant') { const [lo, hi] = bandRange(d.v, d.w); showBand(bandParts(d.hit.part), lo, hi, previewColor(d.hit.part.model, d.hit.part)); return; }
+  const need = ['firca', 'cizgi', 'doldur', 'bant', 'damga'].includes(tool);
+  const hit = h && need && !BOYA.space ? pickAt(h.x, h.y) : null;
+  if (!hit) { showRegion(null); return; }
+  const model = hit.part.model;
+  PREVIEW.uPv.value.copy(previewColor(model, hit.part));
+  if (tool === 'firca' || tool === 'cizgi') {
+    const dir = viewDir(), ms = mirrorsFor(hit.part);
+    ms.forEach((m, i) => {
+      const p = reflect(m, hit.point), a = reflectDir(m, dir);
+      PREVIEW.uBr.value[i].set(p.x, p.y, p.z, BOYA.d / 2);
+      PREVIEW.uBrAx.value[i].set(a.x, a.y, a.z, BOYA.shape === 'daire' ? 1 : 0);
+    });
+    PREVIEW.uBrN.value = ms.length;
+  } else if (tool === 'bant') { const [lo, hi] = bandRange(axisOf(hit.point)); showBand(bandParts(hit.part), lo, hi, previewColor(model, hit.part)); }
+  else if (tool === 'damga') {
+    STATE.editModelId = model.id;
+    if (BOYA.st.dirty || BOYA.st.key !== stampKey()) drawStamp();
+    if (!BOYA.st.map) return;
+    const pose = stampPose(hit);
+    PREVIEW.uStM.value.copy(pose.m); PREVIEW.uStD.value.set(pose.n.x, pose.n.y, pose.n.z, pose.depth); PREVIEW.uStOn.value = 1;
+  } else if (BOYA.fill === 'kenar' || BOYA.fill === 'renk') {
+    const same = BOYA.reg;
+    clearTimeout(BOYA.fillTimer);
+    const run = () => { if (BOYA.on && BOYA.tool === 'doldur') showRegion(regionAt(hit)); };
+    // büyük modelde bölge araması fare durunca yapılır
+    if (hit.part.pd.n < 200000 || (same && same.part === hit.part)) run(); else BOYA.fillTimer = setTimeout(run, 60);
+    return;
+  } else if (BOYA.fill !== 'ayni') { showRegion(null); showBand(BOYA.fill === 'parca' ? [hit.part] : paintable(model), -1e9, 1e9, previewColor(model, hit.part)); }
+}
+function eyedrop(hit) {
+  const p = hit.part, s = leafAt(p, hit.t, local(p, hit.point)).s;
+  BOYA.col = slotLut(p.model.edit, p)[s];
+  buildPaintPanel();
+  if (BOYA.tool === 'al') setTool(BOYA.back);
+  setStatus(`Renk ${BOYA.col} seçildi.`, 'ok');
+}
+
+// --- panel ---
+const logScale = (lo, hi) => ({ to: (v) => Math.round(Math.log(Math.min(hi, Math.max(lo, v)) / lo) / Math.log(hi / lo) * 1000), from: (x) => +(lo * (hi / lo) ** (x / 1000)).toPrecision(3) });
+const BR = logScale(0.2, 200), SW = logScale(1, 500);
+function setBrush(d) { BOYA.d = Math.min(1000, Math.max(0.05, +(+d).toPrecision(3) || 1)); $('brNum').value = BOYA.d; $('brSize').value = BR.to(BOYA.d); BOYA.stale = true; }
+function setStampW(w) { BOYA.st.w = Math.min(2000, Math.max(0.5, +(+w).toPrecision(3) || 10)); $('stNum').value = BOYA.st.w; $('stSize').value = SW.to(BOYA.st.w); BOYA.stale = true; }
+function setBandH(h) { BOYA.bandH = Math.max(0.01, +h || 1); $('bandH').value = BOYA.bandH; BOYA.stale = true; }
+function resizeTool(k) { if (BOYA.tool === 'damga') setStampW(BOYA.st.w * k); else if (BOYA.tool === 'bant') setBandH(+(BOYA.bandH * k).toPrecision(3)); else setBrush(BOYA.d * k); }
+function setTool(t) {
+  if (BOYA.drag) return;
+  if (BOYA.tool !== t && !['al', 'gizle', 'gez'].includes(BOYA.tool)) BOYA.back = BOYA.tool;
+  BOYA.tool = t;
+  $('paint').dataset.tool = t;
+  for (const b of $('tools').children) { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-pressed', b.dataset.t === t); }
+  const [, icon, name, , hint] = TOOLS.find(x => x[0] === t);
+  $('toolName').textContent = `${icon} ${name}`;
+  $('commonOpts').hidden = ['al', 'gizle', 'gez'].includes(t);
+  $('symRow').hidden = ['bant', 'damga', 'al', 'gizle', 'gez'].includes(t);
+  $('btnShowAll').disabled = !BOYA.hidden.size;
+  const nav = matchMedia('(pointer: coarse)').matches ? 'İki parmakla döndürüp yakınlaştırın.' : t === 'gez' ? '' : 'Sağ tuşla döndürün, orta tuşla kaydırın.';
+  $('paintHint').textContent = `${hint} ${nav}`.trim();
+  $('canvas').style.cursor = t === 'gez' ? 'grab' : 'crosshair';
+  if (t === 'damga') BOYA.st.dirty = true;
+  if (BOYA.on) clearPreview();
+  BOYA.stale = true;
+}
+function buildPaintPanel() {
+  if (!BOYA.on) return;
+  const m = activeEditModel();
+  if (!m) return;
+  const e = m.edit, areas = slotAreas(m), total = areas.reduce((a, b) => a + b, 0) || 1, box = $('chips');
+  if (BOYA.col > e.filaments.length || e.mergeTo.has(BOYA.col)) BOYA.col = 1;
+  box.innerHTML = '';
+  const add = (n, label, color, title) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (BOYA.col === n ? ' on' : '');
+    b.title = title; b.setAttribute('aria-label', title);
+    if (color) { const [r, g, u] = hexRgb(color); b.style.background = color; b.style.color = r * 0.3 + g * 0.59 + u * 0.11 > 140 ? '#000' : '#fff'; }
+    b.innerHTML = label;
+    b.onclick = () => { if (BOYA.col === n && n) { $('chipColor').click(); return; } selectColor(n); };
+    box.appendChild(b);
+  };
+  e.filaments.forEach((f, i) => {
+    if (e.mergeTo.has(i + 1)) return;
+    const pct = areas[i] / total * 100;
+    add(i + 1, `${i + 1}<small>${areas[i] ? '%' + fmtNum(pct, pct < 1 ? 1 : 0) : ''}</small>`, f.color, `Renk ${i + 1} (${f.color}). Seçiliyken yeniden tıklarsanız rengi değiştirirsiniz.`);
+  });
+  if (canAddFilament(e)) {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = '＋'; b.title = 'Yeni renk ekle'; b.setAttribute('aria-label', b.title);
+    b.onclick = () => {
+      let n;
+      const c = [...READY, ...DEFAULT_PALETTE].find(c => e.filaments.every(f => colorDist2(hexRgb(f.color), hexRgb(c)) > 2500)) || '#808080';
+      editOp(m, 'renk ekleme', () => { n = newFilament(e, c, true); });
+      BOYA.col = n; colorsChanged();
+      $('chipColor').click();
+    };
+    box.appendChild(b);
+  }
+  add(0, '🧽', null, 'Sil: parçanın kendi rengine döndürür (0)');
+  const c = BOYA.col;
+  $('chipRow').hidden = !c;
+  if (c) {
+    $('chipLabel').textContent = `Renk ${c}`;
+    const inp = $('chipColor');
+    if (document.activeElement !== inp || inp.dataset.n !== `${m.id}/${c}`) { colorInput(inp, m, c); inp.dataset.n = `${m.id}/${c}`; }
+    inp.value = e.filaments[c - 1].color.toLowerCase();
+    $('chipNote').textContent = 'değiştirmek için karesine tıklayın';
+  }
+  const used = areas.filter(a => a > 0).length;
+  $('paintNote').textContent = (used > 4 ? `⚠️ ${used} renk kullanılıyor. AMS / AMS lite 4 renk alır.` : `${used} renk kullanılıyor.`) + (e.filaments.some((f, i) => f.auto && !areas[i]) ? ' Kullanılmayan hazır renkler dosyaya yazılmaz.' : '');
+  $('paintPrinterRow').hidden = e.kind !== 'yeni';
+  $('paintPrinter').value = e.printer;
+  $('btnUndo').disabled = !HIST.undo.length; $('btnRedo').disabled = !HIST.redo.length;
+  $('btnClearPaint').disabled = !m.parts.some(p => p.pd.trees.size || p.pd.tri.some(Boolean));
+}
+function selectColor(n) {
+  const m = activeEditModel();
+  if (!m || (n && (!m.edit.filaments[n - 1] || m.edit.mergeTo.has(n)))) return;
+  BOYA.col = n; BOYA.stale = true;
+  buildPaintPanel();
+}
+function segment(id, fn) {
+  const box = $(id);
+  for (const b of box.children) b.onclick = () => { for (const x of box.children) x.classList.toggle('on', x === b); fn(b.dataset.v); BOYA.stale = true; };
+}
+function doUndo(back) {
+  if (BOYA.drag) { abortDrag(); return; }
+  const op = back ? undo() : redo();
+  BOYA.reg = null; BOYA.st.dirty = true; BOYA.stale = true;
+  if (op) setStatus(`${back ? 'Geri alındı' : 'Yinelendi'}: ${op.label}`, 'ok');
+}
+function initPaint() {
+  const vp = $('viewport'), toggle = () => (BOYA.on ? exitPaint() : enterPaint());
+  $('btnPaint').onclick = toggle; $('btnPaint2').onclick = toggle; $('btnPaintDone').onclick = exitPaint;
+  for (const [id, icon, name, key, hint] of TOOLS) {
+    const b = document.createElement('button');
+    b.dataset.t = id; b.title = `${hint} (${key})`; b.innerHTML = `<span>${icon}</span>${name}`;
+    b.onclick = () => setTool(id);
+    $('tools').appendChild(b);
+  }
+  if (matchMedia('(max-width: 800px)').matches) $('commonOpts').open = $('cleanOpts').open = false;
+  $('btnUndo').onclick = () => doUndo(true); $('btnRedo').onclick = () => doUndo(false);
+  $('brSize').oninput = (e) => setBrush(BR.from(+e.target.value)); $('brNum').onchange = (e) => setBrush(e.target.value);
+  segment('brShape', v => { BOYA.shape = v; });
+  $('brThrough').onchange = (e) => { BOYA.through = e.target.checked; };
+  $('fillMode').onchange = (e) => { BOYA.fill = e.target.value; $('fillAngleRow').hidden = $('fillAngleNote').hidden = BOYA.fill !== 'kenar'; BOYA.reg = null; clearPreview(); };
+  $('fillAngle').oninput = (e) => { BOYA.angle = +e.target.value; $('fillAngleV').textContent = BOYA.angle + '°'; BOYA.reg = null; };
+  segment('bandAxis', v => { BOYA.axis = +v; }); segment('bandMode', v => { BOYA.band = v; $('bandHRow').hidden = v !== 'bant'; });
+  $('bandH').onchange = (e) => setBandH(e.target.value);
+  $('bandScope').onchange = (e) => { BOYA.bandScope = e.target.value; };
+  const manual = () => {
+    const m = activeEditModel(), part = BOYA.lastPart?.model === m && BOYA.lastPart.mesh.visible ? BOYA.lastPart : paintable(m)[0];
+    if (!part) return null;
+    const base = bandBase(m), a = base + (+$('bandFrom').value || 0), b = base + (+$('bandTo').value || 0);
+    return { part, lo: Math.min(a, b), hi: Math.max(a, b) };
+  };
+  $('bandFrom').oninput = $('bandTo').oninput = () => { const k = manual(); if (k) showBand(bandParts(k.part), k.lo, k.hi, previewColor(k.part.model, k.part)); };
+  $('bandApply').onclick = () => {
+    const k = manual();
+    if (k) applyBand({ part: k.part, t: 0, point: new THREE.Vector3().fromArray(k.part.geometry.attributes.position.array).add(partOffset(k.part, TMP.w)) }, k.lo, k.hi);
+  };
+  segment('areaShape', v => { BOYA.area = v; });
+  $('areaThrough').onchange = (e) => { BOYA.areaThrough = e.target.checked; };
+  const redraw = () => { BOYA.st.dirty = true; BOYA.stale = true; };
+  segment('stKind', v => {
+    BOYA.st.kind = v; redraw();
+    $('stTextRow').hidden = v !== 'yazi'; $('symbols').hidden = v !== 'sekil'; $('stImgRow').hidden = $('stBgRow').hidden = v !== 'resim';
+    if (v === 'resim' && !BOYA.st.img) $('stFile').click();
+  });
+  $('stText').oninput = redraw; $('stFont').onchange = redraw; $('stColors').onchange = redraw; $('stBg').onchange = redraw;
+  for (const s of SYMBOLS) {
+    const b = document.createElement('button');
+    b.textContent = s; b.classList.toggle('on', s === BOYA.st.symbol);
+    b.onclick = () => { BOYA.st.symbol = s; for (const x of $('symbols').children) x.classList.toggle('on', x === b); redraw(); };
+    $('symbols').appendChild(b);
+  }
+  $('stPick').onclick = () => $('stFile').click();
+  $('stFile').onchange = async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try { BOYA.st.img = await createImageBitmap(f); setStatus(`${f.name} hazır. Yerleştirmek için modele tıklayın.`, 'ok'); }
+    catch { setStatus('Resim açılamadı. PNG veya JPG deneyin.', 'err'); }
+    redraw();
+  };
+  $('stSize').oninput = (e) => setStampW(SW.from(+e.target.value)); $('stNum').onchange = (e) => setStampW(e.target.value);
+  $('stRot').oninput = (e) => { BOYA.st.rot = +e.target.value; $('stRotV').textContent = BOYA.st.rot + '°'; BOYA.stale = true; };
+  $('btnShowAll').onclick = () => { for (const p of BOYA.hidden) p.mesh.visible = true; BOYA.hidden.clear(); $('btnShowAll').disabled = true; updateAfterVisibility(); };
+  $('onlySel').onchange = (e) => { BOYA.only = e.target.value; };
+  segment('symSeg', v => { BOYA.sym = v; });
+  $('lockPart').onchange = (e) => { BOYA.lock = e.target.checked; };
+  $('fine').onchange = (e) => { BOYA.fine = +e.target.value; };
+  $('pClip').onchange = (e) => { setClipAxis(e.target.value); BOYA.stale = true; };
+  $('pClipR').oninput = (e) => { $('clipRange').value = e.target.value; updateClip(); };
+  $('pClipF').onclick = () => { $('chkClipFlip').checked = !$('chkClipFlip').checked; updateClip(); BOYA.stale = true; };
+  $('btnSpecks').onclick = async () => {
+    setStatus('Küçük lekeler aranıyor…'); await tick();
+    const n = cleanSpecks(+$('speckMax').value || 1);
+    setStatus(n ? `${fmtInt(n)} küçük leke temizlendi.` : 'Bu boyuttan küçük leke bulunamadı.', 'ok');
+  };
+  $('btnClearPaint').onclick = clearPaint;
+  $('btnPaintExport').onclick = () => downloadColored(activeEditModel());
+
+  vp.addEventListener('pointerdown', paintDown, true);
+  vp.addEventListener('pointermove', paintMove, true);
+  window.addEventListener('pointerup', paintUp, true); window.addEventListener('pointercancel', paintUp, true);
+  vp.addEventListener('pointerleave', () => { if (BOYA.on && !BOYA.drag) { BOYA.hover = null; BOYA.stale = true; } });
+  vp.addEventListener('contextmenu', (e) => { if (BOYA.on) e.preventDefault(); });
+  vp.addEventListener('wheel', (e) => {
+    if (!BOYA.on || !e.ctrlKey || !['firca', 'cizgi', 'damga', 'bant'].includes(BOYA.tool)) return;
+    e.preventDefault(); e.stopPropagation();
+    resizeTool(e.deltaY < 0 ? 1.12 : 1 / 1.12);
+  }, { capture: true, passive: false });
+  controls.addEventListener('change', () => { if (BOYA.on) BOYA.stale = true; });
+  window.addEventListener('blur', () => { BOYA.shift = BOYA.space = false; });
+  window.addEventListener('beforeunload', (e) => { if (editModels().some(m => m.edit.ops > 0 && !m.edit.saved)) { e.preventDefault(); e.returnValue = ''; } });
+
+  // Boyama kısayolları, görüntüleyicinin tek tuşlu kısayollarından önce gelir
+  window.addEventListener('keydown', (e) => {
+    if (!BOYA.on || e.target.closest('input:not([type=range]):not([type=checkbox]):not([type=color]), textarea')) return;
+    const k = e.key.toLowerCase();
+    let done = true;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+      if (k === 'z') doUndo(!e.shiftKey); else if (k === 'y') doUndo(false); else done = false;
+    } else if (e.altKey) done = k === 'alt';
+    else if (k === 'shift') { BOYA.shift = true; BOYA.stale = true; }
+    else if (k === ' ') BOYA.space = true;
+    else if (/^[0-9]$/.test(k)) selectColor(+k);
+    else if (k === '[' || k === '-') resizeTool(1 / 1.15); else if (k === ']' || k === '+') resizeTool(1.15);
+    else if (k === 'escape') { if (BOYA.drag) abortDrag(); else exitPaint(); }
+    else if (k === 'p') exitPaint();
+    else {
+      const t = TOOLS.find(x => x[3].toLowerCase() === k);
+      if (t) setTool(t[0]); else done = 'mwe'.includes(k); // ölçüm, tel ve kenar kipi boyarken kapalı
+    }
+    if (done) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'Shift') { BOYA.shift = false; BOYA.stale = true; }
+    if (e.key === ' ') BOYA.space = false;
+  });
+  // Seçenek değişince odak panelde kalmasın: kısayollar çalışmaya devam etsin
+  $('paint').addEventListener('change', (e) => { if (e.target.matches('select, input[type=range], input[type=checkbox]')) e.target.blur(); });
+}
+
 // ===================== 9. ARAYÜZ =====================
 function refreshAll() {
   buildTree();
   buildColorPanel();
+  if (BOYA.on) { if (editModels().length) { for (const m of editModels()) readyColors(m); buildPaintPanel(); } else exitPaint(); }
   updateInfoPanel();
   refreshMaterials();
   explode(STATE.explode);
@@ -2215,6 +4421,7 @@ function refreshAll() {
   const has = STATE.models.length > 0;
   $('btnClear').disabled = !has;
   $('btnExport').disabled = !has;
+  for (const id of ['btnPaint', 'btnPaint2']) $(id).disabled = !editModels().length;
   $('btnCheck').disabled = !has;
   $('checkOut').textContent = '';
 }
@@ -2294,22 +4501,25 @@ function buildTree() {
 function partNode(p, label) {
   const li = document.createElement('li');
   const d = document.createElement('div'); d.className = 'tnode';
-  const sw = p.colorMode === 'vertex' ? 'background:conic-gradient(#e07a5f,#f2cc8f,#81b29a,#5fa8d3,#9b8ec4,#e07a5f)' : `background:${p.color}`;
+  const raw = p.model.edit && showsRaw(p.model.edit) ? p.model.edit.raw : null;
+  const multi = p.colorMode === 'vertex' || raw === 'vertex' || !!p.multi, color = raw === 'tint' ? p.tint : p.color;
+  const wheel = p.multi && !raw ? p.multi : ['#e07a5f', '#f2cc8f', '#81b29a', '#5fa8d3', '#9b8ec4'];
+  const sw = multi ? `background:conic-gradient(${wheel.map((c, i) => `${c} ${i / wheel.length * 360}deg ${(i + 1) / wheel.length * 360}deg`).join(',')})` : `background:${color}`;
   d.innerHTML = `<input type="checkbox" ${p.mesh.visible ? 'checked' : ''}>
-    <i class="swatch" style="${sw}" title="${p.colorMode === 'vertex' ? 'Çok renkli' : p.color}"></i>
+    <i class="swatch" style="${sw}" title="${multi ? 'Çok renkli' : color}"></i>
     <span class="name" title="${escapeHtml(p.name)}">${escapeHtml(label)}</span>
     <span class="cnt">${fmtInt(p.triangles)} ▲</span>`;
   d.querySelector('input').onchange = (e) => { p.mesh.visible = e.target.checked; buildTree(); updateAfterVisibility(); };
   d.querySelector('.name').onclick = () => fitToObject(boxOfParts([p]));
   const edit = p.model.edit;
-  if (edit && p.editable && edit.filaments.length > 1) {
+  if (edit && p.editable && realFilaments(edit).length > 1) {
     const sel = document.createElement('select');
     sel.title = 'Parçanın filamenti';
     const cur = partSlot(edit, p);
-    sel.innerHTML = edit.filaments.map((_, i) => (edit.mergeTo.has(i + 1) ? '' : `<option value="${i + 1}" ${cur === i + 1 ? 'selected' : ''}>F${i + 1}</option>`)).join('');
+    sel.innerHTML = edit.filaments.map((f, i) => (edit.mergeTo.has(i + 1) || (f.auto && cur !== i + 1) ? '' : `<option value="${i + 1}" ${cur === i + 1 ? 'selected' : ''}>F${i + 1}</option>`)).join('');
     sel.onchange = () => {
       const v = +sel.value;
-      if (v === resolveSlot(edit, p.slotBase)) edit.override.delete(p.editKey); else edit.override.set(p.editKey, v);
+      editOp(p.model, 'parça rengi', () => { if (v === resolveSlot(edit, p.slotBase)) edit.override.delete(p.editKey); else edit.override.set(p.editKey, v); });
       STATE.editModelId = p.model.id;
       colorsChanged();
     };
@@ -2453,7 +4663,7 @@ function initUI() {
     const map = { f: () => fitToObject(), 1: () => setCameraView('front'), 2: () => setCameraView('top'), 3: () => setCameraView('right'),
       4: () => setCameraView('iso'), w: () => setRenderMode('wire'), e: () => setRenderMode('edges'), x: () => setRenderMode('xray'),
       s: () => setRenderMode('solid'), m: () => startMeasure(!STATE.measuring), o: () => setOrtho(!STATE.ortho),
-      escape: () => startMeasure(false) };
+      p: () => enterPaint(), escape: () => startMeasure(false) };
     if (map[k]) { map[k](); e.preventDefault(); }
   });
 }
@@ -2467,8 +4677,9 @@ try {
   initScene();
   initFileInput();
   initMeasure();
+  initPaint();
   animate();
-  window.__viewer = { STATE, openFiles, decodePaintColor, remapPaint, export3MF, colorsChanged, addFilament, sceneBox }; // test/hata ayıklama için
+  window.__viewer = { STATE, BOYA, HIST, openFiles, decodePaintColor, remapPaint, parsePaint, writePaint, mirrorTree, treeWeights, treeComps, nodeOf, splitVerts, export3MF, colorsChanged, addFilament, sceneBox, paintHist, reduceColors, enterPaint, exitPaint, undo, redo, THREE }; // test/hata ayıklama için
 } catch (err) {
   console.error(err);
   setStatus('Başlatılamadı: ' + err.message + '\n(Tarayıcınız WebGL desteklemiyor olabilir.)', 'err');
