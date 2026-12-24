@@ -104,8 +104,8 @@
   .phead button { min-width: 36px; }
   .pbox { border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); padding: 8px 10px; margin: 0 0 8px; }
   .pbox > b { display: block; margin-bottom: 6px; }
-  #chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { position: relative; width: 42px; height: 42px; padding: 0; border-radius: 9px; border: 2px solid var(--line); font-weight: 700; font-size: 14px; }
+  #chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { position: relative; width: 40px; height: 40px; padding: 0; border-radius: 9px; border: 2px solid var(--line); font-weight: 700; font-size: 14px; }
   .chip.on { outline: 3px solid var(--accent); outline-offset: 1px; border-color: var(--panel); background-clip: padding-box; }
   .chip small { position: absolute; right: 3px; bottom: 1px; font-size: 9px; font-weight: 600; opacity: .85; }
   #tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -113,7 +113,7 @@
   #tools button span { font-size: 19px; line-height: 1.2; }
   .opt { display: none; }
   #paint[data-tool="firca"] .o-firca, #paint[data-tool="cizgi"] .o-cizgi, #paint[data-tool="doldur"] .o-doldur, #paint[data-tool="bant"] .o-bant,
-  #paint[data-tool="ucgen"] .o-ucgen, #paint[data-tool="alan"] .o-alan, #paint[data-tool="damga"] .o-damga, #paint[data-tool="al"] .o-al,
+  #paint[data-tool="ucgen"] .o-ucgen, #paint[data-tool="alan"] .o-alan, #paint[data-tool="damga"] .o-damga, #paint[data-tool="al"] .o-al, #paint[data-tool="bolge"] .o-bolge,
   #paint[data-tool="gizle"] .o-gizle, #paint[data-tool="gez"] .o-gez { display: block; }
   #paint .opt[hidden], #paint .row[hidden], #symbols[hidden], #fillAngleNote[hidden] { display: none !important; }
   #paint .row > label:first-child { min-width: 74px; }
@@ -134,6 +134,27 @@
   #paintSvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   #paintHint { flex-basis: 100%; font-size: 12px; text-align: center; color: var(--muted); }
   #app.boya #toolbar { width: max-content; max-width: min(560px, calc(100% - 20px)); }
+  #paint .cnt { margin: 0 0 6px; gap: 5px; } #paint .cnt > b:first-child { flex: 1; } #paint .cnt button { padding: 1px 8px; font-weight: 700; } #cntVal { min-width: 14px; text-align: center; }
+  #autoBox .row:first-child { margin-top: 0; } #autoBox [hidden], #smartOpts[hidden], #smartOpts [hidden] { display: none !important; } #btnAuto { padding: 8px; font-weight: 600; }
+  .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 8px; } .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  #regionList { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 6px 0; } #regionList:empty { display: none; }
+  .region { display: flex; align-items: center; gap: 6px; padding: 4px 6px; text-align: left; min-width: 0; }
+  .region i { width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--line); flex: none; font: 700 11px/20px system-ui, sans-serif; text-align: center; }
+  .region span { flex: 1; min-width: 0; font-size: 12px; line-height: 1.2; overflow-wrap: anywhere; } .region small { color: var(--muted); font-size: 10px; }
+  #picker { position: fixed; z-index: 30; width: 310px; max-height: calc(100dvh - 16px); overflow: auto; padding: 10px; border-radius: 10px; background: var(--panel); color: var(--text); border: 1px solid var(--line); box-shadow: 0 10px 34px rgba(0,0,0,.45); }
+  #picker[hidden], #picker [hidden] { display: none !important; }
+  .pk-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .pk-head b { flex: 1; min-width: 0; } #pkNow { width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--line); flex: none; }
+  #pkHex { font: 12px ui-monospace, Consolas, monospace; width: 78px; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 6px; }
+  #pkTabs { display: flex; flex-wrap: nowrap; margin-bottom: 8px; } #pkTabs button { flex: auto; padding: 5px 4px; font-size: 12px; white-space: nowrap; }
+  .pk-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; margin: 5px 0 9px; } .pk-c { aspect-ratio: 1; padding: 0; border-radius: 6px; border: 1px solid var(--line); min-width: 0; font-weight: 700; } .pk-c.on { outline: 3px solid var(--accent); outline-offset: 1px; }
+  .pk-grid.big { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  #pkSV { width: 100%; height: 160px; border-radius: 7px; cursor: crosshair; touch-action: none; display: block; }
+  #pkHue { width: 100%; margin: 12px 0 6px; height: 14px; border-radius: 7px; appearance: none; background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+  #pkHue::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid #222; } #pkHue::-moz-range-thumb { width: 15px; height: 15px; border-radius: 50%; background: #fff; border: 2px solid #222; }
+  #picker .row > label { min-width: 0; } #picker input[type=number] { width: 60px; }
+  #pkImgWrap { position: relative; text-align: center; } #pkImg { max-width: 100%; max-height: 230px; cursor: crosshair; touch-action: none; border-radius: 6px; vertical-align: top; }
+  #pkLoupe { position: absolute; border: 4px solid #fff; border-radius: 50%; width: 99px; height: 99px; pointer-events: none; box-shadow: 0 2px 10px rgba(0,0,0,.5); box-sizing: border-box; }
+  @media (max-width: 800px) { #picker { left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 62dvh; border-radius: 14px 14px 0 0; } .pk-grid { grid-template-columns: repeat(10, 1fr); } }
   @media (max-height: 760px) { #paint .pfoot { position: static; box-shadow: none; } }
   @media (max-width: 800px) {
     #paint { order: 2; border-right: 0; border-top: 1px solid var(--line); padding-top: 6px; }
@@ -217,7 +238,7 @@
     <details open id="sec-colors" hidden>
       <summary>🖌️ Renkler ve 3MF</summary>
       <div class="sec">
-        <div class="row"><button class="primary" id="btnPaint2">🎨 Modeli boya</button></div>
+        <div class="row"><button class="primary" id="btnPaint2">🎨 Modeli boya</button><button id="btnAuto2" title="Bölgeleri kendisi bulur ve filament renklerinizle boyar">✨ Otomatik boya</button></div>
         <div class="row" id="colorModelRow" hidden><label for="colorModel">Dosya</label><select id="colorModel"></select></div>
         <div id="slotList"></div>
         <div class="small muted" id="colorNote"></div>
@@ -353,7 +374,7 @@
         <div><kbd>W</kbd> tel kafes · <kbd>E</kbd> kenar · <kbd>X</kbd> x-ışını · <kbd>S</kbd> katı</div>
         <div><kbd>M</kbd> ölçüm · <kbd>Esc</kbd> ölçümü bırak · <kbd>O</kbd> perspektif/ortografik</div>
         <div class="muted">Fare: sol tuş döndür, sağ tuş kaydır, tekerlek yakınlaştır.</div>
-        <div><kbd>P</kbd> boyamayı aç. Boyarken: <kbd>1</kbd>–<kbd>9</kbd> renk · <kbd>0</kbd> sil · <kbd>B</kbd> fırça · <kbd>L</kbd> çizgi · <kbd>G</kbd> doldur · <kbd>H</kbd> bant · <kbd>T</kbd> üçgen · <kbd>A</kbd> alan · <kbd>D</kbd> damga · <kbd>I</kbd> renk al · <kbd>K</kbd> parça gizle · <kbd>V</kbd> gezin</div>
+        <div><kbd>P</kbd> boyamayı aç. Boyarken: <kbd>1</kbd>–<kbd>9</kbd> renk · <kbd>0</kbd> sil · <kbd>B</kbd> fırça · <kbd>L</kbd> çizgi · <kbd>G</kbd> doldur · <kbd>H</kbd> bant · <kbd>T</kbd> üçgen · <kbd>A</kbd> alan · <kbd>R</kbd> bölge · <kbd>D</kbd> damga · <kbd>I</kbd> renk al · <kbd>K</kbd> parça gizle · <kbd>V</kbd> gezin</div>
         <div><kbd>[</kbd> <kbd>]</kbd> ya da <kbd>Ctrl</kbd>+tekerlek boyut · <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Ctrl</kbd>+<kbd>Y</kbd> yinele · <kbd>Shift</kbd> basılıyken sil · <kbd>Alt</kbd>+tık renk al · <kbd>Boşluk</kbd> basılıyken gezin</div>
       </div>
     </details>
@@ -367,9 +388,23 @@
       <button id="btnPaintDone" class="primary" title="Boyamayı bitir (Esc)">✓ Bitti</button>
     </div>
     <div class="pbox">
-      <b>1. Renk seç</b>
+      <div class="row cnt"><b>1. Renk seç</b><span class="small muted">En çok</span><button id="cntLess" title="Renk sayısını azalt" aria-label="Renk sayısını azalt">−</button><b id="cntVal">4</b><button id="cntMore" title="Renk sayısını artır" aria-label="Renk sayısını artır">＋</button><span class="small muted">renk</span></div>
       <div id="chips"></div>
       <div class="row" id="chipRow"><label for="chipColor" id="chipLabel">Rengi değiştir</label><input type="color" id="chipColor"><span class="small muted" id="chipNote"></span></div>
+      <div class="row"><button id="btnSaveDef" class="small" title="Renksiz dosyalar bundan sonra bu renklerle açılır">⭐ Bu renkleri varsayılanım yap</button></div>
+    </div>
+    <div class="pbox" id="autoBox">
+      <div class="row"><button id="btnAuto" class="primary" style="flex:1">✨ Otomatik boya</button></div>
+      <div class="small muted" id="autoNote">Saç, ten, kıyafet, elde tutulan nesne gibi bölgeleri bulur, yukarıdaki renklerle boyar. Sonra her birinin rengini değiştirebilirsiniz. Dosyanız bilgisayarınızdan çıkmaz.</div>
+      <div id="autoProg" hidden><div class="bar"><div id="autoBar"></div></div><div class="row"><span class="small muted" id="autoText" style="flex:1"></span><button id="autoStop">Durdur</button></div></div>
+      <div id="regionList"></div>
+      <div class="small muted" id="regionNote" hidden>Rengini değiştirmek için bölgeye tıklayın.</div>
+      <div id="autoTools" hidden>
+        <div class="row" id="splitRow"><span class="seg" id="splitSeg"><button data-v="insan" title="Saç, ten, kıyafet, nesne…">🧍 Figür</button><button data-v="parca" title="Biçimine göre parça parça">🧩 Parçalar</button></span></div>
+        <div class="row" id="detailRow"><label for="splitDetail">Bölge sayısı</label><span class="small muted">az</span><input type="range" id="splitDetail" min="0" max="100"><span class="small muted">çok</span></div>
+        <div class="row"><button id="btnMix" title="Aynı bölgeleri başka bir renk düzeniyle boyar">🎲 Başka renk düzeni dene</button></div>
+        <div class="row" id="faceRow"><label class="chk"><input type="checkbox" id="chkFace" checked> Göz ve kaş ayrıntıları</label></div>
+      </div>
     </div>
     <div class="pbox">
       <b>2. Araç seç</b>
@@ -385,12 +420,17 @@
       <div class="opt o-doldur">
         <div class="row"><select id="fillMode" style="flex:1">
           <option value="kenar">Keskin kenara kadar (yüzey)</option>
+          <option value="akilli">✨ Akıllı bölge (saç, kol, tekerlek…)</option>
           <option value="renk">Aynı renkli bölge (çizdiğim sınıra kadar)</option>
           <option value="parca">Tıkladığım parçanın tamamı</option>
           <option value="ayni">Modeldeki bu rengin tamamı</option>
           <option value="hepsi">Bütün model</option>
         </select></div>
         <div class="row" id="fillAngleRow"><label for="fillAngle">Kenar açısı</label><input type="range" id="fillAngle" min="1" max="89" value="30"><span class="val" id="fillAngleV">30°</span></div>
+        <div id="smartOpts" hidden>
+          <div class="row" id="smartRow"><label for="smartSize">Parça boyu</label><input type="range" id="smartSize" min="0" max="100" value="56"></div>
+          <div id="smartNeed"><div class="small muted">Model bir kez incelenir, parçaları bulunur. Var olan boyanız değişmez.</div><div class="row"><button id="smartGo">🔎 Bölgeleri bul</button></div></div>
+        </div>
         <div class="small muted" id="fillAngleNote">Bölge az doluyorsa açıyı artırın, taşıyorsa azaltın.</div>
       </div>
       <div class="opt o-bant">
@@ -416,6 +456,7 @@
         <div class="row"><label for="stSize">Genişlik</label><input type="range" id="stSize" min="0" max="1000"><input type="number" id="stNum" min="0.5" step="1" style="width:68px"><span class="small muted">mm</span></div>
         <div class="row"><label for="stRot">Döndür</label><input type="range" id="stRot" min="-180" max="180" value="0"><span class="val" id="stRotV">0°</span></div>
       </div>
+      <div class="opt o-bolge small muted">Bölgenin üzerine gelin, tıklayın ve rengini seçin. Elle boyadığınız yerler korunur.</div>
       <div class="opt o-al small muted">Modelde bir yere tıklayın; oradaki renk seçilir ve önceki araca dönülür.</div>
       <div class="opt o-gizle">
         <div class="small muted">Tıkladığınız parça gizlenir; böylece arkasındaki ya da içindeki yüzeyi boyayabilirsiniz.</div>
@@ -447,7 +488,7 @@
   <main id="viewport">
     <canvas id="canvas" tabindex="0"></canvas>
     <div id="labels"></div>
-    <div id="empty"><div><b>STL veya 3MF dosyası açın</b><br>“Dosya aç…” düğmesine basın ya da dosyayı buraya sürükleyin.<br>Sonra “🎨 Boya” ile istediğiniz yeri boyayıp Bambu Studio için 3MF indirebilirsiniz.</div></div>
+    <div id="empty"><div><b>STL veya 3MF dosyası açın</b><br>“Dosya aç…” düğmesine basın ya da dosyayı buraya sürükleyin.<br>Sonra “✨ Otomatik boya” ya da “🎨 Boya” ile renklendirip Bambu Studio için 3MF indirebilirsiniz.</div></div>
     <div id="toolbar">
       <button data-view="front" title="Ön (1)">Ön</button>
       <button data-view="top" title="Üst (2)">Üst</button>
@@ -462,6 +503,28 @@
     <div id="status"></div>
     <div id="dropzone">Dosyayı buraya bırakın</div>
   </main>
+</div>
+
+<div id="picker" role="dialog" aria-labelledby="pkTitle" hidden>
+  <div class="pk-head"><i id="pkNow"></i><b id="pkTitle"></b><input type="text" id="pkHex" maxlength="7" spellcheck="false" aria-label="Renk kodu" title="Renk kodu"><button id="pkClose" aria-label="Kapat">✕</button></div>
+  <div class="seg" id="pkTabs"><button data-v="fil">Filamentlerim</button><button data-v="hazir">Hazır renkler</button><button data-v="resim">Resimden</button><button data-v="palet">Palet</button></div>
+  <div id="pk_fil"><div class="pk-grid big" id="pkSlots"></div><div class="small muted">Başka bir renk için diğer sekmeleri kullanın.</div></div>
+  <div id="pk_hazir"><div id="pkPresets"></div></div>
+  <div id="pk_resim">
+    <div class="row"><button id="pkFileBtn">🖼️ Resim seç…</button><input type="file" id="pkFile" accept="image/*" hidden><span class="small muted">ya da yapıştırın (Ctrl+V), sürükleyip bırakın</span></div>
+    <div id="pkImgBox" hidden>
+      <div id="pkImgWrap"><canvas id="pkImg"></canvas><canvas id="pkLoupe" width="99" height="99" hidden></canvas></div>
+      <div class="small muted">İstediğiniz renge tıklayın. Resmin ana renkleri:</div>
+      <div class="pk-grid" id="pkMain"></div>
+      <div class="row"><button id="pkFill">Ana renkleri filamentlerime ata</button></div>
+    </div>
+  </div>
+  <div id="pk_palet">
+    <canvas id="pkSV" width="280" height="160"></canvas>
+    <input type="range" id="pkHue" min="0" max="360" aria-label="Ton">
+    <div class="row"><label for="pkR">R</label><input type="number" id="pkR" min="0" max="255"><label for="pkG">G</label><input type="number" id="pkG" min="0" max="255"><label for="pkB">B</label><input type="number" id="pkB" min="0" max="255"></div>
+    <div class="row"><button id="pkDrop">💧 Ekrandan renk al</button></div>
+  </div>
 </div>
 
 <script type="module">
@@ -740,7 +803,7 @@ function loadSTL(arrayBuffer, name) {
     add(geometry, name, DEFAULT_PALETTE[0], faceColors ? new Uint32Array(geometry.attributes.position.count / 3) : null);
   }
   if (faceColors) warnings.push('Renkli ikili STL algılandı (yüz renkleri gösteriliyor).');
-  const edit = initEdit(parts, { filaments: null, registry }, null, false, warnings);
+  const edit = initEdit(parts, { filaments: null, registry, colored: !!faceColors || !!groups }, null, false, warnings);
   return { name, kind: 'STL', parts, edit, plates: null, filaments: null, method: 'STLLoader', warnings, triangles: sumTris(parts) };
 }
 
@@ -1271,7 +1334,7 @@ function makeMaterial(part, detail = false) {
   const common = { side: THREE.DoubleSide, clippingPlanes: currentClipPlanes(), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
   const raw = STATE.origColor && part.model?.edit?.raw; // düzenlenmemiş dosyanın özgün görünümü
   const useVertex = raw === 'vertex' || (STATE.origColor && part.colorMode === 'vertex');
-  const color = STATE.origColor ? new THREE.Color(raw === 'tint' ? part.tint : part.color) : STATE.singleColor.clone();
+  const color = STATE.origColor ? new THREE.Color(raw === 'tint' ? part.tint || DEFAULT_PALETTE[0] : part.color) : STATE.singleColor.clone();
   switch (STATE.mode) {
     case 'normals': return new THREE.MeshNormalMaterial({ ...common });
     case 'xray': return new THREE.MeshStandardMaterial({ ...common, color: useVertex ? 0xffffff : color, vertexColors: useVertex,
@@ -1817,7 +1880,10 @@ function initEdit(parts, meta, buffer, bambu, warnings) {
   }
   while (filaments.length < max) filaments.push({ color: normHex(DEFAULT_PALETTE[filaments.length % DEFAULT_PALETTE.length]), type: 'PLA' });
   let raw = null; // düzenleme başlayana dek gösterilecek özgün görünüm
-  if (!bambu && !meta.filaments && meta.colored === false && parts.length > 1) raw = 'tint';
+  if (!bambu && !meta.filaments && meta.colored === false) {
+    raw = 'tint';
+    if (filaments.length === 1) filaments = defaultFilaments(parts, pds);
+  }
   if (!bambu && filaments.length > MAX_SLOT) {
     // Bambu en çok 16 filamentle boyama yapar: yakın renkler alan ağırlığına göre birleştirilir
     const before = filaments.length, rgb = filaments.map(f => [...hexRgb(f.color), 1e-6]);
@@ -1846,7 +1912,7 @@ function initEdit(parts, meta, buffer, bambu, warnings) {
   }
   for (const f of filaments) f.orig = f.color;
   const mixed = (meta.mixed || []).some(Boolean);
-  return { kind: bambu ? 'bambu' : 'yeni', filaments, origCount: filaments.length, mergeTo: new Map(), override: new Map(), buffer, printer: safeGet('stl3mf.printer') || 'A1 mini',
+  return { kind: bambu ? 'bambu' : 'yeni', filaments, origCount: filaments.filter(f => !f.auto).length, first: filaments.map(f => ({ ...f })), reg: null, auto: null, mergeTo: new Map(), override: new Map(), buffer, printer: safeGet('stl3mf.printer') || 'A1 mini',
     ops: 0, saved: true, raw, mixed };
 }
 
@@ -1917,6 +1983,7 @@ function buildColorPanel() {
       </select>`;
     const color = row.querySelector('input');
     colorInput(color, m, n);
+    color.onclick = (e) => { e.preventDefault(); pickSlotColor(m, n, color); };
     row.querySelector('select').onchange = (e) => {
       const v = +e.target.value;
       editOp(m, 'birleştirme', () => { if (v) edit.mergeTo.set(n, v); else edit.mergeTo.delete(n); });
@@ -1928,7 +1995,7 @@ function buildColorPanel() {
   $('btnAddSlot').title = edit.mixed ? 'Bu projede karışık filament var; sıra bozulmasın diye yeni filament eklenemez.' : '';
   $('btnResetColors').disabled = !isDirty(edit);
   $('colorNote').textContent = used > 4 ? `⚠️ ${used} renk kullanılıyor. AMS / AMS lite 4 renk alır; fazlasını "birleştir" ile azaltın.` : `${used} renk kullanılıyor.`;
-  if (showsRaw(edit)) $('colorNote').textContent += edit.raw === 'tint' ? ' Dosyada renk bilgisi yok; parçalar ayırt edilsin diye farklı renkte gösteriliyor.' : ' Şu an dosyanın özgün renkleri gösteriliyor; ilk değişiklikte bu listedeki renklere geçilir.';
+  if (showsRaw(edit)) $('colorNote').textContent += edit.raw === 'tint' ? ' Dosyada renk bilgisi yok; boyamaya başlayınca bu filamentler kullanılır.' : ' Şu an dosyanın özgün renkleri gösteriliyor; ilk değişiklikte bu listedeki renklere geçilir.';
   $('printerRow').hidden = edit.kind !== 'yeni';
   $('printerSel').value = edit.printer;
   $('exportNote').textContent = edit.kind === 'bambu'
@@ -1966,9 +2033,8 @@ function resetEdit(m) {
     pd.tri = pd.origin.tri.slice(); pd.trees = new Map(pd.origin.trees);
   }
   editOp(m, 'sıfırlama', () => {
-    e.filaments.length = e.origCount;
-    for (const f of e.filaments) f.color = f.orig;
-    e.mergeTo.clear(); e.override.clear();
+    e.filaments = e.first.map(f => ({ ...f }));
+    e.mergeTo.clear(); e.override.clear(); e.reg = null;
   });
   HIST.cur.reset = true;
   endOp();
@@ -2871,8 +2937,8 @@ function cancelOp() { // vuruşu iz bırakmadan geri al
   }
   flushPaint(op.recs.keys());
 }
-const snapEdit = (e) => ({ filaments: e.filaments.map(f => ({ ...f })), mergeTo: new Map(e.mergeTo), override: new Map(e.override), ops: e.ops });
-function loadEdit(e, s) { e.ops = s.ops; e.filaments = s.filaments.map(f => ({ ...f })); e.mergeTo = new Map(s.mergeTo); e.override = new Map(s.override); }
+const snapEdit = (e) => ({ filaments: e.filaments.map(f => ({ ...f })), mergeTo: new Map(e.mergeTo), override: new Map(e.override), ops: e.ops, reg: e.reg && e.reg.slice(), auto: e.auto });
+function loadEdit(e, s) { e.ops = s.ops; e.filaments = s.filaments.map(f => ({ ...f })); e.mergeTo = new Map(s.mergeTo); e.override = new Map(s.override); e.reg = s.reg && s.reg.slice(); e.auto = s.auto || e.auto; }
 // Renk/filament değişikliklerini de aynı geçmişe yazar
 function editOp(model, label, fn) {
   const before = snapEdit(model.edit);
@@ -3466,6 +3532,7 @@ const TOOLS = [
   ['cizgi', '📏', 'Çizgi', 'L', 'Başlangıçtan bitişe sürükleyin; düz çizgi boyanır.'],
   ['ucgen', '🔺', 'Üçgen', 'T', 'Tıkladığınız üçgen boyanır.'],
   ['damga', '🔖', 'Damga', 'D', 'Yazı, şekil ya da resmi yerleştirmek için tıklayın.'],
+  ['bolge', '✨', 'Bölge', 'R', 'Rengini değiştirmek istediğiniz bölgeye tıklayın (saç, kol, gözlük…).'],
   ['al', '💧', 'Renk al', 'I', 'Rengini almak istediğiniz yere tıklayın.'],
   ['gizle', '🙈', 'Gizle', 'K', 'Önü kapatan parçaya tıklayın.'],
   ['gez', '✋', 'Gezin', 'V', 'Sürükleyerek döndürün.'],
@@ -3478,17 +3545,6 @@ const paintColor = () => (BOYA.shift ? 0 : BOYA.col);
 const partOffset = (p, out) => out.copy(p.model.group.position).add(p.mesh.position);
 const paintable = (model) => model.parts.filter(p => p.editable && p.pd && p.mesh.visible);
 const groupOf = (p) => p.groupKey || p.exportKey;
-
-// Az renkli dosyaya boyamaya hazır birkaç renk ekler (kullanılmayan çıktıya yazılmaz)
-function readyColors(model) {
-  const e = model.edit;
-  const want = e.kind === 'yeni' ? (realFilaments(e).length <= 3 ? 6 : 0) : (e.filaments.length === 1 ? 4 : 0);
-  if (e.mixed) return;
-  for (const c of READY) {
-    if (e.filaments.length >= want) break;
-    if (e.filaments.every(f => colorDist2(hexRgb(f.color), hexRgb(c)) > 4000)) newFilament(e, c, true);
-  }
-}
 
 // --- giriş / çıkış ---
 async function enterPaint() {
@@ -3722,7 +3778,11 @@ function fillWhole(st, parts, only) {
 }
 function doFill(hit) {
   const st = startStroke(hit, 'doldurma'), mode = BOYA.fill;
-  if (mode === 'kenar' || mode === 'renk') {
+  if (mode === 'akilli') {
+    const regs = st.mirrors.map(m => { const g = mirrorHit(hit, m); BOYA.reg = null; return g && smartRegion(g); }).filter(Boolean);
+    if (!regs.length) { cancelOp(); setStatus('Önce “Bölgeleri bul” düğmesine basın.', 'warn'); return; }
+    for (const g of regs) applySmart(g, st.state, st.only);
+  } else if (mode === 'kenar' || mode === 'renk') {
     if (st.only !== -3 || leafAt(hit.part, hit.t, local(hit.part, hit.point)).s === 0) {
       for (const m of st.mirrors) { const g = mirrorHit(hit, m); if (g) applyRegion(regionAt(g), st.state); BOYA.reg = null; }
     }
@@ -4015,6 +4075,7 @@ function clearPaint() {
   if (!m) return;
   beginOp(m, 'boyayı silme');
   for (const pd of new Set(paintable(m).map(p => p.pd))) { recOf(pd, true); pd.tri.fill(0); pd.trees.clear(); }
+  m.edit.reg = null;
   finishOp();
   setStatus('Boya silindi. Geri almak için ↶ düğmesine basın.', 'ok');
 }
@@ -4079,6 +4140,12 @@ function paintDown(e) {
   }
   const x = e.clientX, y = e.clientY;
   if (tool === 'al') { eyedrop(hit); controls.enableDamping = true; return; }
+  if (tool === 'bolge') {
+    const m = hit.part.model, id = autoReady(m) ? regionOfHit(hit) : -1;
+    controls.enableDamping = true;
+    if (id >= 0) pickRegion(m, id, { x, y }); else setStatus('Önce “✨ Otomatik boya” düğmesine basın; bölgeler o zaman bulunur.', 'warn');
+    return;
+  }
   if (tool === 'doldur' || tool === 'damga') {
     if (tool === 'doldur') doFill(hit); else applyStamp(hit);
     controls.enableDamping = true;
@@ -4158,7 +4225,7 @@ const svgPts = (pts) => { const r = $('viewport').getBoundingClientRect(); retur
 function drawSvg(s) { if (BOYA.svg !== s) { BOYA.svg = s; $('paintSvg').innerHTML = s; } }
 function clearPreview() {
   PREVIEW.uBrN.value = 0; PREVIEW.uBand.value.w = 0; PREVIEW.uStOn.value = 0;
-  showRegion(null);
+  showRegion(null); glowRegion(null);
   requestRender();
 }
 function previewAt() {
@@ -4166,6 +4233,13 @@ function previewAt() {
   PREVIEW.uBrN.value = 0; PREVIEW.uBand.value.w = 0; PREVIEW.uStOn.value = 0;
   requestRender();
   if (d?.tool === 'bant') { const [lo, hi] = bandRange(d.v, d.w); showBand(bandParts(d.hit.part), lo, hi, previewColor(d.hit.part.model, d.hit.part)); return; }
+  if (tool === 'bolge') {
+    showRegion(null);
+    const hit = h && !BOYA.space && !PK.on ? pickAt(h.x, h.y) : null, m = hit?.part.model, id = autoReady(m) ? regionOfHit(hit) : -1;
+    glowRegion(id >= 0 ? m : null, id);
+    $('paintHint').textContent = id >= 0 ? `${m.edit.auto.regions[id].name}: rengini değiştirmek için tıklayın.` : TOOLS.find(t => t[0] === 'bolge')[4];
+    return;
+  }
   const need = ['firca', 'cizgi', 'doldur', 'bant', 'damga'].includes(tool);
   const hit = h && need && !BOYA.space ? pickAt(h.x, h.y) : null;
   if (!hit) { showRegion(null); return; }
@@ -4186,7 +4260,8 @@ function previewAt() {
     if (!BOYA.st.map) return;
     const pose = stampPose(hit);
     PREVIEW.uStM.value.copy(pose.m); PREVIEW.uStD.value.set(pose.n.x, pose.n.y, pose.n.z, pose.depth); PREVIEW.uStOn.value = 1;
-  } else if (BOYA.fill === 'kenar' || BOYA.fill === 'renk') {
+  } else if (BOYA.fill === 'akilli') { showRegion(smartRegion(hit)); return; }
+  else if (BOYA.fill === 'kenar' || BOYA.fill === 'renk') {
     const same = BOYA.reg;
     clearTimeout(BOYA.fillTimer);
     const run = () => { if (BOYA.on && BOYA.tool === 'doldur') showRegion(regionAt(hit)); };
@@ -4218,8 +4293,8 @@ function setTool(t) {
   for (const b of $('tools').children) { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-pressed', b.dataset.t === t); }
   const [, icon, name, , hint] = TOOLS.find(x => x[0] === t);
   $('toolName').textContent = `${icon} ${name}`;
-  $('commonOpts').hidden = ['al', 'gizle', 'gez'].includes(t);
-  $('symRow').hidden = ['bant', 'damga', 'al', 'gizle', 'gez'].includes(t);
+  $('commonOpts').hidden = ['al', 'gizle', 'gez', 'bolge'].includes(t);
+  $('symRow').hidden = ['bant', 'damga', 'al', 'gizle', 'gez', 'bolge'].includes(t);
   $('btnShowAll').disabled = !BOYA.hidden.size;
   const nav = matchMedia('(pointer: coarse)').matches ? 'İki parmakla döndürüp yakınlaştırın.' : t === 'gez' ? '' : 'Sağ tuşla döndürün, orta tuşla kaydırın.';
   $('paintHint').textContent = `${hint} ${nav}`.trim();
@@ -4241,23 +4316,21 @@ function buildPaintPanel() {
     b.title = title; b.setAttribute('aria-label', title);
     if (color) { const [r, g, u] = hexRgb(color); b.style.background = color; b.style.color = r * 0.3 + g * 0.59 + u * 0.11 > 140 ? '#000' : '#fff'; }
     b.innerHTML = label;
-    b.onclick = () => { if (BOYA.col === n && n) { $('chipColor').click(); return; } selectColor(n); };
+    b.onclick = () => { if (BOYA.col === n && n) { pickSlotColor(m, n, b); return; } selectColor(n); };
     box.appendChild(b);
   };
   e.filaments.forEach((f, i) => {
     if (e.mergeTo.has(i + 1)) return;
     const pct = areas[i] / total * 100;
-    add(i + 1, `${i + 1}<small>${areas[i] ? '%' + fmtNum(pct, pct < 1 ? 1 : 0) : ''}</small>`, f.color, `Renk ${i + 1} (${f.color}). Seçiliyken yeniden tıklarsanız rengi değiştirirsiniz.`);
+    add(i + 1, `${i + 1}<small>${areas[i] ? '%' + fmtNum(pct, pct < 1 ? 1 : 0) : ''}</small>`, f.color, `Renk ${i + 1} (${f.color}). Seçiliyken yeniden tıklarsanız rengini değiştirirsiniz.`);
   });
   if (canAddFilament(e)) {
     const b = document.createElement('button');
     b.className = 'chip'; b.textContent = '＋'; b.title = 'Yeni renk ekle'; b.setAttribute('aria-label', b.title);
     b.onclick = () => {
-      let n;
-      const c = [...READY, ...DEFAULT_PALETTE].find(c => e.filaments.every(f => colorDist2(hexRgb(f.color), hexRgb(c)) > 2500)) || '#808080';
-      editOp(m, 'renk ekleme', () => { n = newFilament(e, c, true); });
-      BOYA.col = n; colorsChanged();
-      $('chipColor').click();
+      const n = stepColors(m, 1);
+      if (!n) return;
+      selectColor(n); pickSlotColor(m, n, $('chips'));
     };
     box.appendChild(b);
   }
@@ -4267,10 +4340,13 @@ function buildPaintPanel() {
   if (c) {
     $('chipLabel').textContent = `Renk ${c}`;
     const inp = $('chipColor');
-    if (document.activeElement !== inp || inp.dataset.n !== `${m.id}/${c}`) { colorInput(inp, m, c); inp.dataset.n = `${m.id}/${c}`; }
+    if (document.activeElement !== inp || inp.dataset.n !== `${m.id}/${c}`) { colorInput(inp, m, c); inp.onclick = (ev) => { ev.preventDefault(); pickSlotColor(m, c, inp); }; inp.dataset.n = `${m.id}/${c}`; }
     inp.value = e.filaments[c - 1].color.toLowerCase();
     $('chipNote').textContent = 'değiştirmek için karesine tıklayın';
   }
+  const cnt = activeSlots(e).length;
+  $('cntVal').textContent = cnt; $('cntLess').disabled = cnt < 2; $('cntMore').disabled = !canAddFilament(e) && !e.filaments.some(f => f.off);
+  buildAutoPanel();
   const used = areas.filter(a => a > 0).length;
   $('paintNote').textContent = (used > 4 ? `⚠️ ${used} renk kullanılıyor. AMS / AMS lite 4 renk alır.` : `${used} renk kullanılıyor.`) + (e.filaments.some((f, i) => f.auto && !areas[i]) ? ' Kullanılmayan hazır renkler dosyaya yazılmaz.' : '');
   $('paintPrinterRow').hidden = e.kind !== 'yeni';
@@ -4308,7 +4384,7 @@ function initPaint() {
   $('brSize').oninput = (e) => setBrush(BR.from(+e.target.value)); $('brNum').onchange = (e) => setBrush(e.target.value);
   segment('brShape', v => { BOYA.shape = v; });
   $('brThrough').onchange = (e) => { BOYA.through = e.target.checked; };
-  $('fillMode').onchange = (e) => { BOYA.fill = e.target.value; $('fillAngleRow').hidden = $('fillAngleNote').hidden = BOYA.fill !== 'kenar'; BOYA.reg = null; clearPreview(); };
+  $('fillMode').onchange = (e) => { BOYA.fill = e.target.value; $('fillAngleRow').hidden = $('fillAngleNote').hidden = BOYA.fill !== 'kenar'; $('smartOpts').hidden = BOYA.fill !== 'akilli'; BOYA.reg = null; clearPreview(); };
   $('fillAngle').oninput = (e) => { BOYA.angle = +e.target.value; $('fillAngleV').textContent = BOYA.angle + '°'; BOYA.reg = null; };
   segment('bandAxis', v => { BOYA.axis = +v; }); segment('bandMode', v => { BOYA.band = v; $('bandHRow').hidden = v !== 'bant'; });
   $('bandH').onchange = (e) => setBandH(e.target.value);
@@ -4408,6 +4484,1388 @@ function initPaint() {
   $('paint').addEventListener('change', (e) => { if (e.target.matches('select, input[type=range], input[type=checkbox]')) e.target.blur(); });
 }
 
+// ===================== 8e. OTOMATİK BOYAMA =====================
+// 1) Yüzey ağı: birleşik köşeler, komşuluk ve çok ölçekli "vadi" alanı (parçaları ayıran oyuklar).
+// 2) İnsan figürü: model birçok yönden çizilir, tarayıcıda çalışan tanıma modelleri saç/ten/kıyafeti bulur, sonuç üçgenlere geri işlenir.
+// 3) Kalan yüzeyler derin vadilerden bölgelere ayrılır (su bölümü + birleştirme).
+// 4) Sınırlar köşelerde yumuşatılır ve üçgenin içinden geçirilir (paint_color ayrıntısı).
+
+// --- bütün parçalar tek ağ ---
+function autoMesh(model) {
+  const pds = [...new Set(paintable(model).map(p => p.pd))];
+  let nt = 0, nv = 0;
+  const items = pds.map(pd => {
+    const T = topology(pd), part = pd.parts.find(p => p.mesh.visible) || pd.parts[0];
+    let c = 0;
+    for (const v of T.vid) if (v >= c) c = v + 1;
+    const it = { pd, part, T, t0: nt, v0: nv, nt: pd.n, nv: c };
+    nt += pd.n; nv += c;
+    return it;
+  });
+  const tri = new Uint32Array(nt * 3), pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), area = new Float32Array(nt), va = new Float32Array(nv), fn = new Float32Array(nt * 3);
+  const off = new THREE.Vector3(), adj = new Int32Array(nt * 3).fill(-1);
+  for (const it of items) {
+    const { pd, part, T } = it, a = part.geometry.attributes.position.array, ar = triAreas(part), sg = part.stats.volume < 0 ? -1 : 1;
+    partOffset(part, off);
+    for (let i = 0; i < pd.n * 3; i++) {
+      const c = i % 3, src = (part.flip && c ? i - c + 3 - c : i) * 3, v = it.v0 + T.vid[i], t = (i / 3) | 0;
+      tri[it.t0 * 3 + i] = v;
+      pos[v * 3] = a[src] + off.x; pos[v * 3 + 1] = a[src + 1] + off.y; pos[v * 3 + 2] = a[src + 2] + off.z;
+      for (let k = 0; k < 3; k++) nrm[v * 3 + k] += T.nrm[t * 3 + k] * ar[t] * sg;
+      va[v] += ar[t] / 3;
+      const f = T.adj[i];
+      if (f >= 0) adj[it.t0 * 3 + i] = it.t0 * 3 + f;
+    }
+    for (let i = 0; i < pd.n * 3; i++) fn[it.t0 * 3 + i] = T.nrm[i] * sg;
+    area.set(ar, it.t0);
+  }
+  for (let v = 0; v < nv; v++) { const j = v * 3, l = Math.hypot(nrm[j], nrm[j + 1], nrm[j + 2]) || 1; nrm[j] /= l; nrm[j + 1] /= l; nrm[j + 2] /= l; }
+  // komşu köşeler (CSR); paylaşılan kenar bir kez sayılır
+  const deg = new Uint32Array(nv + 1), own = (e) => adj[e] < 0 || adj[e] > e;
+  const next = (e) => (e % 3 === 2 ? e - 2 : e + 1);
+  for (let e = 0; e < nt * 3; e++) if (own(e) && tri[e] !== tri[next(e)]) { deg[tri[e] + 1]++; deg[tri[next(e)] + 1]++; }
+  for (let v = 0; v < nv; v++) deg[v + 1] += deg[v];
+  const nb = new Uint32Array(deg[nv]), at = deg.slice(0, nv);
+  for (let e = 0; e < nt * 3; e++) { const a = tri[e], b = tri[next(e)]; if (own(e) && a !== b) { nb[at[a]++] = b; nb[at[b]++] = a; } }
+  let ne = 0;
+  const ea = new Uint32Array(nb.length / 2), eb = new Uint32Array(nb.length / 2);
+  for (let v = 0; v < nv; v++) for (let i = deg[v]; i < deg[v + 1]; i++) if (nb[i] > v) { ea[ne] = v; eb[ne++] = nb[i]; }
+  let len = 0, ln = 0;
+  for (let v = 0; v < nv; v += 7) for (let i = deg[v]; i < deg[v + 1]; i++) { const b = nb[i]; len += Math.hypot(pos[v * 3] - pos[b * 3], pos[v * 3 + 1] - pos[b * 3 + 1], pos[v * 3 + 2] - pos[b * 3 + 2]); ln++; }
+  const box = new THREE.Box3().setFromArray(pos);
+  return { model, items, nt, nv, tri, pos, nrm, fn, area, va, adj, deg, nb, ea: ea.subarray(0, ne), eb: eb.subarray(0, ne), edge: len / (ln || 1), box, size: box.getSize(new THREE.Vector3()).length() };
+}
+// Vadi alanı: yüzey belli bir ölçekte yumuşatılır; yumuşak yüzey noktanın dışında kalıyorsa orası oyuktur (+), çıkıntıysa (−)
+function valleyField(M, radius) {
+  const { nv, pos, nrm, deg, nb } = M, steps = Math.max(2, Math.min(160, Math.round((radius / M.edge) ** 2)));
+  let p = Float32Array.from(pos), q = new Float32Array(nv * 3);
+  for (let s = 0; s < steps; s++) {
+    for (let v = 0; v < nv; v++) {
+      const a = deg[v], b = deg[v + 1], j = v * 3;
+      if (a === b) { q[j] = p[j]; q[j + 1] = p[j + 1]; q[j + 2] = p[j + 2]; continue; }
+      let x = 0, y = 0, z = 0;
+      for (let i = a; i < b; i++) { const u = nb[i] * 3; x += p[u]; y += p[u + 1]; z += p[u + 2]; }
+      const k = 0.6 / (b - a);
+      q[j] = p[j] * 0.4 + x * k; q[j + 1] = p[j + 1] * 0.4 + y * k; q[j + 2] = p[j + 2] * 0.4 + z * k;
+    }
+    [p, q] = [q, p];
+  }
+  const f = new Float32Array(nv);
+  for (let v = 0, j = 0; v < nv; v++, j += 3) f[v] = ((p[j] - pos[j]) * nrm[j] + (p[j + 1] - pos[j + 1]) * nrm[j + 1] + (p[j + 2] - pos[j + 2]) * nrm[j + 2]) / radius;
+  return f;
+}
+// Su bölümü: çıkıntılardan başlayıp vadilerde duran bölgeler. Dönüş: köşe → bölge no
+function watershed(M, f) {
+  const { nv, deg, nb } = M, order = new Uint32Array(nv).map((_, i) => i).sort((a, b) => f[a] - f[b]), lab = new Int32Array(nv).fill(-1);
+  let n = 0;
+  for (const v of order) {
+    let best = -1, bf = Infinity;
+    for (let i = deg[v]; i < deg[v + 1]; i++) { const u = nb[i]; if (lab[u] >= 0 && f[u] < bf) { bf = f[u]; best = lab[u]; } }
+    lab[v] = best >= 0 ? best : n++;
+  }
+  return { lab, n };
+}
+
+// --- çizim: renk + üçgen numarası ---
+const SHOT_V = `in vec3 aN; in vec3 aC; out vec3 vN; out vec3 vC; out vec3 vP; flat out int vId; uniform int uBase;
+void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); vP = p.xyz; vN = normalMatrix * aN; vC = aC; vId = uBase + gl_VertexID / 3 + 1; gl_Position = projectionMatrix * p; }`;
+const SHOT_F = `precision highp float; precision highp int; in vec3 vN; in vec3 vC; in vec3 vP; flat in int vId; out vec4 o; uniform bool uIds;
+void main() {
+  if (uIds) { o = vec4(float(vId & 255), float((vId >> 8) & 255), float((vId >> 16) & 255), 255.0) / 255.0; return; }
+  vec3 n = normalize(vN); if (dot(n, vP) > 0.0) n = -n;
+  vec3 l = normalize(vec3(-0.45, 0.65, 0.6));
+  float d = max(dot(n, l), 0.0) * 0.75 + max(dot(n, normalize(vec3(0.7, 0.1, 0.5))), 0.0) * 0.18 + 0.2 + 0.12 * n.y;
+  o = vec4(pow(clamp(vC * d, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
+}`;
+function shotScene(M) {
+  const scene = new THREE.Scene(), meshes = [];
+  for (const it of M.items) for (const part of it.pd.parts) {
+    if (!part.mesh.visible) continue;
+    const g = new THREE.BufferGeometry(), n = it.nt * 3, N = new Float32Array(n * 3);
+    g.setAttribute('position', part.geometry.attributes.position);
+    for (let i = 0; i < n; i++) { // köşe normali; keskin kenarda yüz normali
+      const c = i % 3, s = part.flip && c ? i - c + 3 - c : i, t = (i / 3) | 0, v = M.tri[it.t0 * 3 + s] * 3, f = t * 3, T = it.T.nrm, sg = it.part.stats.volume < 0 ? -1 : 1;
+      const soft = (M.nrm[v] * T[f] + M.nrm[v + 1] * T[f + 1] + M.nrm[v + 2] * T[f + 2]) * sg > 0.6;
+      for (let k = 0; k < 3; k++) N[i * 3 + k] = soft ? M.nrm[v + k] : T[f + k] * sg;
+    }
+    g.setAttribute('aN', new THREE.BufferAttribute(N, 3));
+    g.setAttribute('aC', new THREE.BufferAttribute(new Float32Array(n * 3).fill(0.45), 3));
+    const mat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SHOT_V, fragmentShader: SHOT_F, side: THREE.DoubleSide, uniforms: { uBase: { value: it.t0 }, uIds: { value: false } } });
+    const mesh = new THREE.Mesh(g, mat);
+    mesh.position.copy(partOffset(part, new THREE.Vector3())); mesh.frustumCulled = false;
+    scene.add(mesh); meshes.push({ mesh, it, part });
+  }
+  const S = 512, rt = new THREE.WebGLRenderTarget(S * 2, S * 2), ri = new THREE.WebGLRenderTarget(S, S, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  const big = new Uint8Array(S * S * 16), idb = new Uint8Array(S * S * 4), cam = new THREE.PerspectiveCamera(28, 1, 1, 1000);
+  cam.up.set(0, 0, 1);
+  return {
+    S, cam,
+    paint(col) { // col(t, köşe) → [r,g,b] doğrusal
+      for (const { mesh, it, part } of meshes) {
+        const a = mesh.geometry.attributes.aC, A = a.array;
+        for (let i = 0; i < it.nt * 3; i++) { const c = i % 3, s = part.flip && c ? i - c + 3 - c : i, v = col(it.t0 + ((i / 3) | 0), M.tri[it.t0 * 3 + s]); A[i * 3] = v[0]; A[i * 3 + 1] = v[1]; A[i * 3 + 2] = v[2]; }
+        a.needsUpdate = true;
+      }
+    },
+    look(center, dir, radius) { // dir: hedeften kameraya
+      const d = radius / Math.sin(THREE.MathUtils.degToRad(14));
+      cam.position.copy(center).addScaledVector(dir, d); cam.near = Math.max(d - M.size * 1.2, d * 0.02); cam.far = d + M.size * 1.2;
+      cam.up.set(0, 0, 1); if (Math.abs(dir.z) > 0.98) cam.up.set(0, 1, 0);
+      cam.lookAt(center); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      return this;
+    },
+    shoot(bg = 0xffffff) { // { image: ImageData, ids: Int32Array(-1 boş), cam }
+      const old = new THREE.Color(), oa = renderer.getClearAlpha();
+      renderer.getClearColor(old);
+      renderer.setClearColor(bg, 1); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam);
+      renderer.readRenderTargetPixels(rt, 0, 0, S * 2, S * 2, big);
+      for (const { mesh } of meshes) mesh.material.uniforms.uIds.value = true;
+      renderer.setClearColor(0x000000, 0); renderer.setRenderTarget(ri); renderer.clear(); renderer.render(scene, cam);
+      renderer.readRenderTargetPixels(ri, 0, 0, S, S, idb);
+      for (const { mesh } of meshes) mesh.material.uniforms.uIds.value = false;
+      renderer.setRenderTarget(null); renderer.setClearColor(old, oa);
+      const image = new ImageData(S, S), ids = new Int32Array(S * S), W = S * 8;
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+        const i = (y * S + x) * 4, j = (S * 2 - 1 - y * 2) * W + x * 8;
+        for (let k = 0; k < 3; k++) image.data[i + k] = (big[j + k] + big[j + k + 4] + big[j - W + k] + big[j - W + k + 4]) >> 2;
+        image.data[i + 3] = 255;
+        const q = ((S - 1 - y) * S + x) * 4;
+        ids[y * S + x] = (idb[q] | idb[q + 1] << 8 | idb[q + 2] << 16) - 1;
+      }
+      return { image, ids, big: big.slice() };
+    },
+    dispose() { rt.dispose(); ri.dispose(); for (const { mesh } of meshes) { mesh.geometry.deleteAttribute('position'); mesh.geometry.dispose(); mesh.material.dispose(); } },
+  };
+}
+const dirOf = (az, el) => { const a = THREE.MathUtils.degToRad(az), e = THREE.MathUtils.degToRad(el); return new THREE.Vector3(Math.sin(a) * Math.cos(e), -Math.cos(a) * Math.cos(e), Math.sin(e)); };
+
+// --- tanıma modelleri: ilk kullanımda iner, tarayıcının içinde çalışır; dosya hiçbir yere gönderilmez ---
+// MediaPipe (Google, Apache-2.0): saç, ten, kıyafet ve yüz noktaları. MobileSAM (Apache-2.0): bir noktanın ait olduğu parçayı ayırır.
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/', MPM = 'https://storage.googleapis.com/mediapipe-models/';
+const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
+const AI = { person: null, sam: null };
+function loadPerson() {
+  return (AI.person ||= (async () => {
+    const V = await import(MP + 'vision_bundle.mjs'), files = await V.FilesetResolver.forVisionTasks(MP + 'wasm');
+    const base = (path) => ({ modelAssetPath: MPM + path, delegate: 'CPU' }); // CPU: her ekran kartında aynı sonuç
+    const [seg, face] = await Promise.all([
+      V.ImageSegmenter.createFromOptions(files, { baseOptions: base('image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite'), runningMode: 'IMAGE', outputCategoryMask: false, outputConfidenceMasks: true }),
+      V.FaceLandmarker.createFromOptions(files, { baseOptions: base('face_landmarker/face_landmarker/float16/latest/face_landmarker.task'), runningMode: 'IMAGE', numFaces: 4, minFaceDetectionConfidence: 0.4 }),
+    ]);
+    return { seg, face };
+  })().catch(e => { AI.person = null; throw e; }));
+}
+async function fetchModel(name, onProgress) { // indirme ilerlemesiyle; ikinci açılışta tarayıcı önbelleğinden gelir
+  const res = await fetch('stl-3mf-modeller/' + name);
+  if (!res.ok) throw new Error('model indirilemedi: ' + name);
+  const total = +res.headers.get('content-length') || 0, reader = res.body.getReader(), list = [];
+  let got = 0;
+  for (;;) { const { done, value } = await reader.read(); if (done) break; list.push(value); got += value.length; if (total) onProgress?.(Math.min(1, got / total)); }
+  const out = new Uint8Array(got);
+  let o = 0;
+  for (const c of list) { out.set(c, o); o += c.length; }
+  return out;
+}
+function loadSam(onProgress) {
+  return (AI.sam ||= (async () => {
+    let done = [0, 0];
+    const up = (i) => (p) => { done[i] = p; onProgress?.(done[0] * 0.63 + done[1] * 0.37); };
+    const [a, b] = await Promise.all([fetchModel('mobile_sam_image_encoder.onnx', up(0)), fetchModel('sam_mask_decoder_multi.onnx', up(1))]);
+    let gpu = false;
+    try { gpu = !!(await navigator.gpu?.requestAdapter()); } catch { /* yoksa işlemci */ }
+    const make = async (ep) => {
+      const ort = await import(ORT + (ep === 'webgpu' ? 'ort.webgpu.min.mjs' : 'ort.wasm.min.mjs'));
+      ort.env.wasm.wasmPaths = ORT; ort.env.logLevel = 'error';
+      if (ep !== 'webgpu') { ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = true; } // işçi iş parçacığı: sayfa donmaz
+      const opt = { executionProviders: [ep] };
+      return { ort, gpu: ep === 'webgpu', enc: await ort.InferenceSession.create(a.slice(), opt), dec: await ort.InferenceSession.create(b.slice(), opt) };
+    };
+    if (gpu) try { return await make('webgpu'); } catch (e) { console.warn('WebGPU olmadı, işlemciyle devam:', e); }
+    return make('wasm');
+  })().catch(e => { AI.sam = null; throw e; }));
+}
+
+// Bir görünümdeki parçaların maskeleri. Dönüş: [{ L: 256×256 ham puan, off, area }]
+async function samMasks(sam, shot, maxPoints) {
+  const { ort, enc, dec } = sam, n = 1024, S = 512, x = new Float32Array(n * n * 3);
+  for (let y = 0; y < n; y++) for (let q = 0; q < n; q++) { const j = ((n - 1 - y) * n + q) * 4, i = (y * n + q) * 3; x[i] = shot.big[j]; x[i + 1] = shot.big[j + 1]; x[i + 2] = shot.big[j + 2]; }
+  const E = (await enc.run({ input_image: new ort.Tensor('float32', x, [n, n, 3]) })).image_embeddings;
+  const emb = new Float32Array(E.location && E.location !== 'cpu' ? await E.getData() : E.data);
+  const fg = new Uint8Array(65536), cover = new Uint8Array(65536);
+  let F = 0;
+  for (let i = 0; i < 65536; i++) if (shot.ids[(i >> 8) * 2 * S + (i & 255) * 2] >= 0) { fg[i] = 1; F++; }
+  const masks = [], step = Math.max(4, Math.sqrt(F / 260)), cand = [];
+  for (let y = step / 2; y < 256; y += step) for (let q = step / 2; q < 256; q += step) { const i = (y | 0) * 256 + (q | 0); if (fg[i] && fg[i - 2] && fg[i + 2] && fg[i - 512] && fg[i + 512]) cand.push(i); }
+  for (let i = cand.length - 1, r = 7; i > 0; i--) { r = (r * 1103515245 + 12345) & 0x7fffffff; const j = r % (i + 1); [cand[i], cand[j]] = [cand[j], cand[i]]; } // dağınık ama her seferinde aynı sıra
+  const tried = [];
+  // işçiye gönderilen tamponlar taşınır, bu yüzden her çağrıda yenisi verilir
+  const feeds = (i) => ({ image_embeddings: new ort.Tensor('float32', emb.slice(), [1, 256, 64, 64]), point_coords: new ort.Tensor('float32', [(i & 255) * 4 + 2, (i >> 8) * 4 + 2, 0, 0], [1, 2, 2]),
+    point_labels: new ort.Tensor('float32', [1, -1], [1, 2]), mask_input: new ort.Tensor('float32', new Float32Array(65536), [1, 1, 256, 256]), has_mask_input: new ort.Tensor('float32', [0], [1]), orig_im_size: new ort.Tensor('float32', [256, 256], [2]) });
+  for (let k = 0; k < maxPoints; k++) {
+    let best = -1, bs = 0.5; // en az örtülmüş ve denenenlerden uzak nokta
+    for (const i of cand) {
+      let d = 1e9;
+      for (const j of tried) d = Math.min(d, Math.hypot((i & 255) - (j & 255), (i >> 8) - (j >> 8)));
+      const s = Math.min(d, 60) / (1 + cover[i] * 1.5);
+      if (s > bs) { bs = s; best = i; }
+    }
+    if (best < 0 || (cover[best] > 1 && bs < 6)) break;
+    tried.push(best);
+    const o = await dec.run(feeds(best), ['iou_predictions', 'low_res_masks']);
+    const iou = o.iou_predictions.data, L = o.low_res_masks.data;
+    for (let c = 0; c < 4; c++) {
+      if (iou[c] < 0.8) continue;
+      let hi = 0, lo = 0, a = 0, out = 0;
+      const at = c * 65536;
+      for (let i = 0; i < 65536; i++) { const v = L[at + i]; if (v > -1) { lo++; if (v > 1) hi++; } if (v > 0) { if (fg[i]) a++; else out++; } }
+      if (a < Math.max(40, F * 0.002) || a > F * 0.92 || out > a * 0.12 || hi < lo * 0.8) continue;
+      const bits = new Uint8Array(65536);
+      for (let i = 0; i < 65536; i++) bits[i] = L[at + i] > 0 && fg[i] ? 1 : 0;
+      if (masks.some(m => { if (Math.min(m.area, a) < Math.max(m.area, a) * 0.8) return false; let s = 0; for (let i = 0; i < 65536; i++) s += m.bits[i] & bits[i]; return s > (m.area + a - s) * 0.8; })) continue;
+      masks.push({ L: L.slice(at, at + 65536), bits, area: a, share: a / F });
+      if (a < F * 0.4) for (let i = 0; i < 65536; i++) if (bits[i]) cover[i]++;
+      if (masks.length >= 62) return masks;
+    }
+  }
+  return masks;
+}
+
+// Köşe görünürlüğü: köşe → 512'lik görüntü konumu (görünmüyorsa cos = 0)
+function project(M, shot, cam) {
+  const { nv, pos, nrm, tri } = M, S = 512, m = new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements;
+  const px = new Float32Array(nv), py = new Float32Array(nv), cos = new Float32Array(nv), e = cam.position, tol = M.edge * 1.5 + M.size * 0.003;
+  const dep = (v) => m[3] * pos[v] + m[7] * pos[v + 1] + m[11] * pos[v + 2] + m[15];
+  for (let v = 0, j = 0; v < nv; v++, j += 3) {
+    const w = dep(j), x = ((m[0] * pos[j] + m[4] * pos[j + 1] + m[8] * pos[j + 2] + m[12]) / w * 0.5 + 0.5) * S, y = (0.5 - (m[1] * pos[j] + m[5] * pos[j + 1] + m[9] * pos[j + 2] + m[13]) / w * 0.5) * S;
+    if (w <= 0 || x < 1 || y < 1 || x >= S - 1 || y >= S - 1) continue;
+    const dx = e.x - pos[j], dy = e.y - pos[j + 1], dz = e.z - pos[j + 2], c = (dx * nrm[j] + dy * nrm[j + 1] + dz * nrm[j + 2]) / Math.sqrt(dx * dx + dy * dy + dz * dz);
+    if (c < 0.12) continue;
+    const t = shot.ids[(y | 0) * S + (x | 0)];
+    if (t < 0) continue;
+    const d = (dep(tri[t * 3] * 3) + dep(tri[t * 3 + 1] * 3) + dep(tri[t * 3 + 2] * 3)) / 3;
+    if (w > d + tol) continue;
+    px[v] = x; py[v] = y; cos[v] = c;
+  }
+  return { px, py, cos };
+}
+// Maskelerin böldüğü kenarlar: B[e] sınır, W[e] kaç görünümde bakıldığı
+function edgeVotes(M, pr, masks, B, W) {
+  const { ea, eb, nv } = M, lo = new Uint32Array(nv), hi = new Uint32Array(nv);
+  masks.forEach((k, i) => {
+    const L = k.L, A = i < 32 ? lo : hi, bit = (1 << (i & 31)) >>> 0;
+    for (let v = 0; v < nv; v++) {
+      if (!pr.cos[v]) continue;
+      const x = Math.max(0, Math.min(254.99, pr.px[v] / 2 - 0.5)), y = Math.max(0, Math.min(254.99, pr.py[v] / 2 - 0.5)), a = x | 0, b = y | 0, u = x - a, w = y - b, o = b * 256 + a;
+      if ((L[o] * (1 - u) + L[o + 1] * u) * (1 - w) + (L[o + 256] * (1 - u) + L[o + 257] * u) * w > 0) A[v] |= bit;
+    }
+  });
+  const pop = (x) => { x -= (x >>> 1) & 0x55555555; x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return Math.imul((x + (x >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24; };
+  for (let e = 0; e < ea.length; e++) {
+    const a = ea[e], b = eb[e], w = Math.min(pr.cos[a], pr.cos[b]);
+    if (!w) continue;
+    const u = pop(lo[a] | lo[b]) + pop(hi[a] | hi[b]);
+    if (!u) continue;
+    B[e] += w * (pop(lo[a] ^ lo[b]) + pop(hi[a] ^ hi[b])) / u; W[e] += w;
+  }
+}
+
+// --- bölge ağacı: su bölümü yamaları, aralarındaki sınır gücüne göre zayıftan güçlüye birleşir ---
+function regionTree(M, B, W, seen) {
+  const { nv, ea, eb, deg, va, size } = M, ne = ea.length, g = new Float32Array(nv), c = new Float32Array(nv);
+  const v1 = valleyField(M, size * 0.012), v2 = valleyField(M, size * 0.03);
+  for (let e = 0; e < ne; e++) if (W[e] > 0) { const b = B[e] / W[e]; g[ea[e]] += b; g[eb[e]] += b; c[ea[e]]++; c[eb[e]]++; }
+  const geo = seen ? 0.35 : 1;
+  for (let v = 0; v < nv; v++) {
+    g[v] = (c[v] ? g[v] / c[v] : 0) + geo * Math.min(1, Math.max(0, v1[v] * 2.5) + Math.max(0, v2[v] * 2));
+  }
+  smoothField(M, g, 2);
+  const { lab, n } = watershed(M, g);
+  // bölge komşulukları: anahtar a*n+b → [güç toplamı, uzunluk]
+  const near = Array.from({ length: n }, () => new Map()), area = new Float64Array(n);
+  for (let v = 0; v < nv; v++) area[lab[v]] += va[v];
+  const total = area.reduce((a, b) => a + b, 0);
+  for (let e = 0; e < ne; e++) {
+    const a = lab[ea[e]], b = lab[eb[e]];
+    if (a === b) continue;
+    const s = Math.max(g[ea[e]], g[eb[e]]);
+    for (const [x, y] of [[a, b], [b, a]]) { const m = near[x].get(y); if (m) { m[0] += s; m[1]++; } else near[x].set(y, [s, 1]); }
+  }
+  return { lab, g, ...mergeTree(n, near, area, total) };
+}
+// Komşu yamalar, aralarındaki sınır zayıf olandan başlayarak ikişer ikişer birleşir
+function mergeTree(n, near, area, total) {
+  // öncelik: ortalama sınır gücü × alan payı (küçük kırıntılar önce erir)
+  const small = (x) => Math.min(1, 0.15 + (area[x] / total) * 60);
+  const heap = [], up = new Int32Array(2 * n).fill(-1), height = new Float32Array(2 * n), kids = new Array(2 * n).fill(null), ver = new Int32Array(2 * n);
+  const cost = (a, b, m) => (m[0] / m[1]) * Math.min(small(a), small(b));
+  const push = (k, a, b) => { heap.push([k, a, b]); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+  const pop = () => { const r = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let i = 0; for (;;) { let k = 2 * i + 1; if (k >= heap.length) break; if (k + 1 < heap.length && heap[k + 1][0] < heap[k][0]) k++; if (heap[i][0] <= heap[k][0]) break; [heap[i], heap[k]] = [heap[k], heap[i]]; i = k; } } return r; };
+  for (let a = 0; a < n; a++) for (const [b, m] of near[a]) if (a < b) push(cost(a, b, m), a, b);
+  const AR = new Float64Array(2 * n); AR.set(area);
+  let next = n;
+  const areaOf = (x) => AR[x], small2 = (x) => Math.min(1, 0.15 + (areaOf(x) / total) * 60), cost2 = (a, b, m) => (m[0] / m[1]) * Math.min(small2(a), small2(b));
+  while (heap.length) {
+    const [k, a, b] = pop();
+    if (up[a] >= 0 || up[b] >= 0) continue;
+    const m0 = near[a].get(b);
+    if (!m0 || Math.abs(cost2(a, b, m0) - k) > 1e-9) continue;
+    const x = next++;
+    up[a] = up[b] = x; kids[x] = [a, b]; AR[x] = AR[a] + AR[b]; height[x] = Math.max(k, height[a], height[b]);
+    const map = near[a].size > near[b].size ? near[a] : near[b], other = map === near[a] ? near[b] : near[a];
+    near[x] = map;
+    for (const [q, m] of other) { const t = map.get(q); if (t) { t[0] += m[0]; t[1] += m[1]; } else map.set(q, m); }
+    map.delete(a); map.delete(b);
+    for (const [q, m] of map) { near[q].delete(a); near[q].delete(b); near[q].set(x, m); push(cost2(q, x, m), q, x); }
+  }
+  return { leaves: n, count: next, up, kids, height, area: AR, total };
+}
+// Keskin kenarlı (çizim programından çıkmış) modeller: düz ya da yumuşak yüzeyler tek yamadır, parçaları içe dönük köşeler ayırır.
+// Model böyle değilse null döner.
+function facetTree(M) {
+  const { nt, adj, fn, tri, pos, area } = M, of = new Int32Array(nt).fill(-1), cos = Math.cos(28 * Math.PI / 180), todo = [];
+  const dot = (t, u) => fn[t * 3] * fn[u * 3] + fn[t * 3 + 1] * fn[u * 3 + 1] + fn[t * 3 + 2] * fn[u * 3 + 2];
+  let n = 0, total = 0;
+  const size = [];
+  for (let s = 0; s < nt; s++) {
+    total += area[s];
+    if (of[s] >= 0) continue;
+    let a = 0;
+    of[s] = n; todo.push(s);
+    while (todo.length) { const t = todo.pop(); a += area[t]; for (let e = t * 3; e < t * 3 + 3; e++) { if (adj[e] < 0) continue; const u = (adj[e] / 3) | 0; if (of[u] < 0 && (dot(t, u) > cos || area[u] < total * 1e-9)) { of[u] = n; todo.push(u); } } }
+    size.push(a); n++;
+  }
+  const big = size.filter(a => a > total * 0.004);
+  if (big.length < 2 || big.length > 400 || Math.max(...big) > total * 0.9 || big.reduce((a, b) => a + b, 0) < total * 0.88) return null;
+  const near = Array.from({ length: n }, () => new Map());
+  for (let e = 0; e < nt * 3; e++) {
+    const f = adj[e], t = (e / 3) | 0, u = (f / 3) | 0;
+    if (f < e || of[t] === of[u]) continue;
+    const i = tri[e] * 3, j = tri[e % 3 === 2 ? e - 2 : e + 1] * 3, o = tri[t * 3 + (e + 2) % 3] * 3; // o: t'nin kenar dışındaki köşesi
+    const len = Math.hypot(pos[i] - pos[j], pos[i + 1] - pos[j + 1], pos[i + 2] - pos[j + 2]) || 1e-9;
+    const inward = (pos[o] - pos[i]) * fn[u * 3] + (pos[o + 1] - pos[i + 1]) * fn[u * 3 + 1] + (pos[o + 2] - pos[i + 2]) * fn[u * 3 + 2] > 0, bend = Math.min(1, (1 - dot(t, u)) / 0.6);
+    const s = (inward ? 1 : 0.25) * bend;
+    for (const [x, y] of [[of[t], of[u]], [of[u], of[t]]]) { const m = near[x].get(y); if (m) { m[0] += s * len; m[1] += len; } else near[x].set(y, [s * len, len]); }
+  }
+  return { lab: of, byTri: true, ...mergeTree(n, near, Float64Array.from(size), total) };
+}
+function smoothField(M, f, steps, k = 1) {
+  const { nv, deg, nb } = M;
+  for (let s = 0; s < steps; s++) {
+    const o = f.slice();
+    for (let v = 0; v < nv; v++) for (let c = 0; c < k; c++) { let x = o[v * k + c]; for (let i = deg[v]; i < deg[v + 1]; i++) x += o[nb[i] * k + c]; f[v * k + c] = x / (deg[v + 1] - deg[v] + 1); }
+  }
+}
+// Ağacı belli bir eşikte keser: yaprak → bölge no (0..)
+function cutTree(R, limit) {
+  const id = new Int32Array(R.count).fill(-1), out = new Int32Array(R.leaves);
+  let n = 0;
+  for (let a = 0; a < R.leaves; a++) { let x = a; while (R.up[x] >= 0 && R.height[R.up[x]] <= limit) x = R.up[x]; if (id[x] < 0) id[x] = n++; out[a] = id[x]; }
+  return { of: out, n };
+}
+
+// --- insan figürü: yüz(ler) ve yön ---
+// Sınıflar: 1 saç, 2 vücut teni, 3 yüz teni, 4 kıyafet, 5 aksesuar/diğer
+async function findFaces(M, S, person, step) {
+  const c = M.box.getCenter(new THREE.Vector3()), n = S.S, found = [];
+  const cent = (t) => { const o = new THREE.Vector3(); for (let k = 0; k < 3; k++) { const v = M.tri[t * 3 + k] * 3; o.x += M.pos[v] / 3; o.y += M.pos[v + 1] / 3; o.z += M.pos[v + 2] / 3; } return o; };
+  const at = (ids, q) => { const x = Math.round(q.x * n), y = Math.round(q.y * n); for (let r = 0; r < 8; r++) for (const [a, b] of [[r, 0], [-r, 0], [0, r], [0, -r]]) { const i = ids[(y + b) * n + x + a]; if (i >= 0) return cent(i); } return null; };
+  const read = (s, L) => {
+    const [l, r, u, d] = [234, 454, 10, 152].map(i => at(s.ids, L[i]));
+    if (!l || !r || !u || !d) return null;
+    const q = (i) => new THREE.Vector3(L[i].x, -L[i].y, -L[i].z); // yön, noktaların tahmini derinliğinden (bakış uzayı)
+    const dir = q(454).sub(q(234)).cross(q(10).sub(q(152))).normalize().transformDirection(S.cam.matrixWorld), h = u.distanceTo(d), w = l.distanceTo(r);
+    if (w < h * 0.35 || w > h * 1.8 || h < M.size * 0.015) return null;
+    return { ear: l.clone().add(r).multiplyScalar(0.5), c: l.add(r).add(u).add(d).multiplyScalar(0.25), dir, h, w, side: Math.abs((L[1].x - L[234].x) - (L[454].x - L[1].x)) / Math.abs(L[454].x - L[234].x) };
+  };
+  const zoomed = (f, r) => S.look(f.c.clone().addScaledVector(f.dir, -f.h * 0.3), f.dir, f.h * r).shoot();
+  for (let a = 0; a < 12; a++) {
+    await step(a / 14);
+    const s = S.look(c, dirOf(a * 30, 8), M.size * 0.42).shoot();
+    for (const L of person.face.detect(s.image).faceLandmarks) { const f = read(s, L); if (f) found.push(f); }
+  }
+  // tam boy figürde yüz küçük kalır: üst kısma yakından da bak
+  if (!found.length) {
+    const h = M.box.max.z - M.box.min.z, top = c.clone(); top.z = M.box.max.z - h * 0.16;
+    for (let a = 0; a < 12; a++) {
+      await step(1);
+      const s = S.look(top, dirOf(a * 30, 5), h * 0.24).shoot();
+      for (const L of person.face.detect(s.image).faceLandmarks) { const f = read(s, L); if (f) found.push(f); }
+    }
+  }
+  found.sort((a, b) => a.side - b.side);
+  const faces = [];
+  for (const f of found) {
+    if (faces.length > 3 || faces.some(g => g.c.distanceTo(f.c) < Math.max(f.h, g.h))) continue;
+    let ok = null;
+    for (let k = 0; k < 3; k++) { // yakından ve tam karşıdan yeniden bak
+      f.dir.z = Math.max(-0.5, Math.min(0.5, f.dir.z)); f.dir.normalize();
+      const s = zoomed(f, 1.25), cam = S.cam.clone(), L = person.face.detect(s.image).faceLandmarks[0], g = L && read(s, L);
+      if (!g) break;
+      if (!ok || g.side < ok.side) ok = { ...g, L, shot: s, cam };
+      Object.assign(f, g);
+      if (g.side < 0.06) break;
+    }
+    if (ok && Math.abs(ok.dir.z) < 0.75) faces.push(ok);
+  }
+  return faces;
+}
+function flipImage(im) {
+  const o = new ImageData(im.width, im.height), a = new Uint32Array(im.data.buffer), b = new Uint32Array(o.data.buffer), w = im.width;
+  for (let y = 0; y < im.height; y++) for (let x = 0; x < w; x++) b[y * w + x] = a[y * w + w - 1 - x];
+  return o;
+}
+function classVotes(M, pr, seg, vote, w, flip) {
+  const P = seg.confidenceMasks.map(m => m.getAsFloat32Array()), S = 512, k = seg.confidenceMasks[0].width / S;
+  for (let v = 0; v < M.nv; v++) if (pr.cos[v]) { const i = ((pr.py[v] * k) | 0) * seg.confidenceMasks[0].width + (((flip ? S - pr.px[v] : pr.px[v]) * k) | 0); for (let c = 1; c < 6; c++) vote[v * 6 + c] += P[c][i] * pr.cos[v] * w; }
+  seg.close();
+}
+// İki tur: önce gri çizim, sonra ilk tahminin renkleriyle (model renkli görüntüde çok daha emin karar verir)
+async function personVotes(M, S, person, faces, R, step) {
+  const c = M.box.getCenter(new THREE.Vector3()), front = Math.atan2(faces[0].dir.x, -faces[0].dir.y) * 180 / Math.PI;
+  const heads = faces.map(f => ({ f, hc: f.c.clone().addScaledVector(f.dir, -f.h * 0.4).add(new THREE.Vector3(0, 0, f.h * 0.12)), az: Math.atan2(f.dir.x, -f.dir.y) * 180 / Math.PI }));
+  const tall = (M.box.max.z - M.box.min.z) / faces[0].h;
+  let vote = new Float32Array(M.nv * 6);
+  const C = cutTree(R, 0.09), region = (v) => C.of[R.lab[v]];
+  const look = async (w, ...a) => { await step(); const s = S.look(...a).shoot(); const pr = project(M, s, S.cam);
+    classVotes(M, pr, person.seg.segment(s.image), vote, w);
+    if (both) { await step(); classVotes(M, pr, person.seg.segment(flipImage(s.image)), vote, w, true); } // ayna görüntüsü: ışık öbür yandan gelmiş gibi olur
+  };
+  let both = true;
+  const inHead = (v) => { for (const { f, hc } of heads) { const x = M.pos[v * 3] - hc.x, y = M.pos[v * 3 + 1] - hc.y, z = M.pos[v * 3 + 2] - hc.z; if (Math.hypot(x, y) < f.h * 0.85 && z > -f.h * 0.75 && z < f.h * 0.95) return { f, x, y, z }; } return null; };
+  const decide = (last) => { // bölge başına sınıf payları
+    const s = new Float64Array(C.n * 6), a = new Float64Array(C.n), hd = new Float64Array(C.n), hi = new Float64Array(C.n), fr = new Float64Array(C.n);
+    for (let v = 0; v < M.nv; v++) {
+      const r = region(v), w = M.va[v], h = inHead(v);
+      a[r] += w;
+      let sum = 1e-9; for (let k = 1; k < 6; k++) sum += vote[v * 6 + k];
+      for (let k = 1; k < 6; k++) s[r * 6 + k] += w * vote[v * 6 + k] / sum;
+      if (h) { hd[r] += w; if (h.z > h.f.h * 0.38) hi[r] += w; if (h.x * h.f.dir.x + h.y * h.f.dir.y > h.f.h * 0.1) fr[r] += w; }
+    }
+    // el ile tutulan nesneyi ayıran eşik: emin olunmayan gövde bölgelerinin ten payında en büyük boşluk
+    const qs = [];
+    for (let r = 0; r < C.n; r++) if (hd[r] <= a[r] * 0.6 && a[r] > R.total * 0.0005) { const p2 = s[r * 6 + 2] / a[r], p5 = s[r * 6 + 5] / a[r], p4 = s[r * 6 + 4] / a[r]; if (p4 < (p2 + p4 + p5) * 0.76 && p2 + p4 + p5 > 0.05) qs.push(p2 / (p2 + p5)); }
+    qs.sort((x, y) => x - y);
+    let handAt = 0.36, gap = 0.06;
+    for (let i = 1; i < qs.length; i++) { const mid = (qs[i] + qs[i - 1]) / 2; const g = (qs[i] - qs[i - 1]) * (1.3 - mid); if (mid > 0.15 && mid < 0.36 && g > gap) { gap = g; handAt = mid; } }
+    const unsure = [];
+    const out = new Uint8Array(C.n), sure = new Float32Array(C.n), prob = [];
+    for (let r = 0; r < C.n; r++) {
+      const p = [0, 1, 2, 3, 4, 5].map(k => s[r * 6 + k]), see = p.reduce((x, y) => x + y, 0);
+      if (see < a[r] * 0.03) { prob.push(null); continue; } // hiç görünmeyen yüz: sonra komşusundan alır
+      for (let k = 1; k < 6; k++) p[k] /= see;
+      const head = hd[r] > a[r] * 0.6;
+      if (head) { // başta: tepedeki ya da yüzün arkasındaki "kıyafet/diğer" büyük olasılıkla saçtır
+        const back = 1 - fr[r] / a[r], topShare = hi[r] / a[r], hairy = Math.max(topShare, back * 0.6);
+        p[1] += hairy * (p[5] + p[2] * topShare + p[4] * topShare) + topShare * 0.35;
+        p[5] *= 1 - hairy; p[4] *= 1 - topShare; p[2] *= 1 - topShare; p[3] *= 1 - topShare * 0.7;
+      }
+      let b = 4; for (let k = 1; k < 6; k++) if (p[k] > p[b]) b = k;
+      if (!head && b !== 3 && b !== 1 && p[4] < 0.72) { b = p[2] > (p[2] + p[5]) * handAt ? 2 : 5; unsure.push(r); } // gövdede emin olunmayan yer kıyafet değildir: el ya da tutulan nesne
+      out[r] = b; sure[r] = p[b]; prob.push(p);
+    }
+    // zayıf sınırla bitişik bölgeler aynı şeydir: el/nesne kararı, aradaki çizgi silikse komşuya doğru kayar
+    const link = new Map(), un = new Set(unsure);
+    for (let e = 0; e < M.ea.length; e++) {
+      const x = region(M.ea[e]), y = region(M.eb[e]);
+      if (x === y) continue;
+      const w = Math.max(0, 0.24 - Math.max(R.g[M.ea[e]], R.g[M.eb[e]]));
+      for (const [i, j] of [[x, y], [y, x]]) if (un.has(i)) { let l = link.get(i); if (!l) link.set(i, l = { n: 0, to: new Map() }); l.n++; l.to.set(j, (l.to.get(j) || 0) + w); }
+    }
+    for (let it = 0; it < 3; it++) for (const i of unsure) {
+      const l = link.get(i), p = prob[i];
+      if (!l) continue;
+      let pull = 0;
+      for (const [j, w] of l.to) if (out[j] === 5) pull += w; else if (out[j] === 2) pull -= w;
+      out[i] = p[2] > (p[2] + p[5]) * (handAt + 5 * pull / l.n) ? 2 : 5;
+    }
+    for (let it = 0; it < 6 && prob.includes(null); it++) { // görünmeyenler: en uzun sınırı paylaştığı komşunun sınıfı
+      const best = new Map();
+      for (let e = 0; e < M.ea.length; e++) for (const [x, y] of [[region(M.ea[e]), region(M.eb[e])], [region(M.eb[e]), region(M.ea[e])]]) if (x !== y && !prob[x] && prob[y]) { let m = best.get(x); if (!m) best.set(x, m = new Float64Array(6)); m[out[y]]++; }
+      if (!best.size) break;
+      for (const [x, m] of best) { out[x] = m.indexOf(Math.max(...m)); prob[x] = [0, 0, 0, 0, 0, 0]; }
+    }
+    prob.forEach((p, i) => { if (!p) out[i] = 4; });
+    return { cls: out, sure, prob, area: a, head: hd };
+  };
+  const ring = [0, 45, -45, 90, -90, 135, -135, 180];
+  const passes = async (w) => {
+    for (const a of ring) await look(w, c, dirOf(front + a, 8), M.size * 0.42);
+    for (const { f, hc, az } of heads) for (const a of [0, 50, -50, 105, -105, 180]) await look(w * 0.8, hc, dirOf(az + a, 5), f.h * 1.6);
+    if (tall > 5) for (const a of [0, 60, -60, 180]) { const u = c.clone(); u.z = M.box.max.z - faces[0].h * 2; await look(w * 0.7, u, dirOf(front + a, 5), faces[0].h * 2.6); }
+  };
+  await passes(1);
+  let d = decide();
+  const lin = [[0.4, 0.4, 0.4], [0.03, 0.015, 0.01], [0.62, 0.33, 0.22], [0.62, 0.33, 0.22], [0.06, 0.12, 0.4], [0.4, 0.4, 0.4]];
+  S.paint((t, v) => { const r = region(v); return d.sure[r] > 0.72 || d.head[r] > d.area[r] * 0.6 ? lin[d.cls[r]] : lin[0]; }); // emin olunmayan yer gri kalır
+  both = false;
+  const first = vote; vote = new Float32Array(M.nv * 6);
+  await passes(1);
+  for (let i = 0; i < vote.length; i++) vote[i] = vote[i] * 0.6 + first[i] * (i % 6 === 2 || i % 6 === 5 ? 0.6 : 0.2);
+  d = decide(true);
+  S.paint(() => [0.45, 0.45, 0.45]);
+  return { ...d, C, region, vote, heads, front };
+}
+
+// --- gözlük: göz hizasında ince kalan yüzey (içeri doğru ışın hemen karşı yüze çarpar) ---
+function thinNear(M, f, limit) {
+  const thin = new Uint8Array(M.nv), ray = new THREE.Ray(), eye = f.eye || f.c;
+  for (const it of M.items) {
+    const bvh = bvhOf(it.part), off = it.off;
+    for (let v = it.v0; v < it.v0 + it.nv; v++) {
+      const j = v * 3, x = M.pos[j] - eye.x, y = M.pos[j + 1] - eye.y, z = M.pos[j + 2] - eye.z;
+      if (Math.abs(z) > f.h * 0.3 || Math.hypot(x, y) > f.h * 0.95 || x * f.dir.x + y * f.dir.y < -f.h * 0.75) continue;
+      ray.direction.set(-M.nrm[j], -M.nrm[j + 1], -M.nrm[j + 2]);
+      ray.origin.set(M.pos[j] - off.x, M.pos[j + 1] - off.y, M.pos[j + 2] - off.z).addScaledVector(ray.direction, f.h * 1e-3);
+      const h = bvh.raycastFirst(ray, THREE.DoubleSide, 0, limit);
+      thin[v] = h ? 2 : 1;
+    }
+  }
+  return thin;
+}
+
+// --- bütün çözümleme ---
+class Iptal extends Error {}
+async function analyzeModel(model, onStep) {
+  const M = autoMesh(model), S = shotScene(M);
+  try {
+    for (const it of M.items) { it.off = partOffset(it.part, new THREE.Vector3()); bvhOf(it.part); }
+    onStep(0.01, 'Tanıma modelleri indiriliyor…');
+    const person = await loadPerson().catch(e => { console.warn('Figür tanıma yüklenemedi:', e); return null; });
+    const faces = person ? await findFaces(M, S, person, async (p) => { onStep(0.04 + p * 0.06, 'Yüz aranıyor…'); await tick(); }) : [];
+    const cad = faces.length ? null : facetTree(M); // keskin kenarlı modelde kenarlar yeter, büyük model inmez
+    const sam = cad ? null : await loadSam((p) => onStep(0.1 + p * 0.07, `Tanıma modelleri indiriliyor… %${Math.round(p * 100)}`)).catch(e => { if (e instanceof Iptal) throw e; console.warn('Parça ayırma modeli yüklenemedi:', e); return null; });
+    // parçalara ayırma: model birçok yönden çizilir, her görünümdeki parça sınırları yüzeye işlenir
+    const c = M.box.getCenter(new THREE.Vector3()), front = faces.length ? Math.atan2(faces[0].dir.x, -faces[0].dir.y) * 180 / Math.PI : 0, R0 = M.size * 0.42;
+    const views = [];
+    const ring = sam?.gpu ? [0, 45, -45, 90, -90, 135, -135, 180] : [0, 60, -60, 120, -120, 180];
+    for (const a of ring) views.push([c, dirOf(front + a, 10), R0]);
+    views.push([c, dirOf(front + 20, 55), R0], [c, dirOf(front, -50), R0]);
+    for (const f of faces.slice(0, 2)) {
+      const az = Math.atan2(f.dir.x, -f.dir.y) * 180 / Math.PI, hc = f.c.clone().addScaledVector(f.dir, -f.h * 0.4).add(new THREE.Vector3(0, 0, f.h * 0.12));
+      if (f.h < R0 * 0.75) for (const a of sam?.gpu ? [0, 55, -55, 110, -110, 180] : [0, 90, -90, 180]) views.push([hc, dirOf(az + a, 8), f.h * 1.05]);
+    }
+    // görünümler sırayla birikir: durdurulup yeniden başlatılırsa kaldığı yerden sürer
+    const key = [M.ea.length, views.length, M.pos[0], M.pos[M.pos.length - 1]].join();
+    if (model.votes?.key !== key) model.votes = { key, B: new Float32Array(M.ea.length), W: new Float32Array(M.ea.length), next: 0 };
+    const { B, W } = model.votes;
+    if (sam && !cad) for (let i = model.votes.next; i < views.length; i++) {
+      onStep(0.17 + i / views.length * 0.53, `Model parçalara ayrılıyor… ${i + 1}/${views.length}`); await tick();
+      const s = S.look(...views[i]).shoot(), cam = S.cam.clone();
+      edgeVotes(M, project(M, s, cam), await samMasks(sam, s, sam.gpu ? 26 : 16), B, W);
+      model.votes.next = i + 1;
+    }
+    onStep(0.7, 'Bölgeler birleştiriliyor…'); await tick();
+    const R = cad || regionTree(M, B, W, !!sam);
+    const A = { model, M, R, faces, regions: [], limit: 0.12, person: !!faces.length };
+    if (faces.length) {
+      let k = 0;
+      const tall = (M.box.max.z - M.box.min.z) / faces[0].h, total = (8 + Math.min(4, faces.length) * 6 + (tall > 5 ? 4 : 0)) * 3;
+      const D = await personVotes(M, S, person, faces, R, async () => { onStep(0.7 + 0.25 * Math.min(1, k++ / total), 'Saç, ten ve kıyafet tanınıyor…'); await tick(); });
+      personRegions(A, D);
+      const have = new Set();
+      for (const f of faces) { f.map = faceMap(f); for (const l of f.map.lv[0].d) have.add(l); }
+      A.skin = A.regions.find(r => r.kind === 'ten')?.id ?? -1;
+      if (A.skin >= 0) for (const l of [1, 2, 4, 3]) if (have.has(l)) { const id = addRegion(A, FACE_KIND[l], KIND[FACE_KIND[l]]); Object.assign(A.regions[id], { face: true, near: new Map(), c: faces[0].c }); }
+      if (A.skin < 0) A.faces = []; else for (const f of faces) faceTris(A, f);
+    } else plainRegions(A);
+    onStep(0.96, 'Boyanıyor…'); await tick();
+    model.edit.auto = A; model.votes = null;
+    return A;
+  } finally { S.dispose(); }
+}
+const KIND = { sac: 'Saç', ten: 'Yüz, boyun', el: 'Eller', gozluk: 'Gözlük', kiyafet: 'Kıyafet', nesne: 'Eldeki nesne', aksesuar: 'Aksesuar', goz: 'Göz akı', iris: 'Göz bebeği', kas: 'Kaş', dudak: 'Dudak', bolge: 'Bölge' };
+function addRegion(A, kind, name) { A.regions.push({ id: A.regions.length, kind, name, slot: 0, area: 0 }); return A.regions.length - 1; }
+function personRegions(A, D) {
+  const { M, R, faces } = A, rl = new Int32Array(M.nv).fill(-1), total = R.total;
+  const fine = cutTree(R, 0.03), thinA = new Float64Array(fine.n), nearA = new Float64Array(fine.n), fa = new Float64Array(fine.n);
+  for (const f of faces) {
+    const t = thinNear(M, f, f.h * 0.085);
+    for (let v = 0; v < M.nv; v++) if (t[v]) { const r = fine.of[R.lab[v]]; nearA[r] += M.va[v]; if (t[v] === 2) thinA[r] += M.va[v]; }
+  }
+  for (let v = 0; v < M.nv; v++) fa[fine.of[R.lab[v]]] += M.va[v];
+  const glass = Array.from({ length: fine.n }, (_, r) => nearA[r] > fa[r] * 0.8 && thinA[r] > nearA[r] * 0.6);
+  // sap ve çerçevede kalan boşluklar: gözlüğe değen ince yüzey kulağa kadar izlenir
+  const gl = new Uint8Array(M.nv);
+  for (const f of faces) {
+    const t = thinNear(M, f, f.h * 0.05), todo = [];
+    let z0 = Infinity, z1 = -Infinity;
+    for (let v = 0; v < M.nv; v++) if (t[v] && glass[fine.of[R.lab[v]]]) { gl[v] = 1; todo.push(v); const z = M.pos[v * 3 + 2]; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+    while (todo.length) {
+      const v = todo.pop();
+      for (let i = M.deg[v]; i < M.deg[v + 1]; i++) {
+        const q = M.nb[i], j = q * 3;
+        if (gl[q] || t[q] !== 2 || M.pos[j + 2] < z0 || M.pos[j + 2] > z1 || (M.pos[j] - f.ear.x) * f.dir.x + (M.pos[j + 1] - f.ear.y) * f.dir.y < -f.h * 0.06) continue;
+        gl[q] = 1; todo.push(q);
+      }
+    }
+    // başa yapışık sap: bulunan ucun doğrultusu kulağa kadar uzatılır
+    const L = Math.hypot(f.dir.x, f.dir.y), dx = f.dir.x / L, dy = f.dir.y / L;
+    const arms = [];
+    for (const sg of [1, -1]) {
+      const at = (v) => { const x = M.pos[v * 3] - f.ear.x, y = M.pos[v * 3 + 1] - f.ear.y; return [x * dx + y * dy, (x * dy - y * dx) * sg, M.pos[v * 3 + 2]]; }, side = [];
+      for (let v = 0; v < M.nv; v++) if (gl[v]) { const p = at(v); if (p[1] > f.w * 0.3) side.push(p); }
+      if (side.length < 20) continue;
+      const front = Math.max(...side.map(p => p[0])), a = front - f.h * 0.55, b = front - f.h * 0.15, bins = [[], []], mid = (a + b) / 2;
+      for (const p of side) if (p[0] > a && p[0] < b) bins[p[0] < mid ? 0 : 1].push(p);
+      if (bins.some(k => k.length < 5)) continue; // sap yok
+      const q = (k, i, u) => { const l = bins[k].map(p => p[i]).sort((x, y) => x - y); return l[Math.round((l.length - 1) * u)]; }, c = [(a + mid) / 2, (mid + b) / 2];
+      const line = (i, u) => { const y0 = q(0, i, u), y1 = q(1, i, u), k = Math.max(-0.4, Math.min(0.4, (y1 - y0) / (c[1] - c[0]))); return (x) => y0 + (x - c[0]) * k; };
+      const out = line(1, 0.9), top = line(2, 0.95), bot = line(2, 0.05), step = f.h * 0.03, rows = [];
+      for (let v = 0; v < M.nv; v++) { const p = at(v), i = Math.floor((mid - p[0]) / step); if (i >= 0 && i < 24 && p[1] > f.w * 0.25 && p[2] > bot(p[0]) - f.h * 0.012 && p[2] < top(p[0]) + f.h * 0.012) (rows[i] ||= []).push([v, p]); }
+      let stop = 0; // önden arkaya: yüzey dışarı taşınca kulak başlamıştır
+      while (stop < 24 && !(rows[stop] || []).some(([, p]) => p[1] > out(p[0]) + f.h * 0.04)) stop++;
+      arms.push({ rows, out, stop });
+    }
+    const stop = Math.min(...arms.map(a => a.stop)); // iki sap aynı yerde biter
+    for (const { rows, out } of arms) for (let i = 0; i < stop; i++) for (const [v, p] of rows[i] || []) if (!gl[v] && p[1] > out(p[0]) - f.h * 0.035) gl[v] = 2;
+  }
+  // kıyafet: büyük parçalar ayrı ayrı listelenir (kapüşon, ceket…)
+  const big = cutTree(R, 0.2), clothArea = new Map(), map = new Map();
+  for (let v = 0; v < M.nv; v++) if (D.cls[D.region(v)] === 4) { const b = big.of[R.lab[v]]; clothArea.set(b, (clothArea.get(b) || 0) + M.va[v]); }
+  const cloths = [...clothArea].sort((a, b) => b[1] - a[1]).slice(0, 6).filter((x, i) => !i || x[1] > total * 0.02);
+  const under = (v) => faces.some(f => { const x = M.pos[v * 3] - f.c.x + f.dir.x * f.h * 0.3, y = M.pos[v * 3 + 1] - f.c.y + f.dir.y * f.h * 0.3; return Math.hypot(x, y) < f.h * 0.75 && Math.abs(M.pos[v * 3 + 2] - f.c.z) < f.h * 1.3; }); // boyun
+  const id = (kind, name) => { const k = kind + (name || ''); if (!map.has(k)) map.set(k, addRegion(A, kind, name || KIND[kind])); return map.get(k); };
+  if (cloths.length) cloths.forEach(([b], i) => map.set('c' + b, addRegion(A, 'kiyafet', cloths.length > 1 ? `Kıyafet ${i + 1}` : 'Kıyafet')));
+  for (let v = 0; v < M.nv; v++) {
+    const r = D.region(v), k = D.cls[r], head = D.head[r] > D.area[r] * 0.6;
+    if (gl[v] && (k === 3 || k === 5 || k === 2 || (head && gl[v] === 1))) rl[v] = id('gozluk');
+    else if (k === 1) rl[v] = id('sac');
+    else if (k === 3) rl[v] = id('ten');
+    else if (k === 2) rl[v] = head || under(v) ? id('ten') : id('el');
+    else if (k === 5) rl[v] = id(head ? 'aksesuar' : 'nesne');
+    else rl[v] = map.get('c' + big.of[R.lab[v]]) ?? map.get('c' + cloths[0][0]);
+  }
+  A.rl = rl;
+  dropCrumbs(A, total * 0.0012);
+  finishRegions(A);
+  const el = A.regions.find(r => r.kind === 'el');
+  if (el && el.area > total * 0.25) el.name = 'Vücut'; // giysisiz figür
+}
+function plainRegions(A, limit = 0) { // limit: bölme inceliği (0: kendisi seçer)
+  const { M, R } = A, N = R.byTri ? M.nt : M.nv, rl = new Int32Array(N), at = (limit) => {
+    const C = cutTree(R, limit), share = new Float64Array(C.n);
+    for (let l = 0; l < R.leaves; l++) share[C.of[l]] += R.area[l];
+    return { C, share, big: [...share].filter(x => x > R.total * 0.004).length };
+  };
+  let lim = limit || (R.byTri ? 0.27 : 0.06), k = at(lim);
+  while (!limit && k.big > 14 && lim < 0.6) k = at(lim *= 1.25); // en çok 14 kayda değer bölge
+  while (!limit && R.byTri && k.big < 2 && lim > 0.02) k = at(lim *= 0.7); // tek dışbükey gövde: yüzleri ayrı ayrı
+  A.limit = lim;
+  const { C, share } = k, order = [...share.keys()].sort((a, b) => share[b] - share[a]), id = new Int32Array(C.n);
+  order.forEach((c, i) => { id[c] = i < 23 ? addRegion(A, 'bolge', `Bölge ${i + 1}`) : 23; });
+  if (order.length > 23) addRegion(A, 'bolge', 'Küçük parçalar');
+  for (let i = 0; i < N; i++) rl[i] = id[C.of[R.lab[i]]];
+  A.rl = rl;
+  if (!R.byTri) dropCrumbs(A, R.total * 0.0005);
+  finishRegions(A);
+  A.twin = twins(A);
+}
+// Sağ–sol (ya da ön–arka) bakışık modelde birbirinin aynası olan bölgeler: bölge → eş kümesi (aynı rengi alırlar)
+function twins(A) {
+  const { M, regions } = A, c = M.box.getCenter(new THREE.Vector3()), by = regions.map(() => []), p = new THREE.Vector3(), hit = {};
+  for (let t = 0; t < M.nt; t++) by[triRegion(A, t)].push(t);
+  let best = null;
+  for (const ax of ['x', 'y']) {
+    let far = 0, all = 0;
+    const to = regions.map((r, i) => {
+      const tally = new Map(), list = by[i], step = Math.max(1, Math.floor(list.length / 60));
+      for (let k = 0; k < list.length; k += step) {
+        const t = list[k];
+        p.set(0, 0, 0);
+        for (let j = 0; j < 3; j++) { const v = M.tri[t * 3 + j] * 3; p.x += M.pos[v] / 3; p.y += M.pos[v + 1] / 3; p.z += M.pos[v + 2] / 3; }
+        p[ax] = 2 * c[ax] - p[ax];
+        let d = Infinity, g = -1;
+        for (const it of M.items) { const h = bvhOf(it.part).closestPointToPoint(p.clone().sub(it.off), hit); if (h && h.distance < d) { d = h.distance; g = it.t0 + h.faceIndex; } }
+        all++;
+        if (d > M.size * 0.012) far++; else { const q = triRegion(A, g); tally.set(q, (tally.get(q) || 0) + 1); }
+      }
+      const n = Math.ceil(list.length / step), top = [...tally].sort((a, b) => b[1] - a[1])[0];
+      return top && top[1] > n * 0.6 ? top[0] : i;
+    });
+    if (far < all * 0.1 && (!best || far < best.far)) best = { far, to };
+  }
+  const up = regions.map((_, i) => i), root = (i) => { while (up[i] !== i) i = up[i]; return i; };
+  if (best) best.to.forEach((q, i) => { up[root(i)] = root(q); });
+  return up.map((_, i) => root(i));
+}
+// Kopuk kırıntılar (birkaç üçgenlik adacıklar) en uzun sınırı paylaştığı komşusuna katılır; boş kalan bölge listeden çıkar
+function dropCrumbs(A, limit) {
+  const { M, rl } = A;
+  for (let pass = 0; pass < 2; pass++) {
+    const of = new Int32Array(M.nv).fill(-1), todo = [];
+    let n = 0;
+    const comp = [];
+    for (let s = 0; s < M.nv; s++) {
+      if (of[s] >= 0) continue;
+      const c = { area: 0, near: new Map(), kind: A.regions[rl[s]].kind }; of[s] = n; todo.push(s);
+      while (todo.length) { const v = todo.pop(); c.area += M.va[v]; for (let i = M.deg[v]; i < M.deg[v + 1]; i++) { const q = M.nb[i]; if (rl[q] !== rl[s]) c.near.set(rl[q], (c.near.get(rl[q]) || 0) + 1); else if (of[q] < 0) { of[q] = n; todo.push(q); } } }
+      comp.push(c); n++;
+    }
+    const to = comp.map(c => (c.near.size && c.area < (c.kind === 'gozluk' ? limit * 0.05 : c.kind === 'aksesuar' ? limit * 3 : limit) ? [...c.near].reduce((a, b) => (b[1] > a[1] ? b : a))[0] : -1));
+    for (let v = 0; v < M.nv; v++) if (to[of[v]] >= 0) rl[v] = to[of[v]];
+  }
+  const used = new Set(rl), id = new Map();
+  A.regions = A.regions.filter(r => used.has(r.id)); A.regions.forEach((r, i) => { id.set(r.id, i); r.id = i; });
+  for (let v = 0; v < M.nv; v++) rl[v] = id.get(rl[v]);
+}
+function finishRegions(A) { // alan, orta nokta, komşuluk + kenarları yumuşatan köşe puanları
+  const { M, rl, regions } = A, K = regions.length;
+  for (const r of regions) { r.area = 0; r.c = new THREE.Vector3(); r.near = new Map(); }
+  if (A.R.byTri) { // sınırlar zaten üçgen kenarlarında
+    for (let t = 0; t < M.nt; t++) {
+      const r = regions[rl[t]], w = M.area[t] / 3;
+      r.area += w * 3;
+      for (let k = 0; k < 3; k++) { const j = M.tri[t * 3 + k] * 3; r.c.x += M.pos[j] * w; r.c.y += M.pos[j + 1] * w; r.c.z += M.pos[j + 2] * w; const f = M.adj[t * 3 + k], q = f < 0 ? rl[t] : rl[(f / 3) | 0]; if (q !== rl[t]) r.near.set(q, (r.near.get(q) || 0) + 1); }
+    }
+    for (const r of regions) r.c.multiplyScalar(1 / (r.area || 1));
+    return;
+  }
+  for (let v = 0; v < M.nv; v++) { const r = regions[rl[v]], w = M.va[v]; r.area += w; r.c.x += M.pos[v * 3] * w; r.c.y += M.pos[v * 3 + 1] * w; r.c.z += M.pos[v * 3 + 2] * w; }
+  for (const r of regions) r.c.multiplyScalar(1 / (r.area || 1));
+  for (let e = 0; e < M.ea.length; e++) { const a = rl[M.ea[e]], b = rl[M.eb[e]]; if (a !== b) { regions[a].near.set(b, (regions[a].near.get(b) || 0) + 1); regions[b].near.set(a, (regions[b].near.get(a) || 0) + 1); } }
+  const F = new Float32Array(M.nv * K);
+  for (let v = 0; v < M.nv; v++) F[v * K + rl[v]] = 1;
+  smoothField(M, F, M.edge < A.M.size * 0.004 ? 4 : 2, K);
+  A.F = F; A.K = K;
+}
+
+// Köşe puanlarından bölge: puan üçgen içinde doğrusal değişir, sınır üçgeni düzgün bir çizgiyle keser
+class FieldCls {
+  constructor(A, pick) { this.A = A; this.pick = pick; this.single = -9; } // pick(bölge) → filament ya da −1 (dokunma)
+  begin(t) { // t: ağdaki üçgen; STK[0..9] köşeleri hazır
+    const { F, K, M } = this.A, a = M.tri[t * 3] * K, b = M.tri[t * 3 + 1] * K, c = M.tri[t * 3 + 2] * K, P = STK;
+    this.ks = []; this.s = [];
+    for (let k = 0; k < K; k++) { const x = F[a + k], y = F[b + k], z = F[c + k]; if (x + y + z > 0.02) { this.ks.push(k); this.s.push(x, y - x, z - x); } }
+    const ux = P[3] - P[0], uy = P[4] - P[1], uz = P[5] - P[2], vx = P[6] - P[0], vy = P[7] - P[1], vz = P[8] - P[2];
+    const uu = ux * ux + uy * uy + uz * uz, vv = vx * vx + vy * vy + vz * vz, uv = ux * vx + uy * vy + uz * vz, d = uu * vv - uv * uv || 1e-30;
+    this.o = [P[0], P[1], P[2]];
+    this.g = [(vv * ux - uv * vx) / d, (vv * uy - uv * vy) / d, (vv * uz - uv * vz) / d]; this.h = [(uu * vx - uv * ux) / d, (uu * vy - uv * uy) / d, (uu * vz - uv * uz) / d];
+  }
+  at(x, y, z) {
+    const { o, g, h, s, ks } = this; x -= o[0]; y -= o[1]; z -= o[2];
+    const u = x * g[0] + y * g[1] + z * g[2], v = x * h[0] + y * h[1] + z * h[2];
+    let b = 0, bv = -1;
+    for (let i = 0, j = 0; i < ks.length; i++, j += 3) { const q = s[j] + u * s[j + 1] + v * s[j + 2]; if (q > bv) { bv = q; b = ks[i]; } }
+    return b;
+  }
+  tri(P, o) {
+    const a = this.pick(this.at(P[o], P[o + 1], P[o + 2]));
+    if (this.pick(this.at(P[o + 3], P[o + 4], P[o + 5])) !== a || this.pick(this.at(P[o + 6], P[o + 7], P[o + 8])) !== a) return MIX;
+    return a;
+  }
+  point(x, y, z) { return this.pick(this.at(x, y, z)); }
+}
+// Yüz ayrıntıları: yakın çekimdeki nokta çizgileri tuvale çizilir, aynı kameradan yüzeye izdüşürülür
+const FACE = {
+  goz: [[33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246], [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398]],
+  kas: [[70, 63, 105, 66, 107, 55, 65, 52, 53, 46], [300, 293, 334, 296, 336, 285, 295, 282, 283, 276]],
+  dudak: [[61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185]],
+  iris: [[468, 469], [473, 474]],
+};
+function faceMap(f) { // etiket: 1 göz, 2 iris, 3 dudak, 4 kaş
+  const n = 1024, cv = document.createElement('canvas'); cv.width = cv.height = n;
+  const g = cv.getContext('2d', { willReadFrequently: true }), L = f.L, mm = f.h / Math.hypot((L[10].x - L[152].x) * n, (L[10].y - L[152].y) * n); // pikselin mm karşılığı
+  const poly = (ids) => { g.beginPath(); ids.forEach((i, k) => (k ? g.lineTo(L[i].x * n, L[i].y * n) : g.moveTo(L[i].x * n, L[i].y * n))); g.closePath(); };
+  const lab = new Uint8Array(n * n), stamp = (v) => { const d = g.getImageData(0, 0, n, n).data; for (let i = 0; i < lab.length; i++) if (d[i * 4 + 3] > 127) lab[i] = v; g.clearRect(0, 0, n, n); };
+  const wide = (a, b) => Math.hypot((L[a].x - L[b].x) * n, (L[a].y - L[b].y) * n) * mm;
+  for (const p of FACE.kas) { poly(p); g.fill(); }
+  stamp(4);
+  if (wide(61, 291) > 2.5) { poly(FACE.dudak[0]); g.fill(); stamp(3); }
+  if (wide(33, 133) > 2) {
+    for (const p of FACE.goz) { poly(p); g.fill(); }
+    stamp(1);
+    if (L.length > 477) {
+      for (let k = 0; k < 2; k++) {
+        const [c, e] = FACE.iris[k], r = Math.max(Math.hypot((L[c].x - L[e].x) * n, (L[c].y - L[e].y) * n), 0.45 / mm);
+        g.save(); poly(FACE.goz[k]); g.clip(); g.beginPath(); g.arc(L[c].x * n, L[c].y * n, r, 0, 7); g.fill(); g.restore();
+      }
+      stamp(2);
+    }
+  }
+  return new LabelMap(n, n, lab);
+}
+class FaceCls extends AreaCls {
+  constructor(map, mvp, pick) { super(map, mvp, null, -9); this.pick = pick; }
+  tri(P, o) { // tek etiketliyse o, karışıksa böl
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = 0; i < 9; i += 3) { if (!this.proj(P[o + i], P[o + i + 1], P[o + i + 2])) return OUT; const [x, y] = this.s; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const l = this.map.uniform(x0, y0, x1, y1);
+    return l < 0 ? MIX : l ? this.pick(l) : OUT;
+  }
+  point(X, Y, Z) { const l = this.proj(X, Y, Z) ? this.map.at(this.s[0], this.s[1]) : 0; return l ? this.pick(l) : OUT; }
+}
+// yakın çekimde görünen yüzey üçgenleri (gözlük ve saç hariç)
+function faceTris(A, f) {
+  const { M } = A, skip = new Set(A.regions.filter(r => r.kind === 'gozluk' || r.kind === 'sac').map(r => r.id)), set = new Set();
+  for (const t of f.shot.ids) if (t >= 0) set.add(t);
+  // küçük üçgenler pikselden kaçabilir: görünenlerin komşuları da eklenir
+  for (let k = 0; k < 2; k++) for (const t of [...set]) for (let e = 0; e < 3; e++) { const g = M.adj[t * 3 + e]; if (g >= 0) set.add((g / 3) | 0); }
+  f.set = new Set([...set].filter(t => { for (let k = 0; k < 3; k++) if (skip.has(A.rl[M.tri[t * 3 + k]])) return false; const v = M.tri[t * 3] * 3; return M.nrm[v] * f.dir.x + M.nrm[v + 1] * f.dir.y + M.nrm[v + 2] * f.dir.z > 0.05; }));
+  delete f.shot;
+}
+const FACE_KIND = [, 'goz', 'iris', 'dudak', 'kas'];
+function paintFaces(A, pick, only) { // pick(tür) → filament ya da −1
+  const { M } = A;
+  for (const f of A.faces) {
+    const vp = new THREE.Matrix4().multiplyMatrices(f.cam.projectionMatrix, f.cam.matrixWorldInverse);
+    for (const it of M.items) {
+      const cls = new FaceCls(f.map, vp.clone().multiply(new THREE.Matrix4().makeTranslation(it.off.x, it.off.y, it.off.z)), (l) => pick(FACE_KIND[l]));
+      PC = { cls, lim2: Math.min(BOYA.fine, f.h / 220) ** 2, only: only ?? null, lut: slotLut(A.model.edit, it.part) };
+      for (const t of f.set) if (t >= it.t0 && t < it.t0 + it.nt) paintTri(it.part, t - it.t0);
+    }
+  }
+}
+const triRegion = (A, t) => { const { M, rl } = A; if (A.R?.byTri) return rl[t]; const a = rl[M.tri[t * 3]], b = rl[M.tri[t * 3 + 1]], c = rl[M.tri[t * 3 + 2]]; return b === c ? b : a; };
+function paintField(A, pick, only, bulk) {
+  if (A.R?.byTri) { // üçgen üçgen
+    for (const it of A.M.items) {
+      const lut = slotLut(A.model.edit, it.part);
+      PC = { only: only ?? null, lut };
+      if (bulk) recOf(it.pd, true);
+      for (let t = 0; t < it.nt; t++) { const s = pick(A.rl[it.t0 + t]); if (s < 0) continue; const nd = nodeOf(it.pd, t); setNode(it.pd, t, only == null ? s : typeof nd === 'number' ? (okLeaf(nd) ? s : nd) : mapTree(nd, q => (okLeaf(q) ? s : q))); }
+    }
+    return;
+  }
+  const { M, rl } = A, cls = new FieldCls(A, pick);
+  for (const it of M.items) {
+    PC = { cls, lim2: BOYA.fine ** 2, only: only ?? null, lut: slotLut(A.model.edit, it.part) };
+    if (bulk) recOf(it.pd, true);
+    for (let t = 0; t < it.nt; t++) {
+      const g = it.t0 + t, a = M.tri[g * 3] * A.K, b = M.tri[g * 3 + 1] * A.K, c = M.tri[g * 3 + 2] * A.K, r = rl[M.tri[g * 3]];
+      if (A.F[a + r] > 0.98 && A.F[b + r] > 0.98 && A.F[c + r] > 0.98) { // bölgenin içi: bölmeye gerek yok
+        const s = pick(r);
+        if (s < 0) continue;
+        if (only == null) { setNode(it.pd, t, s); continue; }
+      }
+      loadTri(it.part, t, STK, 0);
+      cls.begin(g);
+      const n = it.pd.tri[t];
+      setNode(it.pd, t, paintRec(n === TREE ? it.pd.trees.get(t) : n, 0, 0));
+    }
+  }
+}
+
+// ===================== 8f. RENK SAYISI, RENK SEÇİCİ, OTOMATİK BOYA ARAYÜZÜ =====================
+// --- varsayılan filamentler (AMS: 4 yuva) ---
+const DEFAULTS = (() => {
+  try { const a = JSON.parse(safeGet('stl3mf.filaments')).map(normHex); if (a.length >= 1 && a.length <= MAX_SLOT && a.every(Boolean)) return a; } catch { /* kayıt yok */ }
+  return ['#1E1E1E', '#FFFFFF', '#E8B796', '#C12E1F']; // siyah, beyaz, ten rengi, kırmızı
+})();
+BOYA.max = DEFAULTS.length;
+const lum = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+const activeSlots = (e) => e.filaments.map((_, i) => i + 1).filter(n => !e.mergeTo.has(n));
+// Renksiz dosya: filamentler varsayılan listeden gelir, boyanmamış yer en açık renktir
+function defaultFilaments(parts, pds) {
+  const rgb = DEFAULTS.map(hexRgb), base = rgb.reduce((b, c, i) => (lum(c) > lum(rgb[b]) ? i : b), 0) + 1, to = (s) => (s === 1 ? base : s);
+  for (const p of parts) p.slotBase = to(p.slotBase);
+  for (const pd of pds) { if (pd.raw) pd.raw = pd.raw.map(to); for (const [t, node] of pd.trees) pd.trees.set(t, mapTree(node, to)); }
+  return DEFAULTS.map((color, i) => ({ color, type: 'PLA', ...(i + 1 === base ? {} : { auto: true }) }));
+}
+const farFrom = (e, c, d) => e.filaments.every(f => colorDist2(hexRgb(f.color), hexRgb(c)) > d);
+// Eldeki renkler seçilen sayıdan azsa hazır renklerle tamamlar (kullanılmayan çıktıya yazılmaz)
+function readyColors(model) {
+  const e = model.edit;
+  if (e.mixed) return;
+  for (const c of [...DEFAULTS, ...READY]) {
+    if (activeSlots(e).length >= BOYA.max || e.filaments.length >= MAX_SLOT) break;
+    if (farFrom(e, c, 4000)) newFilament(e, c, true);
+  }
+}
+function stepColors(m, d) { // renk sayısını bir artır / azalt; dönüş: değişen filament
+  const e = m.edit, list = activeSlots(e);
+  let n = 0;
+  if (d > 0) {
+    const off = [...e.mergeTo.keys()].filter(k => e.filaments[k - 1].off).pop();
+    if (!off && !canAddFilament(e)) { setStatus(e.mixed ? 'Bu projede karışık filament var; yeni renk eklenemez.' : `En çok ${MAX_SLOT} renk kullanılabilir.`, 'warn'); return 0; }
+    editOp(m, 'renk ekleme', () => {
+      if (off) { e.mergeTo.delete(off); e.filaments[off - 1].off = false; n = off; }
+      else n = newFilament(e, [...DEFAULTS, ...READY, ...DEFAULT_PALETTE].find(c => farFrom(e, c, 2500)) || '#808080', true);
+    });
+  } else {
+    if (list.length < 2) return 0;
+    const areas = slotAreas(m), used = areas.reduce((a, b) => a + b, 0) || 1;
+    n = list.reduce((a, b) => (areas[b - 1] <= areas[a - 1] ? b : a)); // en az kullanılan; eşitse sondaki
+    const rest = list.filter(k => k !== n), to = rest[nearestColor(rest.map(k => hexRgb(e.filaments[k - 1].color)), hexRgb(e.filaments[n - 1].color))];
+    editOp(m, 'renk azaltma', () => { e.mergeTo.set(n, to); e.filaments[n - 1].off = true; });
+    if (areas[n - 1] > used * 1e-6) setStatus(`Renk ${n}, kendisine en yakın olan renk ${to} ile birleşti. ＋ ile geri gelir.`, 'ok');
+  }
+  if (list.length === BOYA.max) BOYA.max += d;
+  STATE.editModelId = m.id;
+  if (!e.filaments[BOYA.col - 1] || e.mergeTo.has(BOYA.col)) BOYA.col = resolveSlot(e, BOYA.col) || 1;
+  BOYA.st.dirty = true;
+  colorsChanged();
+  return n;
+}
+
+// --- renk seçici ---
+const PRESETS = [
+  ['Ten tonları', [['Çok açık ten', '#FBE3D3'], ['Açık ten', '#F3CDB0'], ['Ten rengi', '#E8B796'], ['Buğday', '#D9A07A'], ['Esmer', '#C08260'], ['Koyu', '#9A6242'], ['Çok koyu', '#6F432B'], ['En koyu', '#452A1D']]],
+  ['Bambu PLA Basic', [['Jade White', '#FFFFFF'], ['Beige', '#F7E6DE'], ['Light Gray', '#D1D3D5'], ['Silver', '#A6A9AA'], ['Gray', '#8E9089'], ['Dark Gray', '#545454'], ['Black', '#000000'], ['Blue Grey', '#5B6579'], ['Red', '#C12E1F'], ['Maroon Red', '#9D2235'], ['Magenta', '#EC008C'], ['Hot Pink', '#F5547C'], ['Pink', '#F55A74'], ['Orange', '#FF6A13'], ['Pumpkin Orange', '#FF9016'], ['Sunflower Yellow', '#FEC600'], ['Yellow', '#F4EE2A'], ['Gold', '#E4BD68'], ['Bronze', '#847D48'], ['Brown', '#9D432C'], ['Cocoa Brown', '#6F5034'], ['Bright Green', '#BECF00'], ['Bambu Green', '#00AE42'], ['Mistletoe Green', '#3F8E43'], ['Turquoise', '#00B1B7'], ['Cyan', '#0086D6'], ['Cobalt Blue', '#0056B8'], ['Blue', '#0A2989'], ['Purple', '#5E43B7'], ['Indigo Purple', '#482960']]],
+  ['Bambu PLA Matte', [['Scarlet Red', '#DE4343'], ['Terracotta', '#B15533'], ['Mandarin Orange', '#F99963'], ['Latte Brown', '#D3B7A7'], ['Dark Chocolate', '#4D3324'], ['Dark Brown', '#7D6556'], ['Caramel', '#AE835B'], ['Desert Tan', '#E8DBB7'], ['Bone White', '#CBC6B8'], ['Lemon Yellow', '#F7D959'], ['Dark Green', '#68724D'], ['Apple Green', '#C2E189'], ['Grass Green', '#61C680'], ['Lilac Purple', '#AE96D4'], ['Sakura Pink', '#E8AFCF'], ['Plum', '#950051'], ['Dark Red', '#BB3D43']]],
+];
+const PK = { on: null, hsv: [0, 0, 1], tab: 'hazir', img: null, main: [], recent: (() => { try { return JSON.parse(safeGet('stl3mf.recent')).map(normHex).filter(Boolean).slice(0, 10); } catch { return []; } })() };
+function rgbHsv([r, g, b]) {
+  r /= 255; g /= 255; b /= 255;
+  const v = Math.max(r, g, b), d = v - Math.min(r, g, b);
+  const h = !d ? 0 : v === r ? ((g - b) / d + 6) % 6 : v === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, v ? d / v : 0, v];
+}
+function hsvRgb([h, s, v]) { return [5, 3, 1].map(n => { const k = (n + h / 60) % 6; return Math.round((v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255); }); }
+function sampleButton(hex, title, onclick, label = '') {
+  const b = document.createElement('button');
+  b.className = 'pk-c'; b.style.background = hex; b.title = title; b.setAttribute('aria-label', title); b.dataset.hex = hex; b.textContent = label;
+  b.style.color = lum(hexRgb(hex)) > 140 ? '#000' : '#fff';
+  b.onclick = onclick;
+  return b;
+}
+// o: { title, hex, at: öğe ya da {x, y}, onHex(hex, bitti), model + slot + onSlot(n) (eldeki filamentlerden seçim) }
+function openPicker(o) {
+  PK.on = o;
+  const el = $('picker'), hex = o.hex || '#808080';
+  $('pkTitle').textContent = o.title;
+  $('pkTabs').querySelector('[data-v="fil"]').hidden = !o.onSlot;
+  setHex(hex, false);
+  el.hidden = false;
+  pickerTab(o.onSlot ? 'fil' : PK.tab === 'fil' ? 'hazir' : PK.tab);
+  if (matchMedia('(max-width: 800px)').matches) { el.style.left = el.style.top = ''; return; }
+  const r = o.at?.getBoundingClientRect?.() || { left: o.at?.x ?? 340, right: (o.at?.x ?? 340) + 6, top: o.at?.y ?? 80 };
+  const w = el.offsetWidth, h = Math.min(el.offsetHeight, 520);
+  let x = r.right + 10;
+  if (x + w > innerWidth - 8) x = Math.max(8, r.left - w - 10);
+  el.style.left = x + 'px'; el.style.top = Math.max(8, Math.min(r.top - 20, innerHeight - Math.max(h, 430) - 8)) + 'px';
+}
+function closePicker() { if (!PK.on) return; PK.on = null; $('picker').hidden = true; }
+function pickerTab(v) {
+  PK.tab = v;
+  for (const b of $('pkTabs').children) b.classList.toggle('on', b.dataset.v === v);
+  for (const k of ['fil', 'hazir', 'resim', 'palet']) $('pk_' + k).hidden = k !== v;
+  if (v === 'fil') buildPickSlots();
+  if (v === 'hazir') buildPresets();
+  if (v === 'palet') drawSV();
+  if (v === 'resim') drawPickImage();
+}
+function buildPickSlots() {
+  const o = PK.on, box = $('pkSlots'), e = o.model.edit;
+  box.replaceChildren(...activeSlots(e).map(n => {
+    const f = e.filaments[n - 1], b = sampleButton(f.color, `Filament ${n} (${f.color})`, () => { o.onSlot(n); o.slot = n; setHex(e.filaments[n - 1].color, false); buildPickSlots(); }, n);
+    b.classList.toggle('on', o.slot === n);
+    return b;
+  }));
+}
+function buildPresets() {
+  const box = $('pkPresets'), list = PK.recent.length ? [['Son kullanılanlar', PK.recent.map(h => [h, h])], ...PRESETS] : PRESETS;
+  box.replaceChildren(...list.flatMap(([name, cs]) => {
+    const t = document.createElement('div'), g = document.createElement('div');
+    t.className = 'small muted'; t.textContent = name; g.className = 'pk-grid';
+    g.append(...cs.map(([n, h]) => sampleButton(h, n === h ? h : `${n} (${h})`, () => useHex(h, true))));
+    return [t, g];
+  }));
+}
+function setHex(hex, keepHue = true) { // yalnız göstergeler
+  PK.hex = hex;
+  const hsv = rgbHsv(hexRgb(hex));
+  if (keepHue && (!hsv[1] || !hsv[2])) hsv[0] = PK.hsv[0]; // gri ve siyahta ton kaybolmasın
+  PK.hsv = hsv;
+  $('pkNow').style.background = hex;
+  if (document.activeElement !== $('pkHex')) $('pkHex').value = hex;
+  hexRgb(hex).forEach((v, i) => { const el = $('pk' + 'RGB'[i]); if (document.activeElement !== el) el.value = v; });
+  $('pkHue').value = Math.round(PK.hsv[0]);
+  if (!$('pk_palet').hidden) drawSV();
+}
+function useHex(hex, done, keep = false) { // seç ve uygula
+  const o = PK.on;
+  if (!o) return;
+  if (!keep) setHex(hex);
+  o.onHex(hex, done);
+  if (!done) return;
+  PK.recent = [hex, ...PK.recent.filter(h => h !== hex)].slice(0, 10);
+  safeSet('stl3mf.recent', JSON.stringify(PK.recent));
+}
+function drawSV() {
+  const cv = $('pkSV'), g = cv.getContext('2d'), { width: w, height: h } = cv, [r, gr, b] = hsvRgb([PK.hsv[0], 1, 1]);
+  g.fillStyle = `rgb(${r},${gr},${b})`; g.fillRect(0, 0, w, h);
+  let k = g.createLinearGradient(0, 0, w, 0); k.addColorStop(0, '#fff'); k.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = k; g.fillRect(0, 0, w, h);
+  k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, 'rgba(0,0,0,0)'); k.addColorStop(1, '#000'); g.fillStyle = k; g.fillRect(0, 0, w, h);
+  const x = PK.hsv[1] * w, y = (1 - PK.hsv[2]) * h;
+  for (const [c, l] of [['#000', 4], ['#fff', 2]]) { g.beginPath(); g.arc(x, y, 8, 0, 7); g.strokeStyle = c; g.lineWidth = l; g.stroke(); }
+}
+function dragOn(el, fn) { // fn(x, y, bitti): 0..1
+  const at = (e) => { const r = el.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
+  el.onpointerdown = (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.dataset.drag = 1; fn(...at(e), false); };
+  el.onpointermove = (e) => { if (el.dataset.drag) fn(...at(e), false); };
+  el.onpointerup = (e) => { if (el.dataset.drag) { delete el.dataset.drag; fn(...at(e), true); } };
+  el.onpointercancel = () => { delete el.dataset.drag; };
+}
+async function loadPickImage(file) {
+  let img;
+  try { img = await createImageBitmap(file); } catch { setStatus('Resim açılamadı. PNG veya JPG deneyin.', 'err'); return; }
+  const k = Math.min(1, 1200 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+  cv.width = Math.max(1, Math.round(img.width * k)); cv.height = Math.max(1, Math.round(img.height * k));
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, cv.width, cv.height);
+  PK.img = { cv, g, px: g.getImageData(0, 0, cv.width, cv.height).data, w: cv.width, h: cv.height, at: null };
+  PK.main = imageColors(8);
+  if (PK.on) pickerTab('resim');
+}
+function imageColors(k) { // resmin ana renkleri, çok kullanılandan aza
+  const { px, w, h } = PK.img, bins = new Map(), step = Math.max(1, Math.floor(Math.sqrt(w * h / 60000)));
+  for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) {
+    const i = (y * w + x) * 4, key = (px[i] >> 4) << 8 | (px[i + 1] >> 4) << 4 | px[i + 2] >> 4;
+    let b = bins.get(key); if (!b) bins.set(key, b = [0, 0, 0, 0]);
+    b[0] += px[i]; b[1] += px[i + 1]; b[2] += px[i + 2]; b[3]++;
+  }
+  const list = [...bins.values()].map(b => [b[0] / b[3], b[1] / b[3], b[2] / b[3], b[3]]);
+  const { centers, of } = reduceColors(list, Math.min(k, list.length)), n = centers.map(() => 0);
+  of.forEach((c, i) => { n[c] += list[i][3]; });
+  return centers.map((c, i) => [rgbHex(c), n[i]]).filter(c => c[1]).sort((a, b) => b[1] - a[1]).map(c => c[0]);
+}
+function drawPickImage() {
+  const I = PK.img;
+  $('pkImgBox').hidden = !I;
+  if (!I) return;
+  const cv = $('pkImg');
+  cv.width = I.w; cv.height = I.h;
+  cv.getContext('2d').drawImage(I.cv, 0, 0);
+  $('pkMain').replaceChildren(...PK.main.map(h => sampleButton(h, `Resimdeki ana renk (${h})`, () => useHex(h, true))));
+}
+function pickPixel(fx, fy, done) { // 3×3 piksel ortalaması: gürültüye kapılmaz
+  const I = PK.img, x = Math.min(I.w - 1, Math.floor(fx * I.w)), y = Math.min(I.h - 1, Math.floor(fy * I.h)), s = [0, 0, 0];
+  let n = 0;
+  for (let b = Math.max(0, y - 1); b <= Math.min(I.h - 1, y + 1); b++) for (let a = Math.max(0, x - 1); a <= Math.min(I.w - 1, x + 1); a++) { const i = (b * I.w + a) * 4; s[0] += I.px[i]; s[1] += I.px[i + 1]; s[2] += I.px[i + 2]; n++; }
+  const hex = rgbHex(s.map(v => v / n)), l = $('pkLoupe'), g = l.getContext('2d'), box = $('pkImg').getBoundingClientRect(), par = $('pkImgWrap').getBoundingClientRect();
+  g.imageSmoothingEnabled = false; g.fillStyle = '#fff'; g.fillRect(0, 0, 99, 99);
+  g.drawImage(I.cv, x - 5, y - 5, 11, 11, 0, 0, 99, 99);
+  g.strokeStyle = '#000'; g.lineWidth = 3; g.strokeRect(45, 45, 9, 9); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.strokeRect(45, 45, 9, 9);
+  l.hidden = done; l.style.borderColor = hex;
+  const lx = box.left - par.left + fx * box.width, ly = box.top - par.top + fy * box.height;
+  l.style.left = Math.max(0, Math.min(par.width - 99, lx - 50)) + 'px'; l.style.top = (ly > 115 ? ly - 112 : ly + 18) + 'px';
+  useHex(hex, done);
+}
+// Resmin ana renklerini eldeki filamentlere dağıtır (her filament kendine en yakın rengi alır)
+function filamentsFromImage() {
+  const m = activeEditModel();
+  if (!m || !PK.img) return;
+  const e = m.edit, slots = activeSlots(e), left = imageColors(slots.length), pairs = [];
+  for (const n of slots) for (const c of left) pairs.push([colorDist2(hexRgb(e.filaments[n - 1].color), hexRgb(c)), n, c]);
+  pairs.sort((a, b) => a[0] - b[0]);
+  const got = new Map();
+  for (const [, n, c] of pairs) if (!got.has(n) && ![...got.values()].includes(c)) got.set(n, c);
+  editOp(m, 'resimden renkler', () => { for (const [n, c] of got) e.filaments[n - 1].color = c; });
+  colorsChanged();
+  if (PK.on?.slot && got.has(PK.on.slot)) setHex(got.get(PK.on.slot), false);
+  setStatus('Filamentler resmin ana renklerine ayarlandı. Geri almak için ↶ düğmesine basın.', 'ok');
+}
+function pickSlotColor(m, n, at) { // bir filamentin rengini değiştirir
+  const inp = document.createElement('input');
+  inp.type = 'color'; inp.value = m.edit.filaments[n - 1].color.toLowerCase();
+  colorInput(inp, m, n);
+  openPicker({ title: `Renk ${n}`, hex: m.edit.filaments[n - 1].color, at, slot: n, onHex: (h, done) => { inp.value = h.toLowerCase(); inp.oninput(); if (done) inp.onchange(); } });
+}
+function initPicker() {
+  $('pkClose').onclick = closePicker;
+  for (const b of $('pkTabs').children) b.onclick = () => pickerTab(b.dataset.v);
+  dragOn($('pkSV'), (x, y, done) => { PK.hsv = [PK.hsv[0], x, 1 - y]; const h = rgbHex(hsvRgb(PK.hsv)); showPalette(h); useHex(h, done, true); });
+  const showPalette = (h) => { const k = PK.hsv; setHex(h); PK.hsv = k; drawSV(); };
+  const hue = (done) => { PK.hsv = [+$('pkHue').value, PK.hsv[1], PK.hsv[2]]; const h = rgbHex(hsvRgb(PK.hsv)); showPalette(h); $('pkHue').value = PK.hsv[0]; useHex(h, done, true); };
+  $('pkHue').oninput = () => hue(false); $('pkHue').onchange = () => hue(true);
+  $('pkHex').onchange = (e) => { let v = e.target.value.trim(); if (/^[0-9a-f]{3}$|^[0-9a-f]{6}$/i.test(v)) v = '#' + v; if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + [...v.slice(1)].map(c => c + c).join(''); const h = normHex(v); e.target.blur(); if (h) useHex(h, true); else { setHex(PK.hex); setStatus('Renk kodu #RRGGBB biçiminde olmalı.', 'warn'); } };
+  for (const c of 'RGB') $('pk' + c).onchange = () => { const h = rgbHex([...'RGB'].map(k => +$('pk' + k).value || 0)); document.activeElement?.blur(); useHex(h, true); };
+  $('pkDrop').hidden = !('EyeDropper' in window);
+  $('pkDrop').onclick = async () => { try { const h = normHex((await new window.EyeDropper().open()).sRGBHex); if (h) useHex(h, true); } catch { /* vazgeçildi */ } };
+  $('pkFileBtn').onclick = () => $('pkFile').click();
+  $('pkFile').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) loadPickImage(f); };
+  dragOn($('pkImg'), pickPixel);
+  $('pkFill').onclick = filamentsFromImage;
+  const el = $('picker');
+  el.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); });
+  el.addEventListener('drop', (e) => { e.preventDefault(); e.stopPropagation(); $('dropzone').classList.remove('on'); const f = e.dataTransfer.files[0]; if (f) loadPickImage(f); });
+  window.addEventListener('paste', (e) => { if (!PK.on) return; const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); loadPickImage(f); } });
+  window.addEventListener('keydown', (e) => { if (PK.on && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closePicker(); } }, true);
+  window.addEventListener('pointerdown', (e) => { if (PK.on && !el.contains(e.target)) closePicker(); }, true);
+}
+
+// --- bölgelere renk dağıtma ---
+const SKINS = PRESETS[0][1].map(c => hexRgb(c[1]));
+const FACE_SET = new Set(['goz', 'iris', 'dudak', 'kas']);
+function autoAssign(A, e, variant = 0) {
+  const info = activeSlots(e).map(n => { const c = hexRgb(e.filaments[n - 1].color), [, s, v] = rgbHsv(c); return { n, c, l: lum(c) / 255, sat: s * v, skin: Math.min(...SKINS.map(k => colorDist2(k, c))) }; });
+  const top = (f, list = info) => list.reduce((a, b) => (f(b) > f(a) ? b : a));
+  const skin = top(x => -x.skin), rest = info.filter(x => x !== skin), others = rest.length ? rest : info, dark = top(x => -x.l, others), light = top(x => x.l, others);
+  const fixed = { sac: dark, kas: dark, iris: dark, gozluk: dark, ten: skin, el: skin, goz: light, dudak: skin };
+  const R = A.regions, slot = R.map(r => fixed[r.kind] || null), free = R.filter(r => !fixed[r.kind]).sort((a, b) => b.area - a.area), cand = A.person ? others : info;
+  // benzer büyüklükteki eşler (kol, bacak, tekerlek…) aynı rengi alır
+  const groups = [];
+  for (const r of free) {
+    const c = A.M.box.getCenter(new THREE.Vector3()), d = (q) => Math.hypot(q.c.x - c.x, q.c.y - c.y);
+    const g = r.kind === 'bolge' && groups.find(g => g.r.kind === 'bolge' && (A.twin?.[g.r.id] === A.twin?.[r.id] || Math.abs(g.r.area - r.area) < g.r.area * 0.12 && Math.abs(g.r.c.z - r.c.z) < A.M.size * 0.04 && Math.abs(d(g.r) - d(r)) < A.M.size * 0.04));
+    if (g) g.ids.push(r.id); else groups.push({ r, ids: [r.id] });
+  }
+  const held = R.some(r => r.kind === 'nesne'), con = (a, b) => Math.min(1, Math.sqrt(colorDist2(a.c, b.c)) / 380);
+  const border = (r) => { let s = 0; for (const [k, w] of r.near) if (!R[k].face) s += w; return s || 1; };
+  const wish = (g, x, rank) => {
+    if (g.r.kind === 'nesne') return x.sat * 0.9;
+    if (g.r.kind === 'aksesuar') return (1 - x.l) * 0.2;
+    if (g.r.kind === 'kiyafet') return rank === 0 ? (held ? x.l * 0.7 - x.sat * 0.5 : x.sat * 0.6) : held ? -x.sat * 0.9 + x.l * 0.05 : 0;
+    return rank === 0 ? x.l * 0.4 : x === skin ? -0.1 : 0;
+  };
+  const firstCloth = groups.findIndex(g => g.r.kind === 'kiyafet');
+  const gain = (g, i, x) => { // bölge i'ye x verilirse
+    let s = wish(g, x, g.r.kind === 'kiyafet' ? i - firstCloth : i) * (i ? 0.6 : 1);
+    for (const id of g.ids) for (const [k, w] of R[id].near) if (slot[k]) s += con(x, slot[k]) * w / border(R[id]) / g.ids.length * 0.8;
+    return s;
+  };
+  const many = Math.min(groups.length, Math.max(1, Math.floor(Math.log(6000) / Math.log(cand.length || 2)))), all = [];
+  const walk = (i, score) => {
+    if (i === many) { all.push([score + new Set(groups.slice(0, many).map(g => slot[g.ids[0]])).size * 0.12, groups.slice(0, many).map(g => slot[g.ids[0]])]); return; }
+    for (const x of cand) { const s = gain(groups[i], i, x); for (const id of groups[i].ids) slot[id] = x; walk(i + 1, score + s); for (const id of groups[i].ids) slot[id] = null; }
+  };
+  walk(0, 0);
+  all.sort((a, b) => b[0] - a[0]);
+  // öneriler birbirinden belirgin farklı olsun: en büyük iki bölgenin renkleri değişsin
+  const seen = new Set(), picks = [];
+  for (const [, x] of all) { const k = x.slice(0, 2).map(q => q.n).join(); if (!seen.has(k)) { seen.add(k); picks.push(x); } }
+  const best = picks[variant % Math.max(1, picks.length)] || [];
+  best.forEach((x, i) => { for (const id of groups[i].ids) slot[id] = x; });
+  for (let i = many; i < groups.length; i++) { const x = top(q => gain(groups[i], i, q), cand); for (const id of groups[i].ids) slot[id] = x; }
+  return slot.map(x => (x || light).n);
+}
+function applyAuto(m, slots, label, A = m.edit.auto) { // bütün bölgeleri tek adımda boyar
+  const e = m.edit;
+  abortDrag();
+  beginOp(m, label);
+  e.auto = A;
+  paintField(A, (r) => slots[r], null, true);
+  e.reg = slots.slice();
+  if (!BOYA.face) for (const r of A.regions) if (r.face) e.reg[r.id] = e.reg[A.skin];
+  if (BOYA.face && A.faces.length) paintFaces(A, (k) => faceSlot(A, e, k));
+  HIST.cur.edited = true;
+  finishOp();
+}
+function faceSlot(A, e, kind) { const r = A.regions.find(x => x.kind === kind), s = r ? e.reg[r.id] : -1; return s === e.reg[A.skin] ? -1 : s; }
+function regionPaint(m, id, n) { // açık işlem içinde: bölgenin yalnız kendi rengindeki yerlerini boyar, elle boyananlar kalır
+  const A = m.edit.auto, e = m.edit, r = A.regions[id], old = resolveSlot(e, e.reg[id]);
+  e.reg[id] = n; HIST.cur.edited = true;
+  if (old === n) return;
+  if (r.face) { paintFaces(A, (k) => (k === r.kind ? n : -1), old); return; }
+  paintField(A, (k) => (k === id ? n : -1), old);
+  if (id === A.skin) { // yüz ayrıntıları kendi renginde kalsın
+    const keep = new Map(A.regions.filter(x => x.face && resolveSlot(e, e.reg[x.id]) === old).map(x => [x.kind, x]));
+    if (keep.size) { if (BOYA.face) paintFaces(A, (k) => (keep.has(k) && k !== 'dudak' ? old : -1), n); for (const x of keep.values()) if (x.kind === 'dudak' || !BOYA.face) e.reg[x.id] = n; }
+  }
+}
+function recolorRegion(m, id, n) {
+  beginOp(m, 'bölge rengi');
+  regionPaint(m, id, n);
+  finishOp();
+}
+// Filamentler dışında bir renk: boştaki filament o renge döner, yoksa yeni filament eklenir
+function regionCustom(m, id, hex) {
+  const e = m.edit, A = m.edit.auto, cur = resolveSlot(e, e.reg[id]), act = activeSlots(e), same = act.find(n => e.filaments[n - 1].color === hex);
+  if (same) { recolorRegion(m, id, same); return same; }
+  const areas = slotAreas(m), total = areas.reduce((a, b) => a + b, 0) || 1, share = A.regions[id].face ? 0.02 : A.regions[id].area / A.M.va.reduce((a, b) => a + b, 0);
+  const alone = A.regions.every(r => r.id === id || resolveSlot(e, e.reg[r.id]) !== cur) && areas[cur - 1] / total < share * 1.1 + 0.01;
+  let n = cur;
+  beginOp(m, 'bölge rengi');
+  if (alone) editOp(m, '', () => { e.filaments[cur - 1].color = hex; });
+  else {
+    n = act.filter(k => !areas[k - 1] && e.filaments[k - 1].auto).pop() || 0;
+    if (!n && !canAddFilament(e)) { cancelOp(); setStatus('Yeni renk için yer yok. Önce bir rengi azaltın.', 'warn'); return cur; }
+    editOp(m, '', () => { if (n) e.filaments[n - 1].color = hex; else n = newFilament(e, hex, true); });
+    regionPaint(m, id, n);
+  }
+  finishOp();
+  const cnt = activeSlots(e).length;
+  if (cnt > act.length) setStatus(`${hex} yeni renk olarak eklendi; şimdi ${cnt} renk var.${cnt > 4 ? ' AMS / AMS lite 4 renk alır; renk sayısındaki − ile azaltabilirsiniz.' : ''}`, cnt > 4 ? 'warn' : 'ok');
+  return n;
+}
+function pickRegion(m, id, at) {
+  const e = m.edit, n = resolveSlot(e, e.reg[id]);
+  const o = { title: m.edit.auto.regions[id].name, hex: e.filaments[n - 1].color, at, model: m, slot: n, onSlot: (k) => recolorRegion(m, id, k), onHex: (h, done) => { if (done) { o.slot = regionCustom(m, id, h); colorsChanged(); } } };
+  openPicker(o);
+}
+
+// --- bölge bulma ve parlatma ---
+const autoReady = (m) => !!(m?.edit.auto && m.edit.reg);
+function regionOfHit(hit) { // imlecin altındaki bölge no
+  const m = hit.part.model, A = m.edit.auto, it = A.M.items.find(x => x.pd === hit.part.pd);
+  if (!it) return -1;
+  const g = it.t0 + hit.t, p = hit.point;
+  if (it.part === hit.part) for (const f of A.faces) {
+    if (!f.set?.has(g)) continue;
+    const q = p.clone().project(f.cam), l = f.map.at((q.x * 0.5 + 0.5) * f.map.w, (0.5 - q.y * 0.5) * f.map.h);
+    if (l) { const r = A.regions.find(x => x.kind === FACE_KIND[l]); if (r) return r.id; }
+  }
+  if (A.R.byTri) return A.rl[g];
+  let b = 0, bd = Infinity; // en yakın köşe
+  const P = hit.part.geometry.attributes.position.array, v = local(hit.part, p);
+  for (let k = 0; k < 3; k++) { const j = hit.t * 9 + k * 3, d = (P[j] - v.x) ** 2 + (P[j + 1] - v.y) ** 2 + (P[j + 2] - v.z) ** 2; if (d < bd) { bd = d; b = k; } }
+  if (hit.part.flip && b) b = 3 - b;
+  return A.rl[A.M.tri[g * 3 + b]];
+}
+function glowRegion(m, id) { // m boşsa söndür
+  const key = m ? m.id + '/' + id : '';
+  if (BOYA.glowKey === key) return;
+  BOYA.glowKey = key;
+  for (const o of BOYA.glow || []) { o.parent?.remove(o); o.geometry.dispose(); o.material.dispose(); }
+  BOYA.glow = [];
+  requestRender();
+  if (!m) return;
+  const A = m.edit.auto, { M } = A, r = A.regions[id], pick = [];
+  if (r.face) { for (const f of A.faces) for (const t of f.set) { const v = M.tri[t * 3] * 3, q = new THREE.Vector3(M.pos[v], M.pos[v + 1], M.pos[v + 2]).project(f.cam); if (FACE_KIND[f.map.at((q.x * 0.5 + 0.5) * f.map.w, (0.5 - q.y * 0.5) * f.map.h)] === r.kind) pick.push(t); } }
+  else for (let t = 0; t < M.nt; t++) if (triRegion(A, t) === id) pick.push(t);
+  for (const it of M.items) {
+    const list = pick.filter(t => t >= it.t0 && t < it.t0 + it.nt);
+    if (list.length) for (const part of it.pd.parts) { if (part.mesh.visible) BOYA.glow.push(glowMesh(part, list.map(t => t - it.t0), 0x3d8bfd, 0.55)); }
+  }
+}
+function glowMesh(part, list, color, opacity) {
+  const src = part.geometry.attributes.position.array, a = new Float32Array(list.length * 9);
+  list.forEach((t, i) => a.set(src.subarray(t * 9, t * 9 + 9), i * 9));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+  const o = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false, clippingPlanes: currentClipPlanes() }));
+  o.frustumCulled = false; o.renderOrder = 3;
+  part.mesh.add(o);
+  return o;
+}
+// Akıllı doldurma: birleştirme ağacında imlecin altındaki parça
+function smartRegion(hit) {
+  const p = hit.part, A = p.model.edit.auto, it = A?.M.items.find(x => x.pd === p.pd);
+  if (!it) return null;
+  const { M, R } = A, b = hit.t * 3 + it.t0 * 3;
+  let x = R.lab[R.byTri ? b / 3 : M.tri[b]];
+  while (R.up[x] >= 0 && R.height[R.up[x]] <= BOYA.smart) x = R.up[x];
+  const old = BOYA.reg;
+  if (old && old.part === p && old.key === 'akilli' && old.stamp === x) return old;
+  const inside = new Uint8Array(R.leaves), todo = [x];
+  while (todo.length) { const q = todo.pop(); if (q < R.leaves) inside[q] = 1; else todo.push(...R.kids[q]); }
+  const whole = [], at = (i) => inside[R.lab[M.tri[i]]];
+  for (let t = 0; t < it.nt; t++) { const i = (it.t0 + t) * 3; if (R.byTri ? inside[R.lab[it.t0 + t]] : at(i) + at(i + 1) + at(i + 2) > 1) whole.push(t); }
+  return (BOYA.reg = { key: 'akilli', stamp: x, part: p, whole, some: new Map(), inside, A });
+}
+function applySmart(reg, state, only) {
+  const { A, inside } = reg, { M, R } = A;
+  if (R.byTri) { paintField({ model: A.model, M, R, rl: Uint8Array.from(R.lab, l => inside[l]) }, (r) => (r ? state : -1), only); return; }
+  const F = new Float32Array(M.nv * 2), rl = new Uint8Array(M.nv);
+  for (let v = 0; v < M.nv; v++) { rl[v] = inside[R.lab[v]]; F[v * 2 + rl[v]] = 1; }
+  smoothField(M, F, 3, 2);
+  paintField({ model: A.model, M, F, K: 2, rl }, (r) => (r ? state : -1), only);
+}
+
+// --- otomatik boya düğmesi ---
+const AUTO = { busy: false, stop: false, variant: 0 };
+BOYA.face = true; BOYA.smart = 0.12;
+const autoKey = (m) => paintable(m).map(p => p.id ?? p.editKey).join() + '|' + STATE.explode;
+async function ensureAuto(m) { // çözümleme bir kez yapılır, renk değişince yeniden gerekmez
+  if (m.edit.auto && m.edit.auto.key === autoKey(m)) return m.edit.auto;
+  if (!paintable(m).length) throw new Error('boyanacak görünür parça yok');
+  const key = autoKey(m), t0 = performance.now();
+  $('autoProg').hidden = false;
+  const A = await analyzeModel(m, (p, text) => {
+    if (AUTO.stop || !STATE.models.includes(m)) throw new Iptal();
+    $('autoBar').style.width = Math.round(p * 100) + '%'; $('autoText').textContent = text;
+    setProgress(p);
+  });
+  A.key = key; A.ms = performance.now() - t0;
+  BOYA.smart = A.limit; $('smartSize').value = Math.log(A.limit / 0.02) / Math.log(25) * 100;
+  return A;
+}
+async function runAuto(only = false) { // only: yalnız çözümle (akıllı doldurma için)
+  if (AUTO.busy) return;
+  await enterPaint();
+  const m = activeEditModel();
+  if (!BOYA.on || !m) return;
+  AUTO.busy = true; AUTO.stop = false;
+  buildAutoPanel();
+  try {
+    await ensureAuto(m);
+    if (!BOYA.on || !STATE.models.includes(m)) return;
+    if (!only) {
+      AUTO.variant = 0;
+      applyAuto(m, autoAssign(m.edit.auto, m.edit), 'otomatik boya');
+      const n = m.edit.auto.regions.length;
+      setTool('bolge');
+      setStatus(`✨ ${n} bölge boyandı. Rengini değiştirmek için modelde ya da listede bölgeye tıklayın.`, 'ok');
+    } else setStatus('Akıllı bölgeler hazır. Boyamak istediğiniz parçaya tıklayın.', 'ok');
+  } catch (e) {
+    if (e instanceof Iptal) setStatus('Otomatik boya durduruldu.', 'warn');
+    else { console.error(e); setStatus('❌ Otomatik boya yapılamadı: ' + e.message, 'err'); }
+  } finally {
+    AUTO.busy = false; setProgress(0); $('autoProg').hidden = true;
+    BOYA.stale = true;
+    colorsChanged();
+  }
+}
+function nextAuto() { // başka bir renk dağılımı
+  const m = activeEditModel();
+  if (!autoReady(m) || AUTO.busy) return;
+  const old = m.edit.reg.map(n => resolveSlot(m.edit, n)).join();
+  let s;
+  for (let i = 0; i < 12; i++) { s = autoAssign(m.edit.auto, m.edit, ++AUTO.variant); if (s.join() !== old) break; }
+  applyAuto(m, s, 'renk dağılımı');
+}
+// Aynı çözümlemeyi başka biçimde böler: insan figürü (saç, ten…) ya da biçimine göre parçalar
+function resplit(m, person, limit = 0) {
+  const old = m.edit.auto, base = old.base || old;
+  let A = base;
+  if (!person) { A = { ...base, base, regions: [], faces: [], person: false, skin: -1 }; plainRegions(A, limit); }
+  AUTO.variant = 0;
+  abortDrag(); BOYA.reg = null; glowRegion(null);
+  applyAuto(m, autoAssign(A, m.edit), 'bölme', A);
+}
+function buildAutoPanel() {
+  const m = activeEditModel(), ok = autoReady(m) && !AUTO.busy, box = $('regionList');
+  $('btnAuto').disabled = AUTO.busy;
+  $('btnAuto').textContent = ok ? '✨ Yeniden otomatik boya' : '✨ Otomatik boya';
+  $('btnAuto').classList.toggle('primary', !ok);
+  $('autoNote').hidden = ok || AUTO.busy; $('autoTools').hidden = !ok; $('regionNote').hidden = !ok;
+  $('smartNeed').hidden = !!m?.edit.auto; $('smartRow').hidden = !m?.edit.auto;
+  if (!ok) { box.replaceChildren(); glowRegion(null); return; }
+  const A = m.edit.auto, e = m.edit, all = A.M.va.reduce((a, b) => a + b, 0);
+  const base = A.base || A;
+  $('splitRow').hidden = !base.person; $('detailRow').hidden = A.person;
+  for (const b of $('splitSeg').children) b.classList.toggle('on', (b.dataset.v === 'insan') === A.person);
+  if (document.activeElement !== $('splitDetail')) $('splitDetail').value = 100 - Math.log(A.limit / 0.02) / Math.log(25) * 100;
+  $('faceRow').hidden = !A.regions.some(r => r.face); $('chkFace').checked = BOYA.face;
+  box.replaceChildren(...A.regions.filter(r => !r.face || BOYA.face).map(r => {
+    const n = resolveSlot(e, e.reg[r.id]), f = e.filaments[n - 1], b = document.createElement('button'), pct = r.area / all * 100;
+    b.className = 'region'; b.dataset.id = r.id; b.title = `${r.name}: renk ${n}. Değiştirmek için tıklayın.`;
+    b.innerHTML = `<i style="background:${f.color};color:${lum(hexRgb(f.color)) > 140 ? '#000' : '#fff'}">${n}</i><span>${escapeHtml(r.name)}</span><small>${r.face ? '' : '%' + fmtNum(pct, pct < 1 ? 1 : 0)}</small>`;
+    b.onclick = () => pickRegion(m, r.id, b);
+    b.onpointerenter = () => glowRegion(m, r.id); b.onpointerleave = () => glowRegion(null);
+    return b;
+  }));
+}
+function initAuto() {
+  initPicker();
+  $('btnAuto').onclick = $('btnAuto2').onclick = () => runAuto();
+  $('smartGo').onclick = () => runAuto(true);
+  $('autoStop').onclick = () => { AUTO.stop = true; $('autoText').textContent = 'Durduruluyor…'; };
+  $('btnMix').onclick = nextAuto;
+  for (const b of $('splitSeg').children) b.onclick = () => { const m = activeEditModel(); if (autoReady(m) && !AUTO.busy) resplit(m, b.dataset.v === 'insan'); };
+  $('splitDetail').onchange = (ev) => { const m = activeEditModel(); if (autoReady(m) && !AUTO.busy) resplit(m, false, 0.02 * 25 ** (1 - ev.target.value / 100)); };
+  $('chkFace').onchange = (ev) => {
+    const m = activeEditModel();
+    BOYA.face = ev.target.checked;
+    if (!autoReady(m)) return;
+    const A = m.edit.auto, e = m.edit, want = autoAssign(A, e, AUTO.variant);
+    beginOp(m, 'yüz ayrıntıları');
+    for (const r of A.regions) if (r.face) regionPaint(m, r.id, BOYA.face ? want[r.id] : resolveSlot(e, e.reg[A.skin]));
+    finishOp(); buildAutoPanel();
+  };
+  $('smartSize').oninput = (ev) => { BOYA.smart = 0.02 * 25 ** (ev.target.value / 100); BOYA.reg = null; };
+  $('cntLess').onclick = () => { const m = activeEditModel(); if (m) stepColors(m, -1); };
+  $('cntMore').onclick = () => { const m = activeEditModel(); if (m) stepColors(m, 1); };
+  $('btnSaveDef').onclick = () => {
+    const m = activeEditModel();
+    if (!m) return;
+    const list = activeSlots(m.edit).map(n => m.edit.filaments[n - 1].color);
+    DEFAULTS.splice(0, DEFAULTS.length, ...list); BOYA.max = list.length;
+    safeSet('stl3mf.filaments', JSON.stringify(list));
+    setStatus(`Bu ${list.length} renk varsayılan oldu; renksiz dosyalar bunlarla açılır.`, 'ok');
+  };
+}
+
 // ===================== 9. ARAYÜZ =====================
 function refreshAll() {
   buildTree();
@@ -4421,7 +5879,7 @@ function refreshAll() {
   const has = STATE.models.length > 0;
   $('btnClear').disabled = !has;
   $('btnExport').disabled = !has;
-  for (const id of ['btnPaint', 'btnPaint2']) $(id).disabled = !editModels().length;
+  for (const id of ['btnPaint', 'btnPaint2', 'btnAuto2']) $(id).disabled = !editModels().length;
   $('btnCheck').disabled = !has;
   $('checkOut').textContent = '';
 }
@@ -4502,7 +5960,7 @@ function partNode(p, label) {
   const li = document.createElement('li');
   const d = document.createElement('div'); d.className = 'tnode';
   const raw = p.model.edit && showsRaw(p.model.edit) ? p.model.edit.raw : null;
-  const multi = p.colorMode === 'vertex' || raw === 'vertex' || !!p.multi, color = raw === 'tint' ? p.tint : p.color;
+  const multi = p.colorMode === 'vertex' || raw === 'vertex' || !!p.multi, color = raw === 'tint' ? p.tint || DEFAULT_PALETTE[0] : p.color;
   const wheel = p.multi && !raw ? p.multi : ['#e07a5f', '#f2cc8f', '#81b29a', '#5fa8d3', '#9b8ec4'];
   const sw = multi ? `background:conic-gradient(${wheel.map((c, i) => `${c} ${i / wheel.length * 360}deg ${(i + 1) / wheel.length * 360}deg`).join(',')})` : `background:${color}`;
   d.innerHTML = `<input type="checkbox" ${p.mesh.visible ? 'checked' : ''}>
@@ -4512,11 +5970,11 @@ function partNode(p, label) {
   d.querySelector('input').onchange = (e) => { p.mesh.visible = e.target.checked; buildTree(); updateAfterVisibility(); };
   d.querySelector('.name').onclick = () => fitToObject(boxOfParts([p]));
   const edit = p.model.edit;
-  if (edit && p.editable && realFilaments(edit).length > 1) {
+  if (edit && p.editable && activeSlots(edit).length > 1) {
     const sel = document.createElement('select');
     sel.title = 'Parçanın filamenti';
     const cur = partSlot(edit, p);
-    sel.innerHTML = edit.filaments.map((f, i) => (edit.mergeTo.has(i + 1) || (f.auto && cur !== i + 1) ? '' : `<option value="${i + 1}" ${cur === i + 1 ? 'selected' : ''}>F${i + 1}</option>`)).join('');
+    sel.innerHTML = edit.filaments.map((f, i) => (edit.mergeTo.has(i + 1) ? '' : `<option value="${i + 1}" ${cur === i + 1 ? 'selected' : ''}>F${i + 1}</option>`)).join('');
     sel.onchange = () => {
       const v = +sel.value;
       editOp(p.model, 'parça rengi', () => { if (v === resolveSlot(edit, p.slotBase)) edit.override.delete(p.editKey); else edit.override.set(p.editKey, v); });
@@ -4677,9 +6135,10 @@ try {
   initScene();
   initFileInput();
   initMeasure();
+  initAuto();
   initPaint();
   animate();
-  window.__viewer = { STATE, BOYA, HIST, openFiles, decodePaintColor, remapPaint, parsePaint, writePaint, mirrorTree, treeWeights, treeComps, nodeOf, splitVerts, export3MF, colorsChanged, addFilament, sceneBox, paintHist, reduceColors, enterPaint, exitPaint, undo, redo, THREE }; // test/hata ayıklama için
+  window.__viewer = { autoMesh, valleyField, watershed, shotScene, dirOf, loadPerson, loadSam, samMasks, project, edgeVotes, regionTree, cutTree, findFaces, personVotes, analyzeModel, facetTree, applyView, shotOf: () => renderer.domElement, runAuto, nextAuto, stepColors, autoAssign, applyAuto, resplit, regionOfHit, AUTO, AI, PK,  STATE, BOYA, HIST, openFiles, decodePaintColor, remapPaint, parsePaint, writePaint, mirrorTree, treeWeights, treeComps, nodeOf, splitVerts, export3MF, colorsChanged, addFilament, sceneBox, paintHist, reduceColors, enterPaint, exitPaint, undo, redo, THREE }; // test/hata ayıklama için
 } catch (err) {
   console.error(err);
   setStatus('Başlatılamadı: ' + err.message + '\n(Tarayıcınız WebGL desteklemiyor olabilir.)', 'err');
