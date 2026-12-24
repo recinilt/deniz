@@ -67,6 +67,12 @@
   .plate { border: 1px solid var(--line); border-radius: 6px; padding: 4px; text-align: center; cursor: pointer; background: var(--panel); }
   .plate.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   .plate img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }
+  .row[hidden] { display: none; }
+  #slotList .row { flex-wrap: nowrap; }
+  #slotList b { min-width: 16px; text-align: right; }
+  #slotList .pct { min-width: 38px; text-align: right; }
+  #slotList select { flex: 1; min-width: 0; }
+  .tnode select { font: inherit; font-size: 11px; padding: 0 2px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
   .filaments { display: flex; flex-wrap: wrap; gap: 6px; }
   .filaments span { display: inline-flex; align-items: center; gap: 4px; }
   #toolbar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
@@ -158,6 +164,23 @@
           <div class="filaments" id="filaments"></div>
         </div>
         <ul id="tree"><li class="muted small">Henüz dosya yok.</li></ul>
+      </div>
+    </details>
+
+    <details open id="sec-colors" hidden>
+      <summary>🖌️ Renkler (3MF)</summary>
+      <div class="sec">
+        <div class="row" id="colorModelRow" hidden><label for="colorModel">Dosya</label><select id="colorModel"></select></div>
+        <div id="slotList"></div>
+        <div class="small muted" id="colorNote"></div>
+        <div class="row">
+          <button id="btnAddSlot">＋ Filament ekle</button>
+          <button id="btnResetColors" disabled>Sıfırla</button>
+        </div>
+        <div class="row small muted">Tek parçanın filamentini Nesneler listesindeki numaradan değiştirebilirsiniz (boyalı yüzler kendi renginde kalır).</div>
+        <div class="row" id="printerRow" hidden><label for="printerSel">Yazıcı</label><select id="printerSel"></select></div>
+        <div class="row"><button class="primary" id="btnExport3mf">⬇️ Bambu 3MF indir</button></div>
+        <div class="row small muted" id="exportNote"></div>
       </div>
     </details>
 
@@ -309,7 +332,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js';
 import { STLExporter } from 'three/addons/exporters/STLExporter.js';
-import { unzipSync, strFromU8 } from 'three/addons/libs/fflate.module.js';
+import { unzipSync, zipSync, strFromU8, strToU8 } from 'three/addons/libs/fflate.module.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -330,6 +353,7 @@ const STATE = {
   ortho: false,
   bgCustom: null,
   activePlate: {},       // modelId -> plate index or null
+  editModelId: 0,        // renk panelinde seçili 3MF
 };
 const DEFAULT_PALETTE = ['#8fa8c8', '#e07a5f', '#81b29a', '#f2cc8f', '#9b8ec4', '#5fa8d3', '#d4a373', '#c97b9a', '#7fb069', '#e9c46a'];
 const CAP_COLOR = 0xff6b4a;
@@ -596,6 +620,7 @@ async function load3MF(arrayBuffer, name) {
   const usesProduction = [...ctx.models.values()].some(m => m.hasPath) || Object.keys(zip).some(k => /^3d\/objects\//i.test(k));
   const anyTexture = Object.keys(zip).some(k => /\.model$/i.test(k) && /texture2dgroup/i.test(strFromU8(zip[k].subarray(0, 2_000_000), true)));
   if (anyTexture && !usesProduction) {
+    warnings.push('Dokulu 3MF: renk değiştirme ve 3MF dışa aktarma bu dosyada kapalı.');
     try {
       return loadWithThreeMFLoader(arrayBuffer, name, warnings, meta);
     } catch (e) {
@@ -606,11 +631,21 @@ async function load3MF(arrayBuffer, name) {
   }
 
   await tick();
+  // Bambu/Orca projesi: renk yalnız filament numarasından gelir
+  const bambu = !!zipGet(zip, 'Metadata/project_settings.config') && !!meta.filaments;
+  meta.bambu = bambu;
+  meta.registry = [];
+  if (!meta.filaments && (meta.objExtruder.size || meta.partExtruder.size || meta.volumeExtruder.size
+      || [...ctx.models.values()].some(m => [...m.objects.values()].some(o => o.mesh?.paint)))) {
+    meta.filaments = [{ color: DEFAULT_PALETTE[0], type: 'PLA' }];
+  }
   const parts = build3MFScene(ctx, root, rootPath, meta, warnings);
   if (!parts.length) throw new Error('3MF içinde gösterilecek mesh bulunamadı (build bölümü boş olabilir).');
   if (meta.paintFound) warnings.push('Boyalı yüzler (paint_color / mmu_segmentation) üçgen başına baskın renkle gösteriliyor; üçgen içi küçük boyalı alanlar görünmez.');
+  const edit = initEdit(parts, meta, arrayBuffer, bambu, warnings);
+  edit.rootMeta = root.metadata;
   return {
-    name, kind: '3MF', parts, plates: meta.plates, filaments: meta.filaments, plateThumbs: meta.thumbs,
+    name, kind: '3MF', parts, edit, plates: meta.plates, filaments: meta.filaments, plateThumbs: meta.thumbs,
     method: usesProduction ? 'kendi ayrıştırıcı (Production Extension çözüldü)' : 'kendi ayrıştırıcı',
     generator: root.metadata.Application ? 'Kaynak: ' + root.metadata.Application : '', warnings, triangles: sumTris(parts),
   };
@@ -794,7 +829,7 @@ function decodePaintColor(hex) {
     const split = code & 3;
     if (split === 0) {
       let state = code >> 2;
-      if (state === 3) state = next() + 3;
+      if (state === 3) { let v = next(), runs = 0; while (v === 15) { runs++; v = next(); } state = v + 15 * runs + 3; }
       weights.set(state, (weights.get(state) || 0) + w);
     } else {
       const n = split + 1;
@@ -809,7 +844,7 @@ function decodePaintColor(hex) {
 
 function readBambuMeta(zip, warnings) {
   const meta = { filaments: null, plates: null, thumbs: null, objExtruder: new Map(), partExtruder: new Map(),
-                 volumeExtruder: new Map(), objName: new Map(), partName: new Map(), paintFound: false, generator: '' };
+                 volumeExtruder: new Map(), partType: new Map(), objName: new Map(), partName: new Map(), paintFound: false, generator: '' };
   // Filament renkleri: Bambu/Orca project_settings.config (JSON)
   const ps = zipGet(zip, 'Metadata/project_settings.config');
   if (ps) {
@@ -845,6 +880,7 @@ function readBambuMeta(zip, warnings) {
         const on = [...o.children].find(c => c.tagName === 'metadata' && c.getAttribute('key') === 'name');
         if (on) meta.objName.set(oid, on.getAttribute('value'));
         for (const p of o.getElementsByTagName('part')) {
+          meta.partType.set(oid + '/' + p.getAttribute('id'), p.getAttribute('subtype') || 'normal_part');
           const pex = [...p.children].find(c => c.tagName === 'metadata' && c.getAttribute('key') === 'extruder');
           if (pex) meta.partExtruder.set(oid + '/' + p.getAttribute('id'), +pex.getAttribute('value'));
           const pn = [...p.children].find(c => c.tagName === 'metadata' && c.getAttribute('key') === 'name');
@@ -878,7 +914,9 @@ function readBambuMeta(zip, warnings) {
         const vols = [];
         for (const v of o.getElementsByTagName('volume')) {
           const vex = [...v.children].find(c => c.tagName === 'metadata' && c.getAttribute('key') === 'extruder');
-          vols.push({ first: +v.getAttribute('firstid'), last: +v.getAttribute('lastid'), extruder: vex ? +vex.getAttribute('value') : 0 });
+          const vty = [...v.children].find(c => c.tagName === 'metadata' && c.getAttribute('key') === 'volume_type');
+          vols.push({ first: +v.getAttribute('firstid'), last: +v.getAttribute('lastid'), extruder: vex ? +vex.getAttribute('value') : 0,
+            solid: !vty || vty.getAttribute('value') === 'ModelPart' });
         }
         if (vols.length) meta.volumeExtruder.set(oid, vols);
       }
@@ -896,12 +934,6 @@ function blobUrl(u8, type) { return URL.createObjectURL(new Blob([u8], { type })
 
 function build3MFScene(ctx, root, rootPath, meta, warnings) {
   const parts = [];
-  const fil = meta.filaments ? meta.filaments.map(f => parseColor(f.color) || new THREE.Color(DEFAULT_PALETTE[0])) : null;
-  const filColor = (n) => {
-    if (!n || n < 1) return null;
-    if (fil) return fil[(n - 1) % fil.length];
-    return new THREE.Color(DEFAULT_PALETTE[(n - 1) % DEFAULT_PALETTE.length]);
-  };
   let itemNo = 0;
   const depthLimit = 32;
 
@@ -935,12 +967,24 @@ function build3MFScene(ctx, root, rootPath, meta, warnings) {
     let plate = null;
     if (meta.plates) { const p = meta.plates.find(pl => pl.objects.has(String(item.objectid))); if (p) plate = p.id; }
     out.forEach((r, pi) => {
-      const { geometry, colorMode, color } = buildMesh(r, meta, filColor, itemNo, pi);
+      const { geometry, slots } = buildMesh(r, meta, warnings);
       geometry.applyMatrix4(r.matrix);
-      if (r.matrix.determinant() < 0) flipWinding(geometry);
+      if (r.matrix.determinant() < 0) {
+        flipWinding(geometry);
+        // köşe sırası değişti: ince boyama ağacı artık eşleşmez, üçgen başına tek renge düşülür
+        slots.paint = null;
+      }
       geometry.computeVertexNormals();
       const partName = out.length > 1 ? (meta.partName.get(r.info.rootId + '/' + r.info.partId) || r.obj.name || `Parça ${pi + 1}`) : '';
-      const part = makePart(geometry, baseName + (partName ? ' · ' + partName : ''), color, colorMode);
+      const part = makePart(geometry, baseName + (partName ? ' · ' + partName : ''), null, 'single');
+      Object.assign(part, slots);
+      part.baseName = baseName;
+      part.partName = partName;
+      part.editKey = r.info.rootId + '/' + r.info.partId;
+      // Bambu Studio tek parçalı nesnede parçanın numarasını yok sayar, nesneninkini kullanır
+      part.single = out.length === 1;
+      if (meta.bambu && part.single) part.slotBase = part.objSlot;
+      part.editable = !/negative_part|support_/.test(meta.partType.get(part.editKey) || '') && !['support', 'solidsupport'].includes(r.obj.type);
       part.group = baseName + ' #' + itemNo;
       part.groupKey = 'item' + itemNo;
       part.plate = plate;
@@ -962,7 +1006,7 @@ function flipWinding(geo) {
   }
 }
 
-function buildMesh(r, meta, filColor, itemNo, partIndex) {
+function buildMesh(r, meta, warnings) {
   const m = r.obj.mesh;
   const { verts, idx, triProps, paint, tcount } = m;
   const pos = new Float32Array(tcount * 9);
@@ -975,41 +1019,69 @@ function buildMesh(r, meta, filColor, itemNo, partIndex) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
 
-  // Renk önceliği: boya > üçgen özelliği > parça extruder > nesne özelliği > nesne extruder > varsayılan
+  // Filament önceliği: boya > üçgen özelliği / hacim > parça > nesne. Bambu projesinde standart renk grupları yok sayılır.
   const rootId = r.info.rootId, partId = r.info.partId;
-  const objPropColor = r.obj.pid != null ? (r.model.props.get(r.obj.pid) || [])[+(r.obj.pindex || 0)] || null : null;
-  const partEx = meta.partExtruder.get(rootId + '/' + partId) || 0;
-  const objEx = meta.objExtruder.get(rootId) || 0;
   const vols = meta.volumeExtruder.get(rootId);
-  const fallback = filColor(partEx) || objPropColor || filColor(objEx) || (meta.filaments ? filColor(1) : new THREE.Color(DEFAULT_PALETTE[(itemNo - 1 + partIndex) % DEFAULT_PALETTE.length]));
+  const useProps = !meta.bambu;
+  const regSlot = (color) => {
+    const h = hex6(color);
+    let i = meta.registry.indexOf(h);
+    if (i < 0) { meta.registry.push(h); i = meta.registry.length - 1; }
+    return i + 1;
+  };
+  const objPropColor = useProps && r.obj.pid != null ? (r.model.props.get(r.obj.pid) || [])[+(r.obj.pindex || 0)] || null : null;
+  const objSlot = meta.objExtruder.get(rootId) || 1;
+  let slotBase = meta.partExtruder.get(rootId + '/' + partId) || objSlot;
+  // Filament listesi olmayan standart 3MF: her farklı renk bir filament
+  if (!meta.filaments) slotBase = regSlot(objPropColor || new THREE.Color().setStyle(DEFAULT_PALETTE[0]));
 
-  if (!paint && !triProps && !vols) return { geometry, colorMode: 'single', color: '#' + fallback.getHexString(THREE.SRGBColorSpace) };
-
-  const colors = new Float32Array(tcount * 9);
-  let first = null, uniform = true;
-  for (let t = 0; t < tcount; t++) {
-    let c = null;
-    if (paint && paint[t]) {
-      meta.paintFound = true;
-      const s = decodePaintColor(paint[t]);
-      if (s > 0) c = filColor(s);
+  let triSlot = null, paintList = null, paintZero = null, skip = null;
+  if (paint || vols || (useProps && triProps)) {
+    triSlot = new Uint8Array(tcount);
+    for (let t = 0; t < tcount; t++) {
+      let base = 0;
+      if (useProps && triProps && triProps[t]) {
+        const [pid, p1] = triProps[t];
+        const group = r.model.props.get(pid ?? r.obj.pid);
+        const c = group && group[+(p1 ?? r.obj.pindex ?? 0)];
+        if (c) {
+          if (!meta.filaments) base = regSlot(c);
+          else {
+            // renk, filament listesindeki bir renkle aynıysa o filament
+            const i = meta.filaments.findIndex(f => normHex(f.color) === hex6(c));
+            if (i >= 0) base = i + 1;
+          }
+        }
+      }
+      if (vols) {
+        const v = vols.find(v => t >= v.first && t <= v.last);
+        if (v) {
+          if (v.extruder) base = v.extruder;
+          if (!v.solid) (skip ||= new Set()).add(t);
+        }
+      }
+      triSlot[t] = base;
+      if (paint && paint[t]) {
+        meta.paintFound = true;
+        const st = decodePaintColor(paint[t]);
+        (paintList ||= new Array(tcount))[t] = paint[t];
+        if (base) (paintZero ||= new Uint8Array(tcount))[t] = base;
+        if (st > 0) triSlot[t] = st;
+      }
     }
-    if (!c && triProps && triProps[t]) {
-      const [pid, p1] = triProps[t];
-      const group = r.model.props.get(pid ?? r.obj.pid);
-      if (group) c = group[+(p1 ?? r.obj.pindex ?? 0)] || null;
-    }
-    if (!c && vols) {
-      const v = vols.find(v => t >= v.first && t <= v.last);
-      if (v && v.extruder) c = filColor(v.extruder);
-    }
-    if (!c) c = fallback;
-    if (first === null) first = c; else if (uniform && !c.equals(first)) uniform = false;
-    for (let k = 0; k < 3; k++) { colors[t * 9 + k * 3] = c.r; colors[t * 9 + k * 3 + 1] = c.g; colors[t * 9 + k * 3 + 2] = c.b; }
   }
-  if (uniform) return { geometry, colorMode: 'single', color: '#' + (first || fallback).getHexString(THREE.SRGBColorSpace) };
-  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  return { geometry, colorMode: 'vertex', color: '#' + fallback.getHexString(THREE.SRGBColorSpace) };
+  if (skip) {
+    warnings.push('PrusaSlicer değiştirici/negatif hacimleri gösterilmiyor ve dışa aktarılmıyor.');
+    const keep = [];
+    for (let t = 0; t < tcount; t++) if (!skip.has(t)) keep.push(t);
+    const np = new Float32Array(keep.length * 9);
+    keep.forEach((t, i) => np.set(pos.subarray(t * 9, t * 9 + 9), i * 9));
+    geometry.setAttribute('position', new THREE.BufferAttribute(np, 3));
+    triSlot = Uint8Array.from(keep, t => triSlot[t]);
+    if (paintList) paintList = keep.map(t => paintList[t]);
+    if (paintZero) paintZero = Uint8Array.from(keep, t => paintZero[t]);
+  }
+  return { geometry, slots: { slotBase, objSlot, triSlot, paint: paintList, paintZero } };
 }
 
 function loadWithThreeMFLoader(arrayBuffer, name, warnings, meta) {
@@ -1106,6 +1178,11 @@ function addModel(model) {
       offsetX = all.max.x + 10 + size.x / 2;
     }
     model.group.position.set(offsetX - c.x, -c.y, -box.min.z);
+  }
+  if (model.edit) {
+    applyColors(model);
+    for (const p of model.parts) { p.mesh.material.dispose(); p.mesh.material = makeMaterial(p); }
+    STATE.editModelId = model.id;
   }
   contentRoot.add(model.group);
   STATE.models.push(model);
@@ -1460,9 +1537,676 @@ function exportSTL() {
   setStatus(`STL indirildi: ${fmtInt(sumTris(parts))} üçgen, ${parts.length} parça.`, 'ok');
 }
 
+// ===================== 8b. 3MF RENK DEĞİŞTİRME =====================
+// Filament numaraları 1'den başlar. Parçada slotBase = parça filamenti, triSlot[t] = üçgene özel filament (0 = parçanınki).
+const MAX_SLOT = 16;
+const BAMBU_VER = '02.00.00.95';
+const YAZICI = { // ad: [en, boy, profil kısaltması, filament profili]
+  'A1 mini': [180, 180, 'A1M'], 'A1': [256, 256, 'A1'], 'P1P': [256, 256, 'P1P'], 'P1S': [256, 256, 'X1C', 'Generic PLA'],
+  'P2S': [256, 256, 'P2S'], 'X1 Carbon': [256, 256, 'X1C', 'Generic PLA'], 'H2S': [340, 320, 'H2S'],
+};
+const hex6 = (c) => '#' + c.getHexString(THREE.SRGBColorSpace).toUpperCase();
+const normHex = (s) => { const c = parseColor(s); return c ? hex6(c) : null; };
+
+function resolveSlot(edit, s) {
+  for (let i = 0; i < MAX_SLOT && edit.mergeTo.has(s); i++) s = edit.mergeTo.get(s);
+  return s;
+}
+function partSlot(edit, part) { return resolveSlot(edit, edit.override.get(part.editKey) ?? part.slotBase); }
+function triFinal(edit, part, t, base) { const s = part.triSlot ? part.triSlot[t] : 0; return s ? resolveSlot(edit, s) : base; }
+function isDirty(edit) {
+  return edit.mergeTo.size > 0 || edit.override.size > 0 || edit.filaments.length !== edit.origCount || edit.filaments.some(f => f.color !== f.orig);
+}
+
+// Ayrıştırma sırasında toplanan ham filament numaralarından düzenleme durumunu kurar.
+function initEdit(parts, meta, buffer, bambu, warnings) {
+  let filaments;
+  if (meta.filaments) {
+    filaments = meta.filaments.map((f, i) => ({ color: normHex(f.color) || normHex(DEFAULT_PALETTE[i % DEFAULT_PALETTE.length]), type: f.type || 'PLA' }));
+  } else {
+    filaments = meta.registry.map(color => ({ color, type: 'PLA' }));
+  }
+  let max = filaments.length;
+  for (const p of parts) {
+    max = Math.max(max, p.slotBase);
+    if (p.triSlot) for (const s of p.triSlot) if (s > max) max = s;
+  }
+  while (filaments.length < max) filaments.push({ color: normHex(DEFAULT_PALETTE[filaments.length % DEFAULT_PALETTE.length]), type: 'PLA' });
+  if (!bambu && filaments.length > MAX_SLOT) {
+    // Bambu en çok 16 filamentle boyama yapar: en yakın renkleri birleştir
+    const before = filaments.length;
+    const map = filaments.map((_, i) => i);
+    const alive = new Set(map);
+    const rgb = filaments.map(f => [1, 3, 5].map(i => parseInt(f.color.slice(i, i + 2), 16)));
+    while (alive.size > MAX_SLOT) {
+      let best = null, bd = Infinity;
+      const a = [...alive];
+      for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) {
+        const d = (rgb[a[i]][0] - rgb[a[j]][0]) ** 2 + (rgb[a[i]][1] - rgb[a[j]][1]) ** 2 + (rgb[a[i]][2] - rgb[a[j]][2]) ** 2;
+        if (d < bd) { bd = d; best = [a[i], a[j]]; }
+      }
+      alive.delete(best[1]);
+      for (let i = 0; i < map.length; i++) if (map[i] === best[1]) map[i] = best[0];
+    }
+    const keep = [...alive], to = map.map(m => keep.indexOf(m) + 1);
+    for (const p of parts) {
+      p.slotBase = to[p.slotBase - 1];
+      if (p.triSlot) p.triSlot = p.triSlot.map(s => (s ? to[s - 1] : 0));
+    }
+    filaments = keep.map(i => filaments[i]);
+    warnings.push(`Dosyada ${before} farklı renk vardı; en yakın renkler birleştirilip ${MAX_SLOT} filamente indirildi.`);
+  }
+  for (const f of filaments) f.orig = f.color;
+  return { kind: bambu ? 'bambu' : 'yeni', filaments, origCount: filaments.length, mergeTo: new Map(), override: new Map(), buffer, printer: 'A1 mini' };
+}
+
+// Filament renklerini sahnedeki parçalara uygular.
+function applyColors(model) {
+  const edit = model.edit;
+  const cols = edit.filaments.map(f => new THREE.Color().setStyle(f.color, THREE.SRGBColorSpace));
+  const col = (s) => cols[s - 1] || cols[0];
+  for (const p of model.parts) {
+    const base = partSlot(edit, p);
+    let single = base;
+    if (p.triSlot) {
+      single = triFinal(edit, p, 0, base);
+      for (let t = 1; t < p.triSlot.length; t++) if (triFinal(edit, p, t, base) !== single) { single = 0; break; }
+    }
+    if (single) { p.colorMode = 'single'; p.color = edit.filaments[(single - 1)]?.color || edit.filaments[0].color; continue; }
+    let attr = p.geometry.attributes.color;
+    if (!attr) { attr = new THREE.BufferAttribute(new Float32Array(p.triSlot.length * 9), 3); p.geometry.setAttribute('color', attr); }
+    const a = attr.array;
+    for (let t = 0; t < p.triSlot.length; t++) {
+      const c = col(triFinal(edit, p, t, base));
+      for (let k = 0; k < 9; k += 3) { a[t * 9 + k] = c.r; a[t * 9 + k + 1] = c.g; a[t * 9 + k + 2] = c.b; }
+    }
+    attr.needsUpdate = true;
+    p.colorMode = 'vertex';
+    p.color = edit.filaments[base - 1]?.color || edit.filaments[0].color;
+  }
+  model.filaments = edit.filaments.map(f => ({ color: f.color, type: f.type }));
+}
+
+function slotAreas(model) {
+  const edit = model.edit, area = new Array(edit.filaments.length).fill(0);
+  for (const p of model.parts) {
+    if (!p.editable) continue;
+    if (!p.triArea) {
+      const a = p.geometry.attributes.position.array;
+      p.triArea = new Float32Array(a.length / 9);
+      for (let i = 0, t = 0; i < a.length; i += 9, t++) {
+        const ux = a[i + 3] - a[i], uy = a[i + 4] - a[i + 1], uz = a[i + 5] - a[i + 2], vx = a[i + 6] - a[i], vy = a[i + 7] - a[i + 1], vz = a[i + 8] - a[i + 2];
+        p.triArea[t] = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
+      }
+    }
+    const base = partSlot(edit, p);
+    for (let t = 0; t < p.triArea.length; t++) area[triFinal(edit, p, t, base) - 1] += p.triArea[t];
+  }
+  return area;
+}
+
+const editModels = () => STATE.models.filter(m => m.edit);
+function activeEditModel() {
+  const list = editModels();
+  return list.find(m => m.id === STATE.editModelId) || list[list.length - 1] || null;
+}
+
+function colorsChanged(rebuildPanel = true) {
+  const m = activeEditModel();
+  if (!m) return;
+  applyColors(m);
+  if (!STATE.origColor) { STATE.origColor = true; $('chkOrigColor').checked = true; }
+  refreshMaterials();
+  if (rebuildPanel) { buildTree(); buildColorPanel(); }
+}
+
+function buildColorPanel() {
+  const m = activeEditModel();
+  $('sec-colors').hidden = !m;
+  if (!m) return;
+  const edit = m.edit;
+  const list = editModels();
+  $('colorModelRow').hidden = list.length < 2;
+  $('colorModel').innerHTML = list.map(x => `<option value="${x.id}" ${x === m ? 'selected' : ''}>${escapeHtml(x.name)}</option>`).join('');
+  const areas = slotAreas(m), total = areas.reduce((a, b) => a + b, 0) || 1;
+  const used = areas.filter(a => a > 0).length;
+  const box = $('slotList');
+  box.innerHTML = '';
+  edit.filaments.forEach((f, i) => {
+    const n = i + 1, merged = edit.mergeTo.has(n);
+    const row = document.createElement('div');
+    row.className = 'row slot';
+    const targets = edit.filaments.map((_, j) => j + 1).filter(j => j !== n && resolveSlot(edit, j) !== n);
+    row.innerHTML = `<b>${n}</b>
+      <input type="color" value="${f.color.toLowerCase()}" ${merged ? 'disabled' : ''} title="Filament ${n} rengi">
+      <span class="small muted pct">%${fmtNum(areas[i] / total * 100, areas[i] && areas[i] / total < 0.01 ? 1 : 0)}</span>
+      <select title="Bu filamentle boyalı her yeri başka filamente taşı">
+        <option value="">ayrı</option>
+        ${targets.map(j => `<option value="${j}" ${edit.mergeTo.get(n) === j ? 'selected' : ''}>→ ${j} ile birleştir</option>`).join('')}
+      </select>`;
+    const color = row.querySelector('input');
+    color.oninput = () => { f.color = color.value.toUpperCase(); colorsChanged(false); };
+    color.onchange = () => { f.color = color.value.toUpperCase(); colorsChanged(); };
+    row.querySelector('select').onchange = (e) => {
+      if (e.target.value) edit.mergeTo.set(n, +e.target.value); else edit.mergeTo.delete(n);
+      colorsChanged();
+    };
+    box.appendChild(row);
+  });
+  $('btnAddSlot').disabled = edit.filaments.length >= MAX_SLOT;
+  $('btnResetColors').disabled = !isDirty(edit);
+  $('colorNote').textContent = used > 4 ? `⚠️ ${used} renk kullanılıyor. AMS / AMS lite 4 renk alır; fazlasını "birleştir" ile azaltın.` : `${used} renk kullanılıyor.`;
+  $('printerRow').hidden = edit.kind !== 'yeni';
+  $('printerSel').value = edit.printer;
+  $('exportNote').textContent = edit.kind === 'bambu'
+    ? 'Bambu projesi: yazıcı, ayarlar, tablalar ve boyama korunur; yalnız renk bilgisi değişir.'
+    : 'Dosya Bambu projesine çevrilir: parçalar, yerleşim ve renkler korunur; diğer dilimleyici ayarları taşınmaz.';
+}
+
+function initColorUI() {
+  $('printerSel').innerHTML = Object.keys(YAZICI).map(k => `<option value="${k}">Bambu ${k}</option>`).join('');
+  $('printerSel').onchange = (e) => { const m = activeEditModel(); if (m) m.edit.printer = e.target.value; };
+  $('colorModel').onchange = (e) => { STATE.editModelId = +e.target.value; buildColorPanel(); };
+  $('btnAddSlot').onclick = () => {
+    const m = activeEditModel();
+    if (!m || m.edit.filaments.length >= MAX_SLOT) return;
+    const n = m.edit.filaments.length;
+    const color = normHex(DEFAULT_PALETTE[n % DEFAULT_PALETTE.length]);
+    m.edit.filaments.push({ color, orig: color, type: m.edit.filaments[0].type });
+    colorsChanged();
+    setStatus(`Filament ${n + 1} eklendi. Nesneler listesinde bir parçayı bu filamente atayabilirsiniz.`, 'ok');
+  };
+  $('btnResetColors').onclick = () => {
+    const m = activeEditModel();
+    if (!m) return;
+    const e = m.edit;
+    e.filaments.length = e.origCount;
+    for (const f of e.filaments) f.color = f.orig;
+    e.mergeTo.clear(); e.override.clear();
+    colorsChanged();
+  };
+  $('btnExport3mf').onclick = async () => {
+    const m = activeEditModel();
+    if (!m) return;
+    const btn = $('btnExport3mf');
+    btn.disabled = true;
+    setStatus('3MF hazırlanıyor…');
+    await tick();
+    try {
+      const { bytes, notes } = await export3MF(m);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([bytes], { type: 'model/3mf' }));
+      a.download = m.name.replace(/(\.gcode)?\.3mf$/i, '') + '_renkli.3mf';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      setStatus(`✅ 3MF indirildi: ${a.download}\nBambu Studio'da "Proje olarak aç" ile açın.` + notes.map(n => '\nℹ️ ' + n).join(''), notes.length ? 'warn' : 'ok');
+    } catch (err) {
+      console.error(err);
+      setStatus('❌ 3MF hazırlanamadı: ' + err.message, 'err');
+    } finally { btn.disabled = false; }
+  };
+}
+
+// --- boyama (paint_color) ağacı: yalnız yaprak durumları değiştirilir, bölünme aynen kalır ---
+function remapPaint(hex, map) {
+  let pos = hex.length - 1;
+  const out = [];
+  const next = () => {
+    const v = parseInt(hex[pos--], 16);
+    if (Number.isNaN(v)) throw new Error('bozuk');
+    return v;
+  };
+  const leaf = (s) => {
+    if (s < 3) { out.push(s << 2); return; }
+    out.push(0xC);
+    let r = s - 3;
+    while (r >= 15) { out.push(0xF); r -= 15; }
+    out.push(r);
+  };
+  const walk = () => {
+    const code = next(), split = code & 3;
+    if (split) { out.push(code); for (let i = 0; i <= split; i++) walk(); return; }
+    let s = code >> 2;
+    if (s === 3) { let v = next(), runs = 0; while (v === 15) { runs++; v = next(); } s = v + 15 * runs + 3; }
+    leaf(map(s));
+  };
+  try { walk(); } catch { return hex; }
+  return out.reverse().map(n => n.toString(16).toUpperCase()).join('');
+}
+
+// --- ortak yardımcılar ---
+const xmlEsc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const XML_HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n';
+function xmlOut(doc) { const s = new XMLSerializer().serializeToString(doc); return s.startsWith('<?xml') ? s : XML_HEAD + s; }
+
+// Renk değişiminde akıtılacak hacim (mm³) için yaklaşık değer: koyudan açığa daha çok
+function flushVol(a, b) {
+  if (a === b) return 0;
+  const k = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), x = k(a), y = k(b);
+  const l = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+  return Math.min(800, Math.round(140 + 480 * Math.max(0, l(y) - l(x)) + 160 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2])));
+}
+
+// Plaka küçük resimleri: düzenlenen renklerle, saydam zeminde
+async function renderThumbs(parts, views) {
+  const canvas = document.createElement('canvas');
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.outputColorSpace = THREE.SRGBColorSpace;
+  const sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x555a66, 1.5));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(0.6, -1, 1.6); sc.add(sun);
+  const box = new THREE.Box3(), meshes = [];
+  for (const p of parts) {
+    const mesh = new THREE.Mesh(p.geometry, new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0,
+      vertexColors: p.colorMode === 'vertex', color: p.colorMode === 'vertex' ? 0xffffff : new THREE.Color().setStyle(p.color), side: THREE.DoubleSide }));
+    sc.add(mesh); meshes.push(mesh); box.union(p.geometry.boundingBox);
+  }
+  const c = box.getCenter(new THREE.Vector3()), rad = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 1);
+  const out = [];
+  for (const v of views) {
+    r.setSize(v.size, v.size, false);
+    const cam = new THREE.OrthographicCamera(-rad, rad, rad, -rad, 0.1, rad * 10);
+    const dir = v.top ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, -1, 1).normalize();
+    cam.up.set(0, v.top ? 1 : 0, v.top ? 0 : 1);
+    cam.position.copy(c).addScaledVector(dir, rad * 4); cam.lookAt(c);
+    r.render(sc, cam);
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+    out.push(new Uint8Array(await blob.arrayBuffer()));
+  }
+  meshes.forEach(m => m.material.dispose());
+  r.dispose(); r.forceContextLoss();
+  return out;
+}
+
+function zipBytes(files) {
+  const input = {};
+  for (const [name, data] of Object.entries(files)) input[name] = [data, { level: /\.(png|jpe?g|webp)$/i.test(name) ? 0 : 6 }];
+  return zipSync(input);
+}
+
+async function export3MF(model) {
+  return model.edit.kind === 'bambu' ? exportBambu(model) : exportNew(model);
+}
+
+// ---------- A) Bambu / Orca projesi: özgün arşivde yalnız renkle ilgili yerler değişir ----------
+async function exportBambu(model) {
+  const edit = model.edit, notes = [];
+  const zip = unzipSync(new Uint8Array(edit.buffer.slice(0)));
+  const find = (re) => Object.keys(zip).filter(k => re.test(k.replace(/^\/+/, '')));
+  const one = (name) => find(new RegExp('^' + name.replace(/[.]/g, '\\.') + '$', 'i'))[0];
+  const text = (k) => strFromU8(zip[k]);
+  const put = (k, s) => { zip[k] = strToU8(s); };
+  const remapping = edit.mergeTo.size > 0, reassigned = remapping || edit.override.size > 0;
+  const n0 = edit.origCount, n = edit.filaments.length;
+  const changed = edit.filaments.map((f, i) => i >= n0 || f.color !== f.orig);
+  const map = (s) => (s ? resolveSlot(edit, s) : s);
+  // eski renk → yeni renk (yalnız o eski renk tek bir filamente aitse)
+  const colorMap = new Map();
+  edit.filaments.slice(0, n0).forEach((f, i) => {
+    if (edit.filaments.slice(0, n0).filter(g => g.orig === f.orig).length === 1) colorMap.set(f.orig, edit.filaments[resolveSlot(edit, i + 1) - 1].color);
+  });
+  const swapColor = (s) => {
+    const m = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(s);
+    const to = m && colorMap.get('#' + m[1].toUpperCase());
+    return to ? to + (m[2] || '') : s;
+  };
+
+  // 1) project_settings.config
+  const psKey = one('Metadata/project_settings.config');
+  const ps = JSON.parse(text(psKey));
+  for (let i = n0; i < n; i++) addFilament(ps, 0);
+  const setList = (key, fn) => { if (Array.isArray(ps[key])) ps[key] = ps[key].map(fn); };
+  setList('filament_colour', (v, i) => (changed[i] ? edit.filaments[i].color + (/^#[0-9a-f]{8}$/i.test(v) ? v.slice(7) : '') : v));
+  setList('filament_multi_colour', (v, i) => (changed[i] ? edit.filaments[i].color : v));
+  setList('filament_colour_type', (v, i) => (changed[i] ? '1' : v));
+  setList('default_filament_colour', (v, i) => (changed[i] && v ? edit.filaments[i].color : v));
+  if (Array.isArray(ps.flush_volumes_matrix) && ps.flush_volumes_matrix.length % (n * n) === 0) {
+    ps.flush_volumes_matrix = ps.flush_volumes_matrix.map((v, k) => {
+      const i = Math.floor(k / n) % n, j = k % n;
+      return changed[i] || changed[j] ? String(flushVol(edit.filaments[i].color, edit.filaments[j].color)) : v;
+    });
+  }
+  for (const key of ['support_filament', 'support_interface_filament', 'wall_filament', 'sparse_infill_filament', 'solid_infill_filament', 'wipe_tower_filament']) {
+    if (ps[key] !== undefined && +ps[key] > 0) ps[key] = String(map(+ps[key]));
+  }
+  if (isDirty(edit)) put(psKey, JSON.stringify(ps, null, 4));
+
+  // 2) model dosyaları: boyama, standart renk grupları, uygulama etiketi
+  const rootKey = find(/^3d\/3dmodel\.model$/i)[0];
+  for (const k of find(/\.model$/i)) {
+    let s = null;
+    const load = () => (s ??= text(k));
+    let out = null;
+    if (remapping && /paint_color|mmu_segmentation/.test(load())) {
+      out = load().replace(/(paint_color|slic3rpe:mmu_segmentation)="([0-9A-Fa-f]+)"/g, (_, a, v) => `${a}="${remapPaint(v, map)}"`);
+    }
+    if (changed.some(Boolean) || remapping) {
+      const src = out ?? load();
+      if (/colorgroup|basematerials/.test(src)) {
+        out = src.replace(/<(?:\w+:)?color\s[^>]*>|<(?:\w+:)?base\s[^>]*>/g, (tag) => tag.replace(/(\s(?:display)?color=")([^"]*)(")/, (_, a, v, b) => a + swapColor(v) + b));
+      }
+    }
+    if (k === rootKey) {
+      const head = (out ?? load()).slice(0, 4000);
+      if (!/name="Application"[^>]*>\s*BambuStudio-/.test(head)) {
+        const src = out ?? load();
+        out = /<metadata\s+name="Application"/.test(head)
+          ? src.replace(/(<metadata\s+name="Application"[^>]*>)[^<]*(<\/metadata>)/, `$1BambuStudio-${BAMBU_VER}$2`)
+          : src.replace(/(<model\b[^>]*>)/, `$1\n<metadata name="Application">BambuStudio-${BAMBU_VER}</metadata>`);
+      }
+    }
+    if (out !== null && out !== s) put(k, out);
+  }
+
+  // 3) model_settings.config: nesne/parça filament numaraları
+  const msKey = one('Metadata/model_settings.config');
+  if (reassigned || n !== n0) {
+    const doc = parseXML(msKey ? text(msKey) : XML_HEAD + '<config></config>', 'model_settings.config');
+    const metaOf = (el, key) => [...el.children].find(c => c.tagName === 'metadata' && c.getAttribute('key') === key);
+    const setMeta = (el, key, value) => {
+      let md = metaOf(el, key);
+      if (!md) { md = doc.createElement('metadata'); md.setAttribute('key', key); el.insertBefore(md, [...el.children].find(c => c.tagName === 'part') || null); }
+      md.setAttribute('value', value);
+    };
+    if (reassigned) {
+      const FIL_KEYS = ['extruder', 'wall_filament', 'sparse_infill_filament', 'solid_infill_filament', 'support_filament', 'support_interface_filament'];
+      for (const md of doc.getElementsByTagName('metadata')) {
+        if (FIL_KEYS.includes(md.getAttribute('key')) && +md.getAttribute('value') > 0) md.setAttribute('value', map(+md.getAttribute('value')));
+      }
+      const objects = new Map([...doc.getElementsByTagName('object')].map(o => [o.getAttribute('id'), o]));
+      for (const p of model.parts) {
+        if (!p.editable) continue;
+        const [rootId, partId] = p.editKey.split('/');
+        let obj = objects.get(rootId);
+        if (!obj) {
+          obj = doc.createElement('object'); obj.setAttribute('id', rootId);
+          doc.documentElement.appendChild(obj); objects.set(rootId, obj);
+        }
+        if (p.single) setMeta(obj, 'extruder', partSlot(edit, p));
+        else if (!metaOf(obj, 'extruder')) setMeta(obj, 'extruder', resolveSlot(edit, p.objSlot));
+        let part = [...obj.children].find(c => c.tagName === 'part' && c.getAttribute('id') === partId);
+        if (!part) {
+          part = doc.createElement('part'); part.setAttribute('id', partId); part.setAttribute('subtype', 'normal_part');
+          obj.appendChild(part);
+        }
+        setMeta(part, 'extruder', partSlot(edit, p));
+      }
+    }
+    if (n !== n0) {
+      for (const md of doc.getElementsByTagName('metadata')) {
+        if (/^filament_(volume_)?maps$/.test(md.getAttribute('key') || '')) {
+          const v = md.getAttribute('value').trim().split(/\s+/);
+          while (v.length < n) v.push(v[0] ?? '1');
+          md.setAttribute('value', v.join(' '));
+        }
+      }
+    }
+    put(msKey || 'Metadata/model_settings.config', xmlOut(doc));
+  }
+
+  // 4) katmana göre renk değişimi, dilim bilgisi
+  const cg = one('Metadata/custom_gcode_per_layer.xml');
+  if (cg) {
+    put(cg, text(cg).replace(/<layer\s[^>]*>/g, (tag) => {
+      const m = /\sextruder="(\d+)"/.exec(tag);
+      if (!m || !+m[1]) return tag;
+      const to = map(+m[1]);
+      let t = tag.replace(/(\sextruder=")\d+(")/, `$1${to}$2`);
+      if (edit.filaments[to - 1]) t = t.replace(/(\scolor=")#[0-9A-Fa-f]{6,8}(")/, `$1${edit.filaments[to - 1].color}$2`);
+      return t;
+    }));
+  }
+  // 5) eski dilim (G-code) artık renklere uymaz
+  const anyChange = isDirty(edit);
+  if (anyChange) {
+    const gcode = find(/^Metadata\/.*\.gcode(\.md5)?$/i);
+    if (gcode.length) {
+      gcode.forEach(k => delete zip[k]);
+      notes.push('Dosyadaki hazır dilim (G-code) eski renklere ait olduğu için çıkarıldı. Yeniden dilimleyin.');
+      if (msKey) put(msKey, strFromU8(zip[msKey]).replace(/(key="gcode_file"\s+value=")[^"]*(")/g, '$1$2'));
+      for (const k of find(/^Metadata\/_rels\/.*\.rels$/i)) put(k, text(k).replace(/<Relationship\s[^>]*\.gcode[^>]*\/>/gi, ''));
+      const si = one('Metadata/slice_info.config');
+      if (si) put(si, text(si).replace(/\s*<plate>[\s\S]*?<\/plate>/g, ''));
+    }
+    // 6) küçük resimler
+    const plates = model.plates?.length ? model.plates : [{ id: 1, objects: null }];
+    for (const pl of plates) {
+      const parts = model.parts.filter(p => p.editable && (!pl.objects || p.plate === pl.id));
+      const wanted = [[`plate_${pl.id}`, 512], [`plate_${pl.id}_small`, 128], [`plate_no_light_${pl.id}`, 512], [`top_${pl.id}`, 512, true]]
+        .map(([f, size, top]) => ({ key: one(`Metadata/${f}.png`), size, top })).filter(v => v.key);
+      if (!parts.length || !wanted.length) continue;
+      const pngs = await renderThumbs(parts, wanted);
+      wanted.forEach((v, i) => { zip[v.key] = pngs[i]; });
+    }
+    if (edit.filaments.some((f, i) => changed[i]) || remapping) notes.push('Tahliye hacimleri yaklaşık yazıldı; Bambu Studio\'da "Tahliye hacimleri" düğmesinden yeniden hesaplatın.');
+  }
+  return { bytes: zipBytes(zip), notes };
+}
+
+// project_settings içindeki filament başına dizilere, src filamentini kopyalayarak bir filament ekler
+function addFilament(ps, src) {
+  const n = ps.filament_colour.length;
+  const self = Array.isArray(ps.filament_self_index) ? ps.filament_self_index.map(String) : null;
+  const block = self ? self.map((v, i) => (+v === src + 1 ? i : -1)).filter(i => i >= 0) : [];
+  const counts = new Map((ps.filament_dev_value_count || []).map(s => { const [k, v] = s.split(':'); return [k, v]; }));
+  for (const [key, val] of Object.entries(ps)) {
+    if (!Array.isArray(val)) continue;
+    if (key === 'filament_self_index' || key === 'filament_dev_value_count') continue;
+    if (key === 'inherits_group' || key === 'different_settings_to_system') { if (val.length === n + 2) val.splice(n + 1, 0, val[src + 1]); continue; }
+    if (key === 'flush_volumes_matrix') {
+      const heads = val.length / (n * n);
+      if (!Number.isInteger(heads)) continue;
+      const out = [];
+      for (let h = 0; h < heads; h++) {
+        const at = (i, j) => val[h * n * n + i * n + j];
+        for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) out.push(i === j ? '0' : (i < n && j < n ? at(i, j) : at(i < n ? i : src, j < n ? j : src)));
+      }
+      ps[key] = out; continue;
+    }
+    if (key === 'flush_volumes_vector') { if (val.length === 2 * n) val.push(val[2 * src], val[2 * src + 1]); continue; }
+    const perFilament = key.startsWith('filament_') || key === 'default_filament_colour' || FILAMENT_KEYS.has(key);
+    if (!perFilament) continue;
+    if (counts.has(key)) {
+      const c = counts.get(key).split(/[,; ]+/).map(Number);
+      if (c.length === n) {
+        const start = c.slice(0, src).reduce((a, b) => a + b, 0);
+        val.push(...val.slice(start, start + c[src]));
+        const sep = /[,; ]/.exec(counts.get(key))?.[0] || ',';
+        counts.set(key, [...c, c[src]].join(sep));
+        continue;
+      }
+    }
+    if (self && self.length !== n && val.length === self.length) val.push(...block.map(i => val[i]));
+    else if (val.length === n) val.push(val[src]);
+  }
+  if (self) {
+    const rows = self.length === n ? 1 : block.length || 1;
+    ps.filament_self_index = [...self, ...Array(rows).fill(String(n + 1))];
+  }
+  if (ps.filament_dev_value_count) ps.filament_dev_value_count = [...counts].map(([k, v]) => `${k}:${v}`);
+}
+// Bambu Studio filament ayarlarından adı "filament_" ile başlamayanlar (Preset.cpp s_Preset_filament_options)
+const FILAMENT_KEYS = new Set(('required_nozzle_HRC volumetric_speed_coefficients impact_strength_z nozzle_temperature nozzle_temperature_initial_layer ' +
+  'cool_plate_temp eng_plate_temp hot_plate_temp textured_plate_temp supertack_plate_temp effect_plate_temp cool_plate_temp_initial_layer eng_plate_temp_initial_layer ' +
+  'hot_plate_temp_initial_layer textured_plate_temp_initial_layer supertack_plate_temp_initial_layer effect_plate_temp_initial_layer circle_compensation_speed ' +
+  'counter_coef_1 counter_coef_2 counter_coef_3 hole_coef_1 hole_coef_2 hole_coef_3 counter_limit_min counter_limit_max hole_limit_min hole_limit_max diameter_limit ' +
+  'temperature_vitrification reduce_fan_stop_start_freq slow_down_for_layer_cooling no_slow_down_for_cooling_on_outwalls cooling_slowdown_logic ' +
+  'cooling_perimeter_transition_distance fan_min_speed fan_max_speed enable_overhang_bridge_fan overhang_fan_speed ironing_fan_speed pre_start_fan_time overhang_fan_threshold ' +
+  'overhang_threshold_participating_cooling close_fan_the_first_x_layers first_x_layer_part_fan_speed close_additional_fan_first_x_layers close_optional_fan_first_x_layers ' +
+  'first_x_layer_fan_speed first_x_layer_optional_fan_speed full_fan_speed_layer additional_fan_full_speed_layer optional_fan_full_speed_layer fan_cooling_layer_time ' +
+  'slow_down_layer_time slow_down_min_speed activate_air_filtration during_print_exhaust_fan_speed complete_print_exhaust_fan_speed additional_cooling_fan_speed ' +
+  'optional_cooling_fan_speed nozzle_temperature_range_low nozzle_temperature_range_high enable_pressure_advance pressure_advance chamber_temperatures fins_extrude_safe_temp ' +
+  'long_retractions_when_ec retraction_distances_when_ec override_process_overhang_speed min_temperature_when_ec').split(' '));
+
+// ---------- B) Başka kaynaklı 3MF: yeni Bambu Studio projesi ----------
+async function exportNew(model) {
+  const edit = model.edit, notes = [];
+  const [en, boy, profile, plaProfile] = YAZICI[edit.printer];
+  const parts = model.parts.filter(p => p.editable);
+  const sayi = (v) => String(Math.round(v * 1e5) / 1e5);
+
+  const groups = new Map();
+  for (const p of parts) { if (!groups.has(p.groupKey)) groups.set(p.groupKey, []); groups.get(p.groupKey).push(p); }
+  const layout = placeGroups([...groups.values()].map(list => {
+    const b = new THREE.Box3();
+    for (const p of list) b.union(p.geometry.boundingBox);
+    return { list, box: b };
+  }), en, boy, new Set(parts.map(p => partSlot(edit, p))).size > 1 || parts.some(p => p.triSlot) ? 53 : 0);
+  if (layout.repacked && layout.groups.length > layout.tooBig.length) notes.push(`Yerleşim ${edit.printer} tablasına (${en} × ${boy} mm) sığmadığı için parçalar ${layout.plates} tablaya yeniden dizildi.`);
+  if (layout.tooBig.length) notes.push(`Tabladan büyük nesne var: ${layout.tooBig.slice(0, 3).join(', ')}. Bu yazıcıda basılamaz.`);
+  let id = 1, identify = 1;
+  const objects = [], items = [], settings = [];
+  const instances = Array.from({ length: layout.plates }, () => []), samples = Array.from({ length: layout.plates }, () => []);
+  for (const g of layout.groups) {
+    const list = g.list, c = g.box.getCenter(new THREE.Vector3()), move = [-c.x, -c.y, -g.box.min.z];
+    const ids = [], partXml = [];
+    for (const p of list) {
+      const pos = p.geometry.attributes.position.array, base = partSlot(edit, p);
+      const seen = new Map(), verts = [], tris = [];
+      for (let t = 0; t < pos.length / 9; t++) {
+        const v = [];
+        for (let k = 0; k < 3; k++) {
+          const o = t * 9 + k * 3, x = sayi(pos[o] + move[0]), y = sayi(pos[o + 1] + move[1]), z = sayi(pos[o + 2] + move[2]);
+          const key = x + ' ' + y + ' ' + z;
+          let i = seen.get(key);
+          if (i === undefined) { i = verts.length; seen.set(key, i); verts.push(`<vertex x="${x}" y="${y}" z="${z}"/>`); samples[g.plate].push([+x + g.x, +y + g.y]); }
+          v.push(i);
+        }
+        if (v[0] === v[1] || v[1] === v[2] || v[0] === v[2]) continue;
+        const s = triFinal(edit, p, t, base);
+        // Boya: ince ayrıntılı özgün ağaç varsa o korunur, yoksa üçgenin tamamı tek filament
+        let paint = '';
+        if (p.paint?.[t]) paint = remapPaint(p.paint[t], (st) => (st || p.paintZero?.[t] ? resolveSlot(edit, st || p.paintZero[t]) : 0));
+        else if (s !== base) paint = remapPaint('0', () => s);
+        tris.push(`<triangle v1="${v[0]}" v2="${v[1]}" v3="${v[2]}"${paint ? ` paint_color="${paint}"` : ''} pid="1" p1="${s - 1}"/>`);
+      }
+      const pid = id++;
+      const pname = p.partName || p.name;
+      objects.push(`<object id="${pid}" name="${xmlEsc(pname)}" type="model" pid="1" pindex="${base - 1}"><mesh><vertices>\n${verts.join('\n')}\n</vertices><triangles>\n${tris.join('\n')}\n</triangles></mesh></object>`);
+      ids.push(pid);
+      partXml.push(`<part id="${pid}" subtype="normal_part"><metadata key="name" value="${xmlEsc(pname)}"/><metadata key="extruder" value="${base}"/></part>`);
+    }
+    const oid = id++, name = xmlEsc(list[0].baseName || model.name);
+    objects.push(`<object id="${oid}" name="${name}" type="model"><components>${ids.map(i => `<component objectid="${i}"/>`).join('')}</components></object>`);
+    items.push(`<item objectid="${oid}" transform="1 0 0 0 1 0 0 0 1 ${sayi(g.x + g.ox)} ${sayi(g.y + g.oy)} ${sayi(g.z)}" printable="1"/>`);
+    settings.push(`<object id="${oid}"><metadata key="name" value="${name}"/><metadata key="extruder" value="${partSlot(edit, list[0])}"/>${partXml.join('')}</object>`);
+    instances[g.plate].push(`<model_instance><metadata key="object_id" value="${oid}"/><metadata key="instance_id" value="0"/><metadata key="identify_id" value="${identify++}"/></model_instance>`);
+  }
+
+  const colors = edit.filaments.map(f => f.color), count = colors.length, each = (v) => colors.map(() => v);
+  const TYPES = { PLA: 'GFL99', PETG: 'GFG99', ABS: 'GFB99', ASA: 'GFB98', TPU: 'GFU99' };
+  const types = edit.filaments.map(f => (TYPES[String(f.type).toUpperCase()] ? String(f.type).toUpperCase() : 'PLA'));
+  // Kule yalnız çok renkli tablada basılır; ona parçalardan uzak bir yer aranır
+  const towers = samples.map((pts, i) => {
+    const used = new Set(layout.groups.filter(g => g.plate === i).flatMap(g => g.list).flatMap(p => {
+      const b = partSlot(edit, p);
+      return p.triSlot ? [...new Set(p.triSlot)].map(s => (s ? resolveSlot(edit, s) : b)) : [b];
+    }));
+    return used.size > 1 ? towerSpot(pts, en, boy, profile) : [15, 15, 9];
+  });
+  const towerOk = towers.every(t => t[2] >= 9);
+  if (!towerOk) notes.push('Tablada renk değişim kulesine yer kalmadığı için kule kapalı yazıldı.');
+  const ps = {
+    version: BAMBU_VER, name: 'project_settings', from: 'project', printer_technology: 'FFF',
+    printer_model: 'Bambu Lab ' + edit.printer, printer_variant: '0.4', nozzle_diameter: ['0.4'],
+    printer_settings_id: `Bambu Lab ${edit.printer} 0.4 nozzle`, print_settings_id: '0.20mm Standard @BBL ' + profile,
+    filament_settings_id: types.map(t => (plaProfile ? `Generic ${t}` : `Generic ${t} @BBL ${profile}`)),
+    filament_colour: colors, filament_diameter: each('1.75'), filament_type: types, filament_ids: types.map(t => TYPES[t]),
+    filament_self_index: colors.map((_, i) => String(i + 1)), filament_extruder_variant: each('Direct Drive Standard'),
+    flush_volumes_matrix: colors.flatMap(a => colors.map(b => String(flushVol(a, b)))), flush_volumes_vector: Array(2 * count).fill('140'), flush_multiplier: ['1'],
+    different_settings_to_system: Array(count + 2).fill('').map((v, i) => (!i && !towerOk ? 'enable_prime_tower' : v)),
+    ...(towerOk ? {} : { enable_prime_tower: '0' }), inherits_group: Array(count + 2).fill(''),
+    curr_bed_type: 'Textured PEI Plate', wipe_tower_x: towers.map(t => String(t[0])), wipe_tower_y: towers.map(t => String(t[1])),
+  };
+
+  const metadata = Object.entries(edit.rootMeta || {}).filter(([k]) => k && k !== 'Application' && !/^(BambuStudio|slic3rpe)/i.test(k))
+    .map(([k, v]) => `<metadata name="${xmlEsc(k)}">${xmlEsc(v)}</metadata>\n`).join('');
+  const modelXml = `${XML_HEAD}<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02">
+<metadata name="Application">BambuStudio-${BAMBU_VER}</metadata>
+${metadata}<resources>
+<m:colorgroup id="1000000">${colors.map(x => `<m:color color="${x}FF"/>`).join('')}</m:colorgroup>
+${objects.join('\n').replace(/pid="1"/g, 'pid="1000000"')}
+</resources>
+<build>${items.join('')}</build>
+</model>`;
+  const thumbs = {};
+  let plateXml = '';
+  for (let i = 0; i < layout.plates; i++) {
+    const [big, small] = await renderThumbs(layout.groups.filter(g => g.plate === i).flatMap(g => g.list), [{ size: 512 }, { size: 128 }]);
+    thumbs[`Metadata/plate_${i + 1}.png`] = big; thumbs[`Metadata/plate_${i + 1}_small.png`] = small;
+    plateXml += `<plate><metadata key="plater_id" value="${i + 1}"/><metadata key="plater_name" value=""/><metadata key="locked" value="false"/><metadata key="thumbnail_file" value="Metadata/plate_${i + 1}.png"/>${instances[i].join('')}</plate>`;
+  }
+  const files = {
+    '[Content_Types].xml': strToU8(XML_HEAD + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="config" ContentType="application/xml"/></Types>'),
+    '_rels/.rels': strToU8(XML_HEAD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/><Relationship Target="/Metadata/plate_1.png" Id="rel1" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail"/></Relationships>'),
+    '3D/3dmodel.model': strToU8(modelXml),
+    'Metadata/project_settings.config': strToU8(JSON.stringify(ps, null, 4)),
+    'Metadata/model_settings.config': strToU8(`${XML_HEAD}<config>${settings.join('')}${plateXml}</config>`),
+    ...thumbs,
+  };
+  return { bytes: zipBytes(files), notes };
+}
+
+// Nesneleri tablalara yerleştirir. Tek tablaya sığıyorsa özgün yerleşim ortalanır; sığmıyorsa raf düzeniyle dizilir.
+// x, y: nesne merkezinin tabla içi konumu; ox, oy: Bambu Studio'nun tablalar arası kayması (1,2 × tabla ölçüsü).
+// reserve: çok renkli işte her tablanın arkasında renk değişim kulesine bırakılan pay (mm).
+function placeGroups(groups, en, boy, reserve) {
+  const all = new THREE.Box3(), tooBig = [];
+  for (const g of groups) all.union(g.box);
+  const size = all.getSize(new THREE.Vector3()), c = all.getCenter(new THREE.Vector3());
+  let plates = 1, repacked = false;
+  if (size.x <= en && size.y <= boy) {
+    for (const g of groups) {
+      const k = g.box.getCenter(new THREE.Vector3());
+      Object.assign(g, { plate: 0, x: k.x - c.x + en / 2, y: k.y - c.y + boy / 2, z: g.box.min.z - all.min.z });
+    }
+  } else {
+    repacked = true;
+    const GAP = 4, EDGE = 3;
+    let plate = 0, x = EDGE, y = EDGE, shelf = 0;
+    const order = groups.map(g => ({ g, s: g.box.getSize(new THREE.Vector3()) })).sort((a, b) => b.s.y - a.s.y);
+    const top = boy - EDGE - (order[0].s.y > boy - 2 * EDGE - reserve ? 0 : reserve);
+    for (const { g, s } of order) {
+      g.z = 0;
+      const big = s.x > en || s.y > boy;
+      if (big) tooBig.push(g.list[0].baseName);
+      if (big || s.x > en - 2 * EDGE || s.y > boy - 2 * EDGE) { // tek başına bir tabla
+        if (x > EDGE || y > EDGE) plate++;
+        Object.assign(g, { plate, x: en / 2, y: boy / 2 });
+        plate++; x = EDGE; y = EDGE; shelf = 0;
+        continue;
+      }
+      if (x + s.x > en - EDGE) { x = EDGE; y += shelf + GAP; shelf = 0; }
+      if (y + s.y > top) { plate++; x = EDGE; y = EDGE; shelf = 0; }
+      Object.assign(g, { plate, x: x + s.x / 2, y: y + s.y / 2 });
+      x += s.x + GAP; shelf = Math.max(shelf, s.y);
+    }
+    plates = Math.max(...groups.map(g => g.plate)) + 1;
+  }
+  const cols = Math.ceil(Math.sqrt(plates) - 1e-9);
+  for (const g of groups) { g.ox = (g.plate % cols) * en * 1.2; g.oy = -Math.floor(g.plate / cols) * boy * 1.2; }
+  return { groups, plates, repacked, tooBig };
+}
+
+// Renk değişim kulesine tablada en boş yer: [x, y, boşluk]. Kule 35 mm gövdeden yaklaşık 8 mm taşar.
+function towerSpot(points, en, boy, profile) {
+  const W = 35, PAY = 9, step = Math.max(1, Math.floor(points.length / 20000));
+  const pts = points.filter((_, i) => i % step === 0);
+  if (profile === 'X1C' || profile === 'P1P') for (let h = 0; h <= 28; h += 4) pts.push([18, h], [Math.min(h, 18), 28]); // ön sol yasak köşe
+  let best = [15, 15, -1];
+  for (let x = PAY; x <= en - W - PAY; x += 3) for (let y = PAY; y <= boy - W - PAY; y += 3) {
+    let m = Math.min(x, y, en - W - x, boy - W - y);
+    if (m <= best[2]) continue;
+    for (const [a, b] of pts) { m = Math.min(m, Math.max(x - a, a - x - W, y - b, b - y - W)); if (m <= best[2]) break; }
+    if (m > best[2]) best = [x, y, m];
+  }
+  return best;
+}
+
 // ===================== 9. ARAYÜZ =====================
 function refreshAll() {
   buildTree();
+  buildColorPanel();
   updateInfoPanel();
   refreshMaterials();
   explode(STATE.explode);
@@ -1557,6 +2301,20 @@ function partNode(p, label) {
     <span class="cnt">${fmtInt(p.triangles)} ▲</span>`;
   d.querySelector('input').onchange = (e) => { p.mesh.visible = e.target.checked; buildTree(); updateAfterVisibility(); };
   d.querySelector('.name').onclick = () => fitToObject(boxOfParts([p]));
+  const edit = p.model.edit;
+  if (edit && p.editable && edit.filaments.length > 1) {
+    const sel = document.createElement('select');
+    sel.title = 'Parçanın filamenti';
+    const cur = partSlot(edit, p);
+    sel.innerHTML = edit.filaments.map((_, i) => (edit.mergeTo.has(i + 1) ? '' : `<option value="${i + 1}" ${cur === i + 1 ? 'selected' : ''}>F${i + 1}</option>`)).join('');
+    sel.onchange = () => {
+      const v = +sel.value;
+      if (v === resolveSlot(edit, p.slotBase)) edit.override.delete(p.editKey); else edit.override.set(p.editKey, v);
+      STATE.editModelId = p.model.id;
+      colorsChanged();
+    };
+    d.insertBefore(sel, d.querySelector('.cnt'));
+  }
   li.appendChild(d);
   return li;
 }
@@ -1705,11 +2463,12 @@ function safeSet(k, v) { try { localStorage.setItem(k, v); } catch { /* gizli pe
 // ===================== BAŞLAT =====================
 try {
   initUI();
+  initColorUI();
   initScene();
   initFileInput();
   initMeasure();
   animate();
-  window.__viewer = { STATE, openFiles, decodePaintColor, sceneBox }; // test/hata ayıklama için
+  window.__viewer = { STATE, openFiles, decodePaintColor, remapPaint, export3MF, colorsChanged, addFilament, sceneBox }; // test/hata ayıklama için
 } catch (err) {
   console.error(err);
   setStatus('Başlatılamadı: ' + err.message + '\n(Tarayıcınız WebGL desteklemiyor olabilir.)', 'err');
