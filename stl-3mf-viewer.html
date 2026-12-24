@@ -3553,6 +3553,7 @@ async function enterPaint() {
   if (!m) { setStatus(STATE.models.length ? 'Bu dosya dokulu olduğu için boyanamıyor.' : 'Önce bir STL veya 3MF dosyası açın.', 'warn'); return; }
   startMeasure(false);
   BOYA.on = true;
+  preloadModels();
   $('app').classList.add('boya'); $('paint').hidden = false; $('paintHint').hidden = false;
   for (const id of ['btnPaint']) $(id).textContent = '✓ Boyamayı bitir';
   controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
@@ -4641,46 +4642,126 @@ const dirOf = (az, el) => { const a = THREE.MathUtils.degToRad(az), e = THREE.Ma
 
 // --- tanıma modelleri: ilk kullanımda iner, tarayıcının içinde çalışır; dosya hiçbir yere gönderilmez ---
 // MediaPipe (Google, Apache-2.0): saç, ten, kıyafet ve yüz noktaları. MobileSAM (Apache-2.0): bir noktanın ait olduğu parçayı ayırır.
-const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/', MPM = 'https://storage.googleapis.com/mediapipe-models/';
-const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
-const AI = { person: null, sam: null };
-function loadPerson() {
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/', ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
+const KISI = ['selfie_multiclass_256x256.m8p', 'face_landmarker.task'], PARCA = ['mobile_sam_image_encoder.m8p', 'sam_mask_decoder_multi.m8p'], MOTOR = 'onnxruntime-asyncify-wasm.gz.bin'; // MOTOR: ekran kartı yolunun wasm'ı
+const BOY = { 'selfie_multiclass_256x256.m8p': 5840081, 'face_landmarker.task': 3758596, 'mobile_sam_image_encoder.m8p': 8697107, 'sam_mask_decoder_multi.m8p': 5840387, [MOTOR]: 7103158 };
+const AI = { person: null, sam: null }, DL = new Map();
+let gpuAsk = null;
+const hasGpu = () => (gpuAsk ||= (async () => { try { return !!(await navigator.gpu?.requestAdapter()); } catch { return false; } })());
+const partFiles = async () => ((await hasGpu()) ? [...PARCA, MOTOR] : PARCA);
+const gunzip = async (gz) => new Uint8Array(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+
+// İndirme arka planda sürer: "Durdur" onu kesmez, kopan bağlantı kaldığı bayttan devam eder, inen dosya tarayıcıda saklanır.
+function download(name) {
+  if (DL.has(name)) return DL.get(name);
+  const d = { got: 0, done: false }, url = new URL('stl-3mf-modeller/' + name, location.href).href;
+  d.data = (async () => {
+    const box = await globalThis.caches?.open('stl3mf-modeller-1').catch(() => null), hit = await box?.match(url).catch(() => null);
+    if (hit) { const b = new Uint8Array(await hit.arrayBuffer()); if (b.length === BOY[name]) return b; }
+    const out = new Uint8Array(BOY[name]);
+    for (let miss = 0; d.got < out.length;) {
+      const from = d.got;
+      try {
+        const res = await fetch(url, from ? { headers: { Range: `bytes=${from}-` } } : {});
+        if (!res.ok) throw new Error(`model indirilemedi: ${name} (${res.status})`);
+        if (from && res.status !== 206) d.got = 0;
+        const reader = res.body.getReader();
+        for (;;) {
+          let timer; // 30 sn hiç veri gelmezse bağlantı kopmuş sayılır
+          const { done, value } = await Promise.race([reader.read(), new Promise((_, no) => { timer = setTimeout(() => { reader.cancel().catch(() => {}); no(new Error('bağlantı yanıt vermiyor')); }, 30000); })]).finally(() => clearTimeout(timer));
+          if (done) break;
+          if (d.got + value.length > out.length) throw new Error('beklenmeyen dosya boyu: ' + name);
+          out.set(value, d.got); d.got += value.length;
+        }
+        if (d.got < out.length) throw new Error('indirme yarım kaldı: ' + name);
+      } catch (e) {
+        miss = d.got > from ? 1 : miss + 1;
+        if (miss > 4 || /beklenmeyen/.test(e.message)) throw e;
+        await new Promise(r => setTimeout(r, 800 * miss));
+      }
+    }
+    await box?.put(url, new Response(out)).catch(() => {}); // yer yoksa bir dahaki sefere yeniden iner
+    return out;
+  })();
+  d.data.then(() => { d.done = true; d.got = BOY[name]; }, () => DL.delete(name));
+  DL.set(name, d);
+  return d;
+}
+const mb = (n) => (n / 1e6).toFixed(1).replace('.', ',');
+// onStep(oran, yazı) fırlatırsa (Durdur) bekleme biter, indirme arkada sürer
+async function waitModels(names, onStep) {
+  const list = names.map(download), total = names.reduce((a, n) => a + BOY[n], 0), all = Promise.all(list.map(d => d.data));
+  let end = false; all.then(() => { end = true; }, () => { end = true; });
+  const marks = [];
+  while (!end) {
+    const got = list.reduce((a, d) => a + d.got, 0), now = performance.now();
+    marks.push([now, got]); while (marks.length > 60) marks.shift();
+    const dt = (now - marks[0][0]) / 1000, speed = dt > 2 ? (got - marks[0][1]) / dt : 0, left = speed > 0 ? (total - got) / speed : 0;
+    const say = !left ? '' : left > 90 ? `, yaklaşık ${Math.round(left / 60)} dk` : `, yaklaşık ${Math.max(5, Math.ceil(left / 5) * 5)} sn`;
+    if (dt > 0.6) onStep?.(got / total, `Tanıma modelleri iniyor (yalnız ilk kullanımda): ${mb(got)} / ${mb(total)} MB${say}`);
+    await Promise.race([all.catch(() => {}), new Promise(r => setTimeout(r, 250))]);
+  }
+  return all;
+}
+// Boyama ekranı açılınca sırayla inmeye başlar; veri tasarrufu açıksa düğmeye basılması beklenir
+let preloading = false;
+async function preloadModels() {
+  if (preloading || navigator.connection?.saveData) return;
+  preloading = true;
+  try { await Promise.all(KISI.map(n => download(n).data)); for (const n of await partFiles()) await download(n).data; } catch { preloading = false; }
+}
+
+// .m8p: gzip'li, ağırlıkları küçültülmüş model. Asıl dosyanın düzenine geri açılır. Biçim: stl-3mf-modeller/README.md
+async function unpackModel(gz) {
+  const b = await gunzip(gz);
+  const dv = new DataView(b.buffer), n = dv.getUint32(4, true), { size, segs } = JSON.parse(new TextDecoder().decode(b.subarray(8, 8 + n)));
+  const out = new Uint8Array(size);
+  let p = 8 + n, o = 0;
+  for (const [at, count] of [...segs, [size, 0]]) { out.set(b.subarray(p, p + at - o), o); p += at - o; o = at + count * 4; }
+  for (const [at, count, kind] of segs) {
+    const f = new Float32Array(count);
+    if (kind) {
+      for (let i = 0; i < count; i++) {
+        const h = b[p + i] | b[p + count + i] << 8, e = h >> 10 & 31, m = h & 1023;
+        f[i] = (h & 32768 ? -1 : 1) * (e ? 2 ** (e - 15) * (1 + m / 1024) : m * 2 ** -24);
+      }
+      p += count * 2;
+    } else {
+      const k = Math.ceil(count / 16), q = p + k * 8;
+      for (let i = 0; i < k; i++) { const lo = dv.getFloat32(p + i * 8, true), step = dv.getFloat32(p + i * 8 + 4, true); for (let j = i * 16, z = Math.min(count, j + 16); j < z; j++) f[j] = lo + step * b[q + j]; }
+      p = q + count;
+    }
+    out.set(new Uint8Array(f.buffer), at);
+  }
+  return out;
+}
+
+async function loadPerson(onStep) {
+  if (!AI.person) await waitModels(KISI, onStep);
   return (AI.person ||= (async () => {
+    const [a, face1] = await Promise.all(KISI.map(n => download(n).data)), seg1 = await unpackModel(a);
     const V = await import(MP + 'vision_bundle.mjs'), files = await V.FilesetResolver.forVisionTasks(MP + 'wasm');
-    const base = (path) => ({ modelAssetPath: MPM + path, delegate: 'CPU' }); // CPU: her ekran kartında aynı sonuç
+    const base = (modelAssetBuffer) => ({ modelAssetBuffer, delegate: 'CPU' }); // CPU: her ekran kartında aynı sonuç
     const [seg, face] = await Promise.all([
-      V.ImageSegmenter.createFromOptions(files, { baseOptions: base('image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite'), runningMode: 'IMAGE', outputCategoryMask: false, outputConfidenceMasks: true }),
-      V.FaceLandmarker.createFromOptions(files, { baseOptions: base('face_landmarker/face_landmarker/float16/latest/face_landmarker.task'), runningMode: 'IMAGE', numFaces: 4, minFaceDetectionConfidence: 0.4 }),
+      V.ImageSegmenter.createFromOptions(files, { baseOptions: base(seg1), runningMode: 'IMAGE', outputCategoryMask: false, outputConfidenceMasks: true }),
+      V.FaceLandmarker.createFromOptions(files, { baseOptions: base(face1.slice()), runningMode: 'IMAGE', numFaces: 4, minFaceDetectionConfidence: 0.4 }),
     ]);
     return { seg, face };
   })().catch(e => { AI.person = null; throw e; }));
 }
-async function fetchModel(name, onProgress) { // indirme ilerlemesiyle; ikinci açılışta tarayıcı önbelleğinden gelir
-  const res = await fetch('stl-3mf-modeller/' + name);
-  if (!res.ok) throw new Error('model indirilemedi: ' + name);
-  const total = +res.headers.get('content-length') || 0, reader = res.body.getReader(), list = [];
-  let got = 0;
-  for (;;) { const { done, value } = await reader.read(); if (done) break; list.push(value); got += value.length; if (total) onProgress?.(Math.min(1, got / total)); }
-  const out = new Uint8Array(got);
-  let o = 0;
-  for (const c of list) { out.set(c, o); o += c.length; }
-  return out;
-}
-function loadSam(onProgress) {
+async function loadSam(onStep) {
+  if (!AI.sam) { await waitModels(await partFiles(), onStep); onStep?.(1, 'Tanıma motoru hazırlanıyor…'); }
   return (AI.sam ||= (async () => {
-    let done = [0, 0];
-    const up = (i) => (p) => { done[i] = p; onProgress?.(done[0] * 0.63 + done[1] * 0.37); };
-    const [a, b] = await Promise.all([fetchModel('mobile_sam_image_encoder.onnx', up(0)), fetchModel('sam_mask_decoder_multi.onnx', up(1))]);
-    let gpu = false;
-    try { gpu = !!(await navigator.gpu?.requestAdapter()); } catch { /* yoksa işlemci */ }
+    const [a, b] = await Promise.all(PARCA.map(async n => unpackModel(await download(n).data)));
     const make = async (ep) => {
       const ort = await import(ORT + (ep === 'webgpu' ? 'ort.webgpu.min.mjs' : 'ort.wasm.min.mjs'));
       ort.env.wasm.wasmPaths = ORT; ort.env.logLevel = 'error';
       if (ep !== 'webgpu') { ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = true; } // işçi iş parçacığı: sayfa donmaz
+      else ort.env.wasm.wasmBinary ??= await gunzip(await download(MOTOR).data);
       const opt = { executionProviders: [ep] };
       return { ort, gpu: ep === 'webgpu', enc: await ort.InferenceSession.create(a.slice(), opt), dec: await ort.InferenceSession.create(b.slice(), opt) };
     };
-    if (gpu) try { return await make('webgpu'); } catch (e) { console.warn('WebGPU olmadı, işlemciyle devam:', e); }
+    if (await hasGpu()) try { return await make('webgpu'); } catch (e) { console.warn('WebGPU olmadı, işlemciyle devam:', e); }
     return make('wasm');
   })().catch(e => { AI.sam = null; throw e; }));
 }
@@ -5029,11 +5110,11 @@ async function analyzeModel(model, onStep) {
   const M = autoMesh(model), S = shotScene(M);
   try {
     for (const it of M.items) { it.off = partOffset(it.part, new THREE.Vector3()); bvhOf(it.part); }
-    onStep(0.01, 'Tanıma modelleri indiriliyor…');
-    const person = await loadPerson().catch(e => { console.warn('Figür tanıma yüklenemedi:', e); return null; });
+    onStep(0.01, 'Tanıma modelleri hazırlanıyor…');
+    const person = await loadPerson((p, t) => onStep(0.01 + p * 0.03, t)).catch(e => { if (e instanceof Iptal) throw e; console.warn('Figür tanıma yüklenemedi:', e); return null; });
     const faces = person ? await findFaces(M, S, person, async (p) => { onStep(0.04 + p * 0.06, 'Yüz aranıyor…'); await tick(); }) : [];
     const cad = faces.length ? null : facetTree(M); // keskin kenarlı modelde kenarlar yeter, büyük model inmez
-    const sam = cad ? null : await loadSam((p) => onStep(0.1 + p * 0.07, `Tanıma modelleri indiriliyor… %${Math.round(p * 100)}`)).catch(e => { if (e instanceof Iptal) throw e; console.warn('Parça ayırma modeli yüklenemedi:', e); return null; });
+    const sam = cad ? null : await loadSam((p, t) => onStep(0.1 + p * 0.07, t)).catch(e => { if (e instanceof Iptal) throw e; console.warn('Parça ayırma modeli yüklenemedi:', e); return null; });
     // parçalara ayırma: model birçok yönden çizilir, her görünümdeki parça sınırları yüzeye işlenir
     const c = M.box.getCenter(new THREE.Vector3()), front = faces.length ? Math.atan2(faces[0].dir.x, -faces[0].dir.y) * 180 / Math.PI : 0, R0 = M.size * 0.42;
     const views = [];
