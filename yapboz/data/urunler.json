@@ -325,5 +325,169 @@
     "guncelleme": "2026-12-18",
     "taslak": false,
     "sira": 2
+  },
+  {
+    "id": "Y0003",
+    "slug": "casa-bota-3d-yapboz-44-parca",
+    "baslik": "Casa Bota 3D Yapboz — 44 Parça",
+    "ad": "Casa Bota",
+    "kisa_aciklama": "Çatılı, kapılı, pencereli peri botu. Altı katmanda kurulan, yapıştırıcısız 44 parçalık, çok zor seviye 3D yapboz (puzzle).",
+    "aciklama": "Casa Bota, çatısı, kapısı, penceresi ve sarmaşıklarıyla ayakkabı biçiminde bir peri evidir; 6 katmandan ve 44 parçadan oluşan 3D baskı bir yapbozdur. Taban dört parçadır ve dikey kırlangıç geçmelerle birleşir; üstüne ayak bileğine ve çatıya kadar katman katman kurarsınız. Her parça yalnızca kendi yerine oturur.\n\nParçalar yapıştırıcı olmadan, pimler ve kayarak kilitlenen kırlangıç kuyruğu rayları ile birbirine bağlanır. Her katman bir öncekine göre döndürülmüştür; böylece derzler üst üste gelmez ve tamamlanan bot tek parça gibi durur. Çatı dört çeyrek parçadan oluşur ve en son oturur.\n\nTamamlanınca yaklaşık 168 × 74 × 157 mm ölçüsündedir. Çok zor seviyededir: sabırlı yetişkinler ve büyük çocuklar için, raf süsü ve hediye olarak uygundur.\n\nNot: Bu model henüz baskıda denenmemiş bir tasarımdır; ilk üretimler sipariş üzerine, kontrol edilerek yapılır. Çatı çeyreklerinde baskı desteği kullanılabilir.",
+    "kategori": "Ev serisi",
+    "etiketler": [
+      "3d yapboz",
+      "puzzle",
+      "peri botu",
+      "bot ev",
+      "3d baskı",
+      "hediye"
+    ],
+    "fiyat": 2899,
+    "eski_fiyat": null,
+    "stok": "uretimde",
+    "uretim_suresi_gun": 5,
+    "parca_sayisi": 44,
+    "katman_sayisi": 6,
+    "zorluk": "Çok zor (31+ parça)",
+    "olcu_mm": "168 × 74 × 157",
+    "agirlik_g": 400,
+    "malzeme": "PLA",
+    "renk": "Seçtiğiniz renkte (13 seçenek; Silk ve mat PLA)",
+    "ozellikler": [
+      "Yapıştırıcısız",
+      "Pimli geçme",
+      "Kırlangıç kuyruğu",
+      "Renk seçenekli"
+    ],
+    "shopier_url": "",
+    "gorseller": [
+      "img/Y0003/1.webp",
+      "img/Y0003/2.webp",
+      "img/Y0003/3.webp",
+      "img/Y0003/4.webp",
+      "img/Y0003/5.webp"
+    ],
+    "video": "video/Y0003.mp4",
+    "video_poster": "img/Y0003/video-kapak.webp",
+    "sss": [
+      {
+        "soru": "Yapıştırıcı gerekiyor mu?",
+        "cevap": "Hayır. Parçalar pim ve kırlangıç kuyruğu geçmeleriyle kilitlenir."
+      },
+      {
+        "soru": "Parçaları karıştırırsam ne olur?",
+        "cevap": "Her parçanın numarası var ve her parça yalnızca kendi yerine oturur."
+      },
+      {
+        "soru": "Kurulum ne kadar sürer?",
+        "cevap": "Çok zor seviyedir; 44 parça yaklaşık 26 adımda takılır. Sakin çalışırsanız iki ila üç saat ayırın."
+      },
+      {
+        "soru": "Hangi malzemeden basılıyor?",
+        "cevap": "PLA filamentten, parçalar birbirine tam oturacak toleransla basılır. Çatı çeyreklerinde ve taban alt dokusunda destek kullanılabilir."
+      },
+      {
+        "soru": "Çocuklar için uygun mu?",
+        "cevap": "Küçük parça içerir; 3 yaş altı için uygun değildir. Yetişkin ya da büyük çocuk için önerilir."
+      }
+    ],
+    "seo_baslik": "Casa Bota 3D Yapboz 44 Parça | Peri Botu 3D Puzzle",
+    "seo_aciklama": "44 parçalı, yapıştırıcısız 3D peri botu yapbozu (puzzle). 6 katman, pim ve kırlangıç kuyruğu geçmeli. 3D baskı, PLA.",
+    "guncelleme": "2026-12-22",
+    "sira": 3,
+    "taslak": false,
+    "renkler": [
+      {
+        "ad": "Silk Sarı",
+        "hex": "#D4A83A",
+        "durum": "elimde",
+        "gorsel": "img/Y0003/renk-silk-sari.webp",
+        "silk": true
+      },
+      {
+        "ad": "Silk Kırmızı",
+        "hex": "#B3252B",
+        "durum": "elimde",
+        "gorsel": "img/Y0003/renk-silk-kirmizi.webp",
+        "silk": true
+      },
+      {
+        "ad": "Silk Gri",
+        "hex": "#8A9096",
+        "durum": "elimde",
+        "gorsel": "img/Y0003/renk-silk-gri.webp",
+        "silk": true
+      },
+      {
+        "ad": "Siyah",
+        "hex": "#1F1F22",
+        "durum": "elimde",
+        "gorsel": "img/Y0003/renk-siyah.webp",
+        "silk": false
+      },
+      {
+        "ad": "Yeşil",
+        "hex": "#2E8B4F",
+        "durum": "elimde",
+        "gorsel": "img/Y0003/renk-yesil.webp",
+        "silk": false
+      },
+      {
+        "ad": "Kahverengi",
+        "hex": "#6B4428",
+        "durum": "elimde",
+        "gorsel": "img/Y0003/renk-kahverengi.webp",
+        "silk": false
+      },
+      {
+        "ad": "Pembe",
+        "hex": "#E86FA0",
+        "durum": "elimde",
+        "gorsel": "img/Y0003/renk-pembe.webp",
+        "silk": false
+      },
+      {
+        "ad": "Beyaz",
+        "hex": "#EDEDED",
+        "durum": "siparis",
+        "gorsel": "img/Y0003/renk-beyaz.webp",
+        "silk": false
+      },
+      {
+        "ad": "Mavi",
+        "hex": "#2F6FC4",
+        "durum": "siparis",
+        "gorsel": "img/Y0003/renk-mavi.webp",
+        "silk": false
+      },
+      {
+        "ad": "Turuncu",
+        "hex": "#EE7A1E",
+        "durum": "siparis",
+        "gorsel": "img/Y0003/renk-turuncu.webp",
+        "silk": false
+      },
+      {
+        "ad": "Mor",
+        "hex": "#7B4DB5",
+        "durum": "siparis",
+        "gorsel": "img/Y0003/renk-mor.webp",
+        "silk": false
+      },
+      {
+        "ad": "Silk Gümüş",
+        "hex": "#ACB4B5",
+        "durum": "siparis",
+        "gorsel": "img/Y0003/renk-silk-gumus.webp",
+        "silk": true
+      },
+      {
+        "ad": "Silk Mavi",
+        "hex": "#4C9FD6",
+        "durum": "siparis",
+        "gorsel": "img/Y0003/renk-silk-mavi.webp",
+        "silk": true
+      }
+    ]
   }
 ]

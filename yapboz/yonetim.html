@@ -542,13 +542,18 @@ $("#ice-kontrol").addEventListener("click", () => {
     /* Aynı adres (slug) varsa mevcut yapboz güncellenir; yoksa yeni taslak eklenir. */
     const eski = veri.urunler.find((x) => (u.id && x.id === u.id) || (u.slug && x.slug === u.slug));
     u._eski = !!eski;
-    if (!eski) { u.id = "Y" + String(sonrakiNo++).padStart(4, "0"); u.gorseller = []; u.video = ""; u.video_poster = ""; }
-    else { u.id = eski.id; u.gorseller = eski.gorseller || []; u.video = eski.video || ""; u.video_poster = eski.video_poster || ""; u.sira = u.sira || eski.sira; }
+    /* JSON'da görsel/video yolları ve kod (Yxxxx) varsa korunur: img/<kod>/ ve video/ dosyaları site klasörüne kopyalanmış olmalı (güncelleme paketi). */
+    const jg = Array.isArray(u.gorseller) ? u.gorseller.filter(Boolean) : [];
+    if (!eski) {
+      const kullanilan = veri.urunler.some((x) => x.id === u.id);
+      if (!/^Y\d{4}$/.test(u.id || "") || kullanilan) { u.id = "Y" + String(sonrakiNo++).padStart(4, "0"); u.gorseller = []; u.video = ""; u.video_poster = ""; }
+      else { u.gorseller = jg; u.video = u.video || ""; u.video_poster = u.video_poster || ""; }
+    } else { u.id = eski.id; u.gorseller = jg.length ? jg : (eski.gorseller || []); u.video = u.video || eski.video || ""; u.video_poster = u.video_poster || eski.video_poster || ""; u.sira = u.sira || eski.sira; }
     u.slug = benzersizSlug(u.slug, u.id); u.guncelleme = new Date().toISOString().slice(0, 10);
   });
   iceBekleyen = liste;
   kutu.innerHTML = `<table><thead><tr><th>Kod</th><th>Başlık</th><th>Fiyat</th><th>İşlem</th><th>Kontrol</th></tr></thead><tbody>${liste.map((u) => {
-    const d = U.dogrula(u, veri.urunler.concat(liste.filter((x) => x !== u && !x._eski)));
+    const d = U.dogrula(u, veri.urunler.filter((x) => x.id !== u.id).concat(liste.filter((x) => x !== u)));
     const hata = d.hata.filter((h) => !/görsel/i.test(h));
     return `<tr><td>${esc(u.id)}</td><td>${esc(u.baslik)}</td><td>${Number(u.fiyat) > 0 ? U.tl(u.fiyat) : "—"}</td><td>${u._eski ? "Güncellenecek" : "Yeni (taslak)"}</td><td><ul class="mesajlar">${hata.map((h) => `<li class="h">${esc(h)}</li>`).join("")}${d.uyari.map((h) => `<li class="u">${esc(h)}</li>`).join("")}${!u.gorseller.length ? '<li class="u">Görsel eklenecek</li>' : ""}</ul></td></tr>`;
   }).join("")}</tbody></table><div class="satir" style="margin-top:10px"><button type="button" class="ana" id="ice-onayla">✅ ${liste.length} yapbozu içe aktar</button></div>`;
@@ -556,8 +561,8 @@ $("#ice-kontrol").addEventListener("click", () => {
     if (!klasorGerekli()) return;
     for (const u of iceBekleyen) {
       const yeni = !u._eski; delete u._eski;
-      if (yeni) { u.taslak = true; u.sira = u.sira || veri.urunler.length + 1; veri.urunler.push(u); }
-      else { const i = veri.urunler.findIndex((x) => x.id === u.id); u.taslak = veri.urunler[i].taslak; veri.urunler[i] = u; }
+      if (yeni) { u.taslak = u.taslak === false ? false : true; u.sira = u.sira || veri.urunler.length + 1; veri.urunler.push(u); }
+      else { const i = veri.urunler.findIndex((x) => x.id === u.id); u.taslak = u.taslak === false ? false : veri.urunler[i].taslak; veri.urunler[i] = u; }
     }
     await urunleriYaz(); tabloCiz(); listeleriGuncelle();
     const ilk = iceBekleyen[0]; iceBekleyen = []; $("#ice-metin").value = "";
