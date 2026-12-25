@@ -1,0 +1,70 @@
+{
+ "name": "Kitap Okuyucu",
+ "short_name": "Kitap Okuyucu",
+ "description": "PDF, Word, EPUB, TXT ve sayfa fotoğraflarını sesli okur.",
+ "id": "kitapokuyucu",
+ "start_url": "kitapokuyucu.html",
+ "scope": "kitapokuyucu.html",
+ "display": "standalone",
+ "background_color": "#0F1E1C",
+ "theme_color": "#0F1E1C",
+ "icons": [
+  {
+   "src": "kitapokuyucu-ikon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "kitapokuyucu-ikon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ],
+ "share_target": {
+  "action": "kitapokuyucu.html?paylas",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "title": "baslik",
+   "text": "metin",
+   "url": "adres",
+   "files": [
+    {
+     "name": "dosya",
+     "accept": [
+      "application/pdf",
+      ".pdf",
+      "application/epub+zip",
+      ".epub",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      ".docx",
+      "text/plain",
+      ".txt",
+      ".md",
+      "image/*"
+     ]
+    }
+   ]
+  }
+ },
+ "file_handlers": [
+  {
+   "action": "kitapokuyucu.html",
+   "accept": {
+    "application/pdf": [
+     ".pdf"
+    ],
+    "application/epub+zip": [
+     ".epub"
+    ],
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+     ".docx"
+    ],
+    "text/plain": [
+     ".txt",
+     ".md"
+    ]
+   }
+  }
+ ]
+}
